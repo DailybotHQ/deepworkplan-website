@@ -43,7 +43,7 @@ ak setup verify            # ordered checks, each with its repair command
 
 ## Several agents, several accounts
 
-The `agentkit-orchestrate` skill (`ak --skill orchestrate`) teaches an agent to spread work over several agents, accounts and vendors: one `ak usage` before the batch, `ak pick --count N` to choose the accounts, one delegate per account, the repository's own gate on every result, and failover to the next account when one hits a limit. The kit observes, computes and runs; it never schedules. The lead — you, or an agent you asked — decides, using only your own accounts and within each vendor's terms.
+The `agentkit-orchestrate` skill (`ak --skill orchestrate`) teaches an agent to spread work over several agents, accounts and vendors. Since kit 1.6.0 it uses two commands instead of a manual loop: `ak run <kind> --pick --failover N` runs one headless delegate on the account `ak pick` names and moves to another account (or, with `--fallback`, another kind) only when the attempt never started or a fresh usage reading shows the account spent; `ak fanout run --tasks FILE` runs N tasks as N lanes, each in its own git worktree on a new branch, and prints one `fanout-v1` result. The repository's own gate still checks every result. `ak fanout` never merges, pushes or rebases, and `ak fanout clean` keeps uncommitted work and unmerged commits unless told otherwise. The kit observes, computes and runs; it never schedules. The lead — you, or an agent you asked — decides, using only your own accounts and within each vendor's terms.
 
 For long, interactive lanes, each lane runs in a [Herdr](/kit/herdr) pane on its own account. The methodology chapter [Running many agents](/methodology/06-orchestration) describes the whole model: a lead and its lanes, accounts chosen by headroom, herdr-peers coordination, and one branch and one release per repository; [Swarm autonomy](/methodology/07-swarm-autonomy) adds capacity checks, handoff and lead succession.
 
@@ -98,6 +98,20 @@ When `--ask` or `AGENTKIT_PERMISSIONS=ask` is active, `ak` now enforces each CLI
 ## From coding-agents-kit 1.5.1 (interface 1)
 
 A patch release; the `ak doctor --json` shape is unchanged. `ak install` and `ak update` now install npm CLIs with `--include=optional`, so Codex keeps its per-platform native binary. An installed CLI must start (`--version` exits 0, probed without key variables); otherwise `ak` reinstalls it once and then reports a failed install with the CLI's own error. `ak doctor` flags a CLI that resolves but does not start and names the repair.
+
+## From coding-agents-kit 1.6.0 (interface 1)
+
+Every change is additive; without the new flags, the `ak run` envelope, the argv each CLI receives and the exit codes are unchanged.
+
+- **`ak run --pick`** chooses its own account, with `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` for a lease per attempt and `--exclude @profile`. It moves on only when `--cwd` is a git work tree left exactly as it was; a plain failure or a timeout is never retried.
+- **`ak fanout run|ls|clean`** runs N tasks as N parallel lanes in their own worktrees and prints one `fanout-v1` result.
+- **`ak ps [--all] [--json]`** lists running interactive sessions and the account each one uses (`sessions-v1`), without querying a vendor; herdr-peers 2.4.0 reads it to show accounts and usage on its fleet map.
+- **A declared account pool**: `--only @a,@b` or `AGENTKIT_POOL` keeps every choice, failover included, inside those profiles.
+- **A model policy** in `~/.config/agentkit/models.toml` sets a default model per kind or CLI, a model per task class (`--class reasoning|execution`), a deny list and a version floor. It refuses with exit 2 and never substitutes another model; without the file nothing changes.
+- `ak usage` keeps showing the last known reading of an account it cannot read now, dimmed and dated, and never uses it to pick an account.
+- New schemas `sessions-v1`, `fanout-v1` and `run-envelope-v1`; optional keys `last_known` in `usage-v1` and `class` in `pick-v2`.
+
+Kit v1.6.1 is a maintenance release with no runtime change.
 
 ## Autonomy by default, with an opt-out that always wins
 
