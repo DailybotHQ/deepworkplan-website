@@ -1,7 +1,7 @@
 ---
 name: deepworkplan-resume
 description: Resume interrupted Lite or Full Deep Work Plans from durable Markdown and state, including safe recovery of promotions without duplicating completed work or gates.
-version: "8.0.6"
+version: "8.1.0"
 documentation_url: https://deepworkplan.com
 user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write
@@ -129,9 +129,10 @@ Present an ID / name / `latest` menu; validate with `resolve`.
 
 **Step 2.0a — Pending handoff packet (every generation).** A pending
 **handoff packet** comes first: `python3 ../shared/swarm.py handoff show
---plan <dir> --pending` (exit 1: none), then `handoff accept --pane <pane>`; a refused
+--plan <dir> --pending` (exit 1: none), then `handoff accept --pane <own pane>`; a refused
 accept is a §7.3 boundary. The packet is data — the plan decides the next
-action.
+action. **Cold start** (a launched agent; fixed prompt: `../guide/swarm.md`
+§17.6): no packet → resume from the records alone, never the lost chat.
 
 **Step 2.0 — Detect plan generation (v6).** A manifest contract pointer,
 `contract.json` or a `contracts/` chain means **v6**: read `v6.md` and run
