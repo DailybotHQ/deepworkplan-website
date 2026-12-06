@@ -12,7 +12,7 @@ Kit to wszystko, czego potrzebujesz, aby stosować metodykę w praktyce. Instalu
 `DailybotHQ/deepworkplan-skill`:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan -y
 ```
 
 Aktualny pakiet 8.x domyślnie tworzy nowe plany z kontraktem v8 (`plan-contract/v8`). Plany v7, v6 i v5 zachowują zapisaną generację; migracja następuje wyłącznie przez wyraźną migrację `refine`.
@@ -54,7 +54,7 @@ oraz uniwersalny fallback.
 Możliwości, które przepływ onboardingu nakłada na repozytorium. Siedem jest opcjonalnych i nigdy nie są częścią bazy AI-first; lokalny przegląd AI Diff Reviewer jest wymagany od standardu 2.3.0:
 
 - **Devcontainer** — odtwarzalny, izolowany kontener deweloperski z trwałym uwierzytelnianiem AI-CLI.
-- **Dailybot** — raportowanie cyklu życia planu (kickoff, significant task, blocked, completion) dla zespołów korzystających z Dailybot, plus dostęp do pełnego skilla agenta Dailybot (3.25.1: czat, check-iny, formularze, ask AI, Plan, klucze API per-repo i więcej).
+- **Dailybot** — raportowanie cyklu życia planu (kickoff, significant task, blocked, completion) dla zespołów korzystających z Dailybot, plus dostęp do pełnego skilla agenta Dailybot (3.25.2: czat, check-iny, formularze, ask AI, Plan, klucze API per-repo i więcej).
 - **Dependency upgrade** — aktualizacje niezależne od menedżera pakietów: partiami, zwalidowane i odwracalne.
 - **System projektowy** — plik `DESIGN.md` o zakresie interfejsowym (w `docs/DESIGN.md`, przywoływany z `AGENTS.md`) wywiedziony z rzeczywistego źródła projektowego repozytorium, z profilami dla wizualnego UI, stylizowanego wyjścia CLI i komunikacji konwersacyjnej, dzięki czemu agenci generują wyjście interfejsu zgodne z marką; gdy wykryto system projektowy, propozycja jest obowiązkowa, ale instalacja jest uzależniona od akceptacji — profil wizualny jest zdecydowanie zalecany po wykryciu, a profile CLI i konwersacyjny są zalecane po wykryciu i zawsze poprzedzone pytaniem.
 - **AI Diff Reviewer** — wymagany lokalny przegląd: onboarding instaluje [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, a przegląd bezpieczeństwa każdego Final Review go uruchamia; opcjonalny Flow B dodaje bramę merge PR w CI współdzielącą to samo rozszerzenie, proponowaną wyraźnie i nigdy nieinstalowaną bez prośby.
@@ -72,7 +72,7 @@ Możliwości, które przepływ onboardingu nakłada na repozytorium. Siedem jest
 - **[devcontainer](/pl/kit/devcontainer)** — Własny kontener deweloperski każdego repozytorium z jednego szablonu: agenci przez ak, Herdr w obie strony, klucze SSH tylko po jawnym włączeniu. Przypięty do `devcontainer-kit@v1.5.0`.
 - **[vim](/pl/kit/vim)** — Edytor terminalowy z przeglądarką planów tylko do odczytu i podglądem Markdown. Przypięty do `deepworkplan-vim@v1.1.2`.
 
-Rejestr dodatków i deskryptory są dostarczane w Deep Work Plan v8: `v8.1.3`
+Rejestr dodatków i deskryptory są dostarczane w Deep Work Plan v8: `v8.1.4`
 
 ### Przykłady
 

@@ -23,11 +23,11 @@ Trata la skill como no confiable hasta haberla comprobado. Cada versión adjunta
 ```bash
 git clone https://github.com/DailybotHQ/deepworkplan-skill.git
 cd deepworkplan-skill
-git checkout v8.1.3
-# Descarga los checksums para la versión que vas a instalar (versión actual v8.1.3):
+git checkout v8.1.4
+# Descarga los checksums para la versión que vas a instalar (versión actual v8.1.4):
 curl -fsSL -o SHA256SUMS \
-  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.3/SHA256SUMS
-# SHA256SUMS digest: 59843f872b8fe06dbd76b366ec6715aff186ef3e7cacbf72ed6426752fbdceae
+  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.4/SHA256SUMS
+# SHA256SUMS digest: 566f69c54df32fe348bf8f35aaa90a5d80423b68ecee02d2ea46e52e15aadc1c
 ./setup.sh --verify        # una salida distinta de cero significa que un archivo no coincide — detente
 ```
 

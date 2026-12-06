@@ -12,7 +12,7 @@ Bộ kit là mọi thứ bạn cần để chạy phương pháp luận trong th
 `DailybotHQ/deepworkplan-skill`:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan -y
 ```
 
 Gói 8.x hiện tại mặc định tạo kế hoạch mới bằng hợp đồng v8 (`plan-contract/v8`). Các kế hoạch v7, v6 và v5 giữ nguyên thế hệ đã ghi nhận; việc di chuyển chỉ diễn ra qua một lần di chuyển `refine` rõ ràng.
@@ -54,7 +54,7 @@ và một phương án dự phòng chung.
 Các năng lực mà luồng onboard bổ sung vào một repo. Bảy addon là tùy chọn và không bao giờ là phần lõi của nền tảng AI-first; đánh giá cục bộ AI Diff Reviewer là bắt buộc kể từ chuẩn 2.3.0:
 
 - **Devcontainer** — một dev container tái lập được, cô lập, với xác thực AI-CLI bền vững.
-- **Dailybot** — báo cáo vòng đời kế hoạch (kickoff, task quan trọng, bị chặn, hoàn tất) cho các đội đang dùng Dailybot, cùng quyền truy cập toàn bộ skill agent Dailybot (3.25.1: chat, check-in, biểu mẫu, ask AI, Plan, API key theo repo và hơn thế).
+- **Dailybot** — báo cáo vòng đời kế hoạch (kickoff, task quan trọng, bị chặn, hoàn tất) cho các đội đang dùng Dailybot, cùng quyền truy cập toàn bộ skill agent Dailybot (3.25.2: chat, check-in, biểu mẫu, ask AI, Plan, API key theo repo và hơn thế).
 - **Dependency upgrade** — nâng cấp phụ thuộc độc lập với trình quản lý gói, theo lô, được kiểm chứng, hoàn nguyên được.
 - **Design system** — một `DESIGN.md` giới hạn ở bề mặt giao diện (tại `docs/DESIGN.md`, được tham chiếu từ `AGENTS.md`) được suy luận từ nguồn thiết kế thực của repo, với các profile cho UI trực quan, đầu ra CLI có phong cách và nhắn tin hội thoại, để agent sinh ra đầu ra giao diện đúng thương hiệu; khi một hệ thống thiết kế được phát hiện, đề xuất là bắt buộc nhưng việc cài đặt được kiểm soát bằng sự chấp nhận — profile trực quan được khuyến nghị mạnh mẽ khi được phát hiện, các profile CLI và hội thoại được khuyến nghị khi được phát hiện và luôn được hỏi.
 - **AI Diff Reviewer** — đánh giá cục bộ bắt buộc: onboarding cài [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, và bước rà soát bảo mật của mọi Final Review chạy nó; Flow B tùy chọn thêm cổng merge PR CI dùng chung extension, được đề xuất rõ ràng và không bao giờ được cài khi chưa được yêu cầu.
@@ -72,7 +72,7 @@ Các năng lực mà luồng onboard bổ sung vào một repo. Bảy addon là 
 - **[devcontainer](/vi/kit/devcontainer)** — Dev container riêng của mỗi repository từ một template: agent qua ak, Herdr hai chiều, khóa SSH chỉ khi chủ động bật. Ghim tại `devcontainer-kit@v1.5.0`.
 - **[vim](/vi/kit/vim)** — Trình soạn thảo terminal, với trình duyệt kế hoạch chỉ đọc và trình xem Markdown. Ghim tại `deepworkplan-vim@v1.1.2`.
 
-Registry addon và các descriptor được phân phối trong Deep Work Plan v8: `v8.1.3`
+Registry addon và các descriptor được phân phối trong Deep Work Plan v8: `v8.1.4`
 
 ### Ví dụ
 

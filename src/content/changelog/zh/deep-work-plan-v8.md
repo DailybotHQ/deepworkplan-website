@@ -24,6 +24,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
   - label: "Skill v8.1.3 发布"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
+  - label: "Skill v8.1.4 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "LOOP_ENGINEERING.md（v8 规范）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "规范阅读器中的 Loop engineering"
@@ -89,8 +91,8 @@ Deep Work Plan v8 汇集四个理念：spec-first 开发、仓库作为智能体
 
 ## 8.1.1 版本：无人值守循环修复
 
-8.1.1 版本是一个补丁，源自一次对循环各接口的独立审计。在受保护的收尾仍待完成时，v8 计划不再读作已完成；`plan_status` 和 `next_action` 共用同一项完成检查。停滞现在通过进度指纹来度量，该指纹以 `dwp-next-action/v1` 中增量添加的 `progress` 字段暴露，因此拒绝和失败的门槛运行不再显得像进展。在 Herdr 之外，每次 `loop.sh` 运行都会获得一个会话标识，因此下一次运行可以接受交接；循环的空闲预算默认采用计划的 `autonomy.stall_budget`。无头运行至完成已在 `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick` 以及 Antigravity 的 `agy -p` 上得到验证；不声称 Gemini CLI 的运行，因为测试账号无法登录。智能体编写不再把抽象档位写成智能体的 `model:`，verify 会对仍这样做的智能体发出警告。AI Diff Reviewer 描述符移至 v3.4.1。8.1.2 版本仅变更 Dailybot 描述符，它移至 v3.25.2，接口与 18 项能力保持不变。8.1.3 版本让下一步行动步骤在完成的 needs 中指明从未评估过、或在任务开始之前就已评估的不变量，并说明调度器的就绪检查只对任务排序，真正的停止点是 authorize 和 complete；接口没有变化。
+8.1.1 版本是一个补丁，源自一次对循环各接口的独立审计。在受保护的收尾仍待完成时，v8 计划不再读作已完成；`plan_status` 和 `next_action` 共用同一项完成检查。停滞现在通过进度指纹来度量，该指纹以 `dwp-next-action/v1` 中增量添加的 `progress` 字段暴露，因此拒绝和失败的门槛运行不再显得像进展。在 Herdr 之外，每次 `loop.sh` 运行都会获得一个会话标识，因此下一次运行可以接受交接；循环的空闲预算默认采用计划的 `autonomy.stall_budget`。无头运行至完成已在 `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick` 以及 Antigravity 的 `agy -p` 上得到验证；不声称 Gemini CLI 的运行，因为测试账号无法登录。智能体编写不再把抽象档位写成智能体的 `model:`，verify 会对仍这样做的智能体发出警告。AI Diff Reviewer 描述符移至 v3.4.1。8.1.2 版本仅变更 Dailybot 描述符，它移至 v3.25.2，接口与 18 项能力保持不变。8.1.3 版本让下一步行动步骤在完成的 needs 中指明从未评估过、或在任务开始之前就已评估的不变量，并说明调度器的就绪检查只对任务排序，真正的停止点是 authorize 和 complete；接口没有变化。8.1.4 版本将每个未结束的委派计为待完成收尾中单独的一项，并把所有 addon 描述符移至这一发布波次的最终版本：herdr-peers v2.4.2、coding-agents-kit v1.6.1、devcontainer-kit v1.5.0 和 deepworkplan-vim v1.1.2。
 
 v7 的最后一个版本是 **7.12.2**。
 
-已安装的技能版本：**8.1.3**。
+已安装的技能版本：**8.1.4**。

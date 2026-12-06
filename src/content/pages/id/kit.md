@@ -12,7 +12,7 @@ Kit adalah semua yang Anda perlukan untuk menjalankan metodologi dalam praktik. 
 `DailybotHQ/deepworkplan-skill`:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan -y
 ```
 
 Paket 8.x saat ini membuat rencana baru dengan kontrak v8 (`plan-contract/v8`) secara default. Rencana v7, v6, dan v5 mempertahankan generasi tercatatnya; migrasi hanya terjadi melalui migrasi `refine` yang eksplisit.
@@ -55,7 +55,7 @@ dan sebuah fallback generik.
 Kemampuan yang ditambahkan alur onboard ke sebuah repo. Tujuh bersifat opsional dan tidak pernah menjadi bagian dari baseline AI-first; tinjauan lokal AI Diff Reviewer wajib sejak standar 2.3.0:
 
 - **Devcontainer** — kontainer pengembangan yang terisolasi dan dapat direproduksi dengan autentikasi AI-CLI yang persisten.
-- **Dailybot** — pelaporan siklus hidup rencana (kickoff, tugas signifikan, terblokir, penyelesaian) untuk tim yang memakai Dailybot, ditambah akses ke skill agen Dailybot lengkap (3.25.1: chat, check-in, formulir, ask AI, Plan, API key per repo, dan lainnya).
+- **Dailybot** — pelaporan siklus hidup rencana (kickoff, tugas signifikan, terblokir, penyelesaian) untuk tim yang memakai Dailybot, ditambah akses ke skill agen Dailybot lengkap (3.25.2: chat, check-in, formulir, ask AI, Plan, API key per repo, dan lainnya).
 - **Dependency upgrade** — peningkatan yang agnostik terhadap package manager, terkelompok, tervalidasi, dan dapat dikembalikan.
 - **Sistem desain** — sebuah `DESIGN.md` bercakupan antarmuka (di `docs/DESIGN.md`, dirujuk dari `AGENTS.md`) yang dinalar dari sumber desain nyata repo, dengan profil untuk UI visual, output CLI yang bergaya, dan perpesanan percakapan, sehingga agent menghasilkan keluaran antarmuka yang sesuai brand; ketika sebuah sistem desain terdeteksi, penawarannya wajib tetapi instalasinya dijaga oleh penerimaan — profil visual sangat direkomendasikan saat terdeteksi, profil CLI dan percakapan direkomendasikan ketika terdeteksi dan selalu ditanyakan.
 - **AI Diff Reviewer** — tinjauan lokal yang wajib: onboarding memasang [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, dan pemeriksaan keamanan setiap Final Review menjalankannya; Flow B opsional menambahkan gerbang merge PR CI yang berbagi ekstensi yang sama, ditawarkan secara eksplisit dan tidak pernah dipasang tanpa diminta.
@@ -73,7 +73,7 @@ Kemampuan yang ditambahkan alur onboard ke sebuah repo. Tujuh bersifat opsional 
 - **[devcontainer](/id/kit/devcontainer)** — Dev container milik setiap repositori dari satu template: agen melalui ak, Herdr dua arah, kunci SSH hanya lewat opt-in. Dipatok pada `devcontainer-kit@v1.5.0`.
 - **[vim](/id/kit/vim)** — Editor terminal, dengan penjelajah rencana hanya-baca dan penampil Markdown. Dipatok pada `deepworkplan-vim@v1.1.2`.
 
-Registri addon dan deskriptor dikirimkan dalam Deep Work Plan v8: `v8.1.3`
+Registri addon dan deskriptor dikirimkan dalam Deep Work Plan v8: `v8.1.4`
 
 ### Contoh
 

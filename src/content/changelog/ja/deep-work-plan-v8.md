@@ -24,6 +24,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
   - label: "Skill リリース v8.1.3"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
+  - label: "Skill リリース v8.1.4"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "LOOP_ENGINEERING.md（v8 規範）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "仕様リーダーの Loop engineering"
@@ -89,8 +91,8 @@ Deep Work Plan v8 は、spec-first 開発、エージェント harness として
 
 ## リリース 8.1.1：無人ループの修正
 
-リリース 8.1.1 は、ループの各サーフェスに対する独立した監査に由来するパッチです。v8 計画は、ガードされた完了処理がまだ果たされていない間、完了と読まれることがなくなりました。`plan_status` と `next_action` は同じ完了チェックを共有します。停滞は進捗のフィンガープリントで測定されるようになりました。このフィンガープリントは `dwp-next-action/v1` の追加フィールド `progress` として公開されるため、拒否や失敗したゲートの実行が進捗のように見えることはなくなりました。Herdr の外では `loop.sh` の各実行にセッション識別情報が与えられ、次の実行がハンドオフを受け入れられるようになります。また、ループのアイドル予算は計画の `autonomy.stall_budget` が既定になります。ヘッドレス実行が完了まで検証されたのは `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick`、Antigravity の `agy -p` です。テストアカウントがサインインできなかったため、Gemini CLI での実行は確認済みとはしていません。エージェントの作成時に、抽象的な階層をエージェントの `model:` として書き込むことはなくなり、verify はそうしているエージェントについて警告します。AI Diff Reviewer の記述子は v3.4.1 に移ります。リリース 8.1.2 は Dailybot の記述子のみを変更するもので、同じインターフェースと 18 の能力のまま v3.25.2 に移ります。リリース 8.1.3 では、次のアクションのステップが、完了の needs の中で、一度も評価されていない不変条件や、タスク開始前に評価された不変条件を名指しするようになりました。また、スケジューラーの準備チェックはタスクの順位付けを行うだけで、停止点は authorize と complete であることを明記しています。インターフェースの変更はありません。
+リリース 8.1.1 は、ループの各サーフェスに対する独立した監査に由来するパッチです。v8 計画は、ガードされた完了処理がまだ果たされていない間、完了と読まれることがなくなりました。`plan_status` と `next_action` は同じ完了チェックを共有します。停滞は進捗のフィンガープリントで測定されるようになりました。このフィンガープリントは `dwp-next-action/v1` の追加フィールド `progress` として公開されるため、拒否や失敗したゲートの実行が進捗のように見えることはなくなりました。Herdr の外では `loop.sh` の各実行にセッション識別情報が与えられ、次の実行がハンドオフを受け入れられるようになります。また、ループのアイドル予算は計画の `autonomy.stall_budget` が既定になります。ヘッドレス実行が完了まで検証されたのは `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick`、Antigravity の `agy -p` です。テストアカウントがサインインできなかったため、Gemini CLI での実行は確認済みとはしていません。エージェントの作成時に、抽象的な階層をエージェントの `model:` として書き込むことはなくなり、verify はそうしているエージェントについて警告します。AI Diff Reviewer の記述子は v3.4.1 に移ります。リリース 8.1.2 は Dailybot の記述子のみを変更するもので、同じインターフェースと 18 の能力のまま v3.25.2 に移ります。リリース 8.1.3 では、次のアクションのステップが、完了の needs の中で、一度も評価されていない不変条件や、タスク開始前に評価された不変条件を名指しするようになりました。また、スケジューラーの準備チェックはタスクの順位付けを行うだけで、停止点は authorize と complete であることを明記しています。インターフェースの変更はありません。リリース 8.1.4 では、未完了の委任をそれぞれ、まだ果たされていない完了処理の独立した項目として数え、すべての addon 記述子をこのリリースウェーブの最終リリースに移します。対象は herdr-peers v2.4.2、coding-agents-kit v1.6.1、devcontainer-kit v1.5.0、deepworkplan-vim v1.1.2 です。
 
 v7 の最終リリースは **7.12.2** です。
 
-インストール済みスキルのリリースは **8.1.3** です。
+インストール済みスキルのリリースは **8.1.4** です。

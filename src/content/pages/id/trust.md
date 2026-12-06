@@ -23,11 +23,11 @@ Perlakukan skill sebagai tidak tepercaya sampai Anda telah memeriksanya. Setiap 
 ```bash
 git clone https://github.com/DailybotHQ/deepworkplan-skill.git
 cd deepworkplan-skill
-git checkout v8.1.3
-# Download the checksums for the release you intend to install (current release v8.1.3):
+git checkout v8.1.4
+# Download the checksums for the release you intend to install (current release v8.1.4):
 curl -fsSL -o SHA256SUMS \
-  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.3/SHA256SUMS
-# Expected SHA256SUMS digest: 59843f872b8fe06dbd76b366ec6715aff186ef3e7cacbf72ed6426752fbdceae
+  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.4/SHA256SUMS
+# Expected SHA256SUMS digest: 566f69c54df32fe348bf8f35aaa90a5d80423b68ecee02d2ea46e52e15aadc1c
 ./setup.sh --verify        # keluaran non-zero berarti file tidak cocok — berhenti
 ```
 

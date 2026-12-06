@@ -26,9 +26,9 @@ export interface EcosystemPin {
 export const ECOSYSTEM_PINS = {
   pack: {
     repo: 'deepworkplan-skill',
-    tag: 'v8.1.3',
+    tag: 'v8.1.4',
     sha256sums:
-      '59843f872b8fe06dbd76b366ec6715aff186ef3e7cacbf72ed6426752fbdceae',
+      '566f69c54df32fe348bf8f35aaa90a5d80423b68ecee02d2ea46e52e15aadc1c',
     role: 'the Deep Work Plan skill (pack)',
   },
   agentkit: {
@@ -61,14 +61,14 @@ export const ECOSYSTEM_PINS = {
   },
   reviewer: {
     repo: 'ai-diff-reviewer',
-    tag: 'v3.4.0',
+    tag: 'v3.4.2',
     sha256sums:
-      '737825af8a961348c5035b59d41f19a42750bab65d6ae3cf1620a1acc70bbf15',
+      '3b79dce0b1b6afeb9cc8e722af58c4750486b5b6b318b1dcc71be062329efa74',
     role: 'required local review (AI Diff Reviewer)',
   },
   dailybot: {
     repo: 'agent-skill',
-    tag: 'v3.25.1',
+    tag: 'v3.25.2',
     sha256sums: null,
     role: 'Dailybot addon (agent skill)',
   },
