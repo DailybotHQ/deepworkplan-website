@@ -4,7 +4,7 @@
   "archetype": "orchestrator-hub",
   "conformance": {
     "verified": true,
-    "last_verified": "2026-11-19",
+    "last_verified": "2026-12-06",
     "checker": "conformance.sh repository checks (deepworkplan-skill verify sub-skill, pack v8.1.3)"
   },
   "agents_md": "https://github.com/DailybotHQ/deepworkplan-website/blob/main/AGENTS.md",
