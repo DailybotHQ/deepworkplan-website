@@ -8,12 +8,12 @@
     "ai-diff-reviewer": {
       "enabled": true,
       "note": "required local review: vendored skill + CI self-review (.review/extension.md)",
-      "version": "v3.4.2"
+      "version": "v3.4.3"
     },
     "dailybot": {
       "enabled": true,
       "note": "repo-level: vendored skill + lifecycle hooks in .agents/settings.json (AGENTS.md)",
-      "version": "v3.25.3"
+      "version": "v3.25.4"
     },
     "dependency-upgrade": {
       "enabled": true,

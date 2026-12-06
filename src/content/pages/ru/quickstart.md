@@ -104,8 +104,8 @@ Spec-first, с замкнутым циклом: репозиторий — эт�
   | herdr-peers | `v2.4.2` | `0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2` |
   | devcontainer-kit | `v1.5.1` | `6420408aea983eaadb5538ecac2edfd436a4bae1c595a559da9e5008af4f38f1` |
   | deepworkplan-vim | `v1.1.3` | `dd3dbe368a9b906ef967d0006dd9eda4f597359859ad1d40bc3a19f62ba5a41a` |
-  | ai-diff-reviewer | `v3.4.2` | `3b79dce0b1b6afeb9cc8e722af58c4750486b5b6b318b1dcc71be062329efa74` |
-  | agent-skill | `v3.25.3` | не публикуется — CLI skills записывает хеш содержимого в `skills-lock.json` |
+  | ai-diff-reviewer | `v3.4.3` | `ef1c30d3c451262822f6d2f2b4bdd3338c2b9ed4b4942fd0027a7f6dbe63593a` |
+  | agent-skill | `v3.25.4` | не публикуется — CLI skills записывает хеш содержимого в `skills-lock.json` |
 - **Сообщите о проблеме.** Сообщайте о проблемах безопасности **приватно через отчётность об уязвимостях GitHub** в соответствующем репозитории — `https://github.com/DailybotHQ/deepworkplan-skill/security` или `https://github.com/DailybotHQ/deepworkplan-website/security` — а не в виде публичного issue. Смотрите также `SECURITY.md` каждого репозитория, `https://deepworkplan.com/.well-known/security.txt` и страницу доверия `https://deepworkplan.com/trust`.
 
 ## 2. Установите навык Deep Work Plan
@@ -160,7 +160,7 @@ git clone https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkpla
 обзор AI Diff Reviewer, проверяет финальное состояние репозитория, сверяет навыки,
 использованные задачами, и фиксирует свидетельства и ограничения. Навык локального обзора
 устанавливается на закреплённом релизе; текущая задокументированная команда устанавливает
-`https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.2`. GitHub Action — это отдельная, опциональная
+`https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3`. GitHub Action — это отдельная, опциональная
 CI-поверхность, которая никогда не требуется для основной методологии.
 
 Обзор, который отработал и ничего не сообщил, — не то же самое, что обзор, который вообще не выдал ни одной находки. Второй случай — **незавершённый обзор**: он так и фиксируется, никогда не засчитывается как доказательство того, что набор изменений чист, и никогда не служит основанием закрыть Final Review — то же красное решение, что получает `timeout`-обзор при блокирующей строгости (BC-04). Вместе с отсутствующим ревьюером и сорвавшимся вызовом это три разных состояния — и ни одно из них не означает, что диф проверили и он оказался чистым. Тело, которое говорит `Recommendation: approve`, тоже не доказывает, что проверка прошла. Сначала прочитайте блок Highest severity / Strictness gate / Check status в отслеживающем маркере — среда выполнения переписывает модельный `approve`, когда шлюз не проходит.
@@ -229,8 +229,8 @@ CI-поверхность, которая никогда не требуется
 
 | Компонент | Определить установленную версию | Установить или обновить (закреплено) |
 | --- | --- | --- |
-| AI Diff Reviewer (обязательно) | `version:` в `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.2 --skill ai-diff-reviewer --force -y` |
-| Dailybot | `version:` в `.agents/skills/dailybot/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.3 --skill dailybot --force -y` |
+| AI Diff Reviewer (обязательно) | `version:` в `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3 --skill ai-diff-reviewer --force -y` |
+| Dailybot | `version:` в `.agents/skills/dailybot/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.4 --skill dailybot --force -y` |
 | agentkit | `ak --version` | `(cd "$(mktemp -d)" && git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh)` |
 | Herdr | `scripts/herdr-peers --version` в установленном навыке herdr-peers | `npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g --force -y` |
 | devcontainer | `dck --version` | `(cd "$(mktemp -d)" && git clone --branch v1.5.1 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh)` |
@@ -248,7 +248,7 @@ design system, agentkit, Herdr, DeepWorkPlan Vim) и предложите тол
 полностью соответствует стандарту и с **нулём** опциональных дополнений — никогда не устанавливайте их автоматически.
 
 - **Поддержка Devcontainer** — тонкий интегратор [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) (`dck`, закреплён `v1.5.1`, с навыком `dck-dockerfile`): `dck init` генерирует собственный контейнер репозитория — официальный образ, закреплённый по digest, без общего базового образа, `bash dev.sh up` — и согласует существующий devcontainer только после того, как его diff принят. После принятия пройдите *Путь devcontainer* ниже до полного стека.
-- **Интеграция Dailybot** — четыре события жизненного цикла (kickoff, значимая задача, блокировка, завершение) как отчётность о прогрессе по принципу best-effort для команд, уже использующих Dailybot, с опциональным автономным обеспечением хуков (`dailybot-cli >= 3.9.0`). Установка парного навыка агента Dailybot (3.25.3) также открывает чат, чек-ины, создание форм, вопросы к AI, доски и задачи Plan, API-ключи на репозиторий и многое другое — дополнение подключает только отчётность к выполнению DWP. Основная методология имеет ноль зависимости от Dailybot.
+- **Интеграция Dailybot** — четыре события жизненного цикла (kickoff, значимая задача, блокировка, завершение) как отчётность о прогрессе по принципу best-effort для команд, уже использующих Dailybot, с опциональным автономным обеспечением хуков (`dailybot-cli >= 3.9.0`). Установка парного навыка агента Dailybot (3.25.4) также открывает чат, чек-ины, создание форм, вопросы к AI, доски и задачи Plan, API-ключи на репозиторий и многое другое — дополнение подключает только отчётность к выполнению DWP. Основная методология имеет ноль зависимости от Dailybot.
 - **Dependency upgrade** — независимые от менеджера пакетов, партийные, проверяемые, обратимые обновления. При
   принятии оно устанавливает команду `/lib-upgrade`.
 - **Design system** — опциональный `docs/DESIGN.md` только для репозиториев с обнаруженной

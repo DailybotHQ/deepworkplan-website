@@ -64,13 +64,13 @@ declared account pool, a model policy with `--class`, and the
 `run-envelope-v1` schema; 1.6.1 changes no runtime; interface 1
 unchanged),
 deepworkplan-vim `v1.1.3`,
-ai-diff-reviewer `v3.4.2` and agent-skill `v3.25.3`, with the pack, the
+ai-diff-reviewer `v3.4.3` and agent-skill `v3.25.4`, with the pack, the
 reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.4`
 addon descriptors record herdr-peers 2.4.2, coding-agents-kit 1.6.1,
 devcontainer-kit 1.5.0, deepworkplan-vim 1.1.2, Dailybot 3.25.2 and AI Diff
 Reviewer 3.4.1, the releases the site pins apart from four later patches,
-devcontainer-kit `v1.5.1`, deepworkplan-vim `v1.1.3`, Dailybot `v3.25.3`
-(sign-in guidance) and AI Diff Reviewer `v3.4.2` (the site's own local review); deepworkplan-vim
+devcontainer-kit `v1.5.1`, deepworkplan-vim `v1.1.3`, Dailybot `v3.25.4`
+(sign-in guidance) and AI Diff Reviewer `v3.4.3` (the site's own local review); deepworkplan-vim
 1.1.2 (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change), and `v1.1.3` moves that tooling to pack 8.1.4, herdr-peers 2.4.2, AI Diff Reviewer 3.4.2 and Dailybot 3.25.2 (no editor surface change; interface 1). devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
 1.5.0 and deepworkplan-vim 1.1.0 into its image and dogfoods pack 8.0.1; `v1.4.1`
@@ -81,8 +81,8 @@ volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` 
 | Repository | Role | Visibility | Released tag the site pins | Where the site makes the claim | Consumed by this repo as |
 |------------|------|------------|----------------------------|--------------------------------|--------------------------|
 | deepworkplan-skill | Pack (source of truth for the methodology, spec and kit) | Public | `v8.1.4` | `/init.md`, `/quickstart`, kit pages, spec reader | Vendored skill `.agents/skills/deepworkplan/` (repo-adapted, refreshed only by a reviewed change) |
-| ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.4.2` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
-| agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.25.3` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
+| ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.4.3` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
+| agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.25.4` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
 | cli | Consumer: the Dailybot CLI | Public | auto-release on merge | — | Reference production consumer of the full DWP stack (pack, every addon, dck container); **also owned by the Dailybot hub** |
 | devcontainer-kit | Addon (devcontainer): a reproducible dev container per repository, wired to Herdr and the host's accounts | Public | `v1.5.1` | `/kit/devcontainer`, `/init.md` | Documented only |
 | coding-agents-kit | Addon (agentkit): one `ak` command for every coding agent — accounts, quota, `ak pick`, headless runs | Public | `v1.6.1` | `/kit/agentkit`, `/init.md` | Documented only |
