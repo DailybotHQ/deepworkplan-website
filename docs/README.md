@@ -46,13 +46,13 @@ Exact versions are declared in the root `package.json`.
 
 | Technology | Current version | Purpose |
 |---|---:|---|
-| Astro | 7.3.6 | Static site generator |
-| Svelte | 5.57.2 | Interactive components |
+| Astro | 7.4.13 | Static site generator |
+| Svelte | 5.59.1 | Interactive components |
 | TypeScript | 6.0.3 | Type-safe development |
-| Tailwind CSS | 4.3.3 | Styling |
-| Biome | 2.5.15 | Linting and formatting |
-| `@astrojs/mdx` | 8.0.3 | Markdown components |
-| Sätteri | 0.10.5 | Markdown processing |
+| Tailwind CSS | 4.3.5 | Styling |
+| Biome | 2.6.8 | Linting and formatting |
+| `@astrojs/mdx` | 8.1.6 | Markdown components |
+| Sätteri | 0.11.7 | Markdown processing |
 
 ## Repository overview
 
