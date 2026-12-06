@@ -73,17 +73,29 @@ The Bearer token is obtained via the OTP login flow (see
 ### Obtaining a Bearer token programmatically
 
 ```bash
-# Step 1 — request OTP
-curl -s -X POST https://api.dailybot.com/v1/cli/request-code/ \
+# Step 1 — request OTP (always the same sentence and an empty organization list;
+# the organizations come from step 2, once the code is proven)
+curl -s -X POST https://api.dailybot.com/v1/cli/auth/request-code/ \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com"}'
 
 # Step 2 — verify OTP (returns token)
-curl -s -X POST https://api.dailybot.com/v1/cli/verify-code/ \
+curl -s -X POST https://api.dailybot.com/v1/cli/auth/verify-code/ \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com","code":"123456"}'
-# → {"token":"<bearer-token>","organization":"Org Name"}
+# → {"token":"<bearer-token>","user":{...},"organization":{"uuid":"...","name":"Org Name"}}
+
+# Multi-org account: step 2 answers {"requires_organization_selection": true,
+# "organizations": [...]} instead. Send the SAME code again with the chosen org
+# (never request a new code — that invalidates the pending one):
+curl -s -X POST https://api.dailybot.com/v1/cli/auth/verify-code/ \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","code":"123456","organization_uuid":"<org-uuid>"}'
 ```
+
+The token is a Bearer credential (`Authorization: Bearer <token>`). The
+Dailybot web app's cookie session and the refresh cookie used by chat-platform
+sign-ins are separate transports — never needed here.
 
 ### User-Scoped Endpoint Reference
 
