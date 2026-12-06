@@ -83,10 +83,10 @@ finché non è stato controllato.
   ```bash
   git clone https://github.com/DailybotHQ/deepworkplan-skill.git
   cd deepworkplan-skill
-  git checkout v8.1.0
+  git checkout v8.1.1
   # Scarica i checksum di quella release e confrontali con il digest qui sotto:
   curl -fsSL -o SHA256SUMS \
-    https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.0/SHA256SUMS
+    https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.1/SHA256SUMS
   shasum -a 256 SHA256SUMS # deve coincidere con il digest di deepworkplan-skill in Release fissate
   ./setup.sh --verify        # un'uscita diversa da zero indica che un file non corrisponde — fermati
   ```
@@ -100,7 +100,7 @@ finché non è stato controllato.
 
   | Repository (github.com/DailybotHQ) | Tag | sha256 del suo `SHA256SUMS` |
   | --- | --- | --- |
-  | deepworkplan-skill | `v8.1.0` | `d9faaeb40d8458e81e700a3967410324ce830f22d1764af1f1c46807c87c5758` |
+  | deepworkplan-skill | `v8.1.1` | `2456a6420c3fe4d6eb050e49b52fd881275dad4a25112dfca42cbafc95d84d5c` |
   | coding-agents-kit | `v1.6.1` | `d3dc0c9a8a24832704a32f76d931565e8482c4d5a486b6529873f18f30e9e097` |
   | herdr-peers | `v2.4.1` | `efc322c746bcbc39a12427fbdf7f054a260218e83459ed42e03c8bac29600756` |
   | devcontainer-kit | `v1.4.4` | `8926e576e35583f06fc4c5507da7a746ad16363c57a0197ec790d915b5b07a04` |
@@ -118,7 +118,7 @@ più nove sub-skill — `create`, `execute`, `refine`, `resume`, `status`, `veri
 
 ```bash
 # pinned to the current release (the skills CLI honours only this tree-URL form for a tag):
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.0 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.1 --skill deepworkplan -y
 ```
 
 Oppure installa tramite OpenClaw:

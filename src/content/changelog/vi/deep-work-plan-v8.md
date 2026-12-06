@@ -18,6 +18,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
   - label: "Bản phát hành skill v8.1.0"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Bản phát hành skill v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
   - label: "LOOP_ENGINEERING.md (chuẩn tắc, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering trong trình đọc đặc tả"
@@ -79,4 +81,4 @@ Bản phát hành 8.0.0 triển khai tiêu chuẩn DWP 8.0.0. Kế hoạch mới
 
 Bản phát hành v7 cuối cùng là **7.12.2**.
 
-Bản phát hành skill đã cài đặt: **8.1.0**.
+Bản phát hành skill đã cài đặt: **8.1.1**.

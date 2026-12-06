@@ -18,6 +18,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
   - label: "Релиз skill v8.1.0"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Релиз skill v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
   - label: "LOOP_ENGINEERING.md (нормативный документ v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering в обозревателе спецификации"
@@ -79,4 +81,4 @@ Deep Work Plan v8 объединяет четыре идеи: разработк
 
 Последним релизом v7 был **7.12.2**.
 
-Установленный релиз skill: **8.1.0**.
+Установленный релиз skill: **8.1.1**.
