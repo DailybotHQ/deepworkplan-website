@@ -66,7 +66,7 @@ addon descriptors record herdr-peers 2.4.0, coding-agents-kit 1.6.0,
 devcontainer-kit 1.4.4, deepworkplan-vim 1.1.1, Dailybot 3.25.1 and AI Diff
 Reviewer 3.4.1; the site pins the later
 patches herdr-peers `v2.4.1`, coding-agents-kit `v1.6.1` and deepworkplan-vim
-`v1.1.2` (development tooling moves to pack 8.1.0; no protocol, runtime or editor change). devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
+`v1.1.2` (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change). devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
 1.5.0 and deepworkplan-vim 1.1.0 into its image and dogfoods pack 8.0.1; `v1.4.1`
 moves the image to herdr-peers 2.2.0 and dogfoods pack 8.0.2; 1.4.2 moves
