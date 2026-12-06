@@ -23,11 +23,11 @@ Treat the skill as untrusted until you have checked it. Each release attaches a 
 ```bash
 git clone https://github.com/DailybotHQ/deepworkplan-skill.git
 cd deepworkplan-skill
-git checkout v8.1.1
-# Download the checksums for the release you intend to install (current release v8.1.1):
+git checkout v8.1.2
+# Download the checksums for the release you intend to install (current release v8.1.2):
 curl -fsSL -o SHA256SUMS \
-  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.1/SHA256SUMS
-# SHA256SUMS digest: 2456a6420c3fe4d6eb050e49b52fd881275dad4a25112dfca42cbafc95d84d5c
+  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.2/SHA256SUMS
+# SHA256SUMS digest: 52478339828ad07a32cd85bbcf99243a45781adcc1adf085aeb746f35e0f0e15
 ./setup.sh --verify        # non-zero exit means a file does not match — stop
 ```
 

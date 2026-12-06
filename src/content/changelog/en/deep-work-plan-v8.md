@@ -20,6 +20,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
   - label: "Skill release v8.1.1"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill release v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
   - label: "LOOP_ENGINEERING.md (normative, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering in the specification reader"
@@ -85,8 +87,8 @@ Release 8.1.0 is additive. A plan now runs to done inside one agent's own loop: 
 
 ## Release 8.1.1: unattended-loop fixes
 
-Release 8.1.1 is a patch from an independent audit of the loop surfaces. A v8 plan no longer reads as completed while its guarded closure is still owed; `plan_status` and `next_action` share one completion check. A stall is now measured by a progress fingerprint, exposed as the additive `progress` field of `dwp-next-action/v1`, so refusals and failing gate runs no longer look like progress. Outside Herdr each `loop.sh` run gets a session identity, so the next run can accept a handoff, and the loop's idle budget defaults to the plan's `autonomy.stall_budget`. Headless runs to done were verified with `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` and Antigravity's `agy -p`; a Gemini CLI run is not claimed, because the test account could not sign in. Agent authoring no longer writes the abstract tier as an agent's `model:`, and verify warns about an agent that does. The AI Diff Reviewer descriptor moves to v3.4.1.
+Release 8.1.1 is a patch from an independent audit of the loop surfaces. A v8 plan no longer reads as completed while its guarded closure is still owed; `plan_status` and `next_action` share one completion check. A stall is now measured by a progress fingerprint, exposed as the additive `progress` field of `dwp-next-action/v1`, so refusals and failing gate runs no longer look like progress. Outside Herdr each `loop.sh` run gets a session identity, so the next run can accept a handoff, and the loop's idle budget defaults to the plan's `autonomy.stall_budget`. Headless runs to done were verified with `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` and Antigravity's `agy -p`; a Gemini CLI run is not claimed, because the test account could not sign in. Agent authoring no longer writes the abstract tier as an agent's `model:`, and verify warns about an agent that does. The AI Diff Reviewer descriptor moves to v3.4.1. Release 8.1.2 changes only the Dailybot descriptor, which moves to v3.25.2 with the same interface and 18 capabilities.
 
 The final v7 release was **7.12.2**.
 
-Installed skill release: **8.1.1**.
+Installed skill release: **8.1.2**.
