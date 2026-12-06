@@ -50,7 +50,7 @@ curl -s -X GET "https://api.dailybot.com/v1/<endpoint>/?<query_params>" \
 
 - **401 Unauthorized** — API key is invalid or expired. Ask the developer for a new key.
 - **403 Forbidden** — API key doesn't have the required scope. Check key permissions.
-- **429 Too Many Requests** — Rate limited. Slow down. Do not retry in a tight loop.
+- **429 Too Many Requests** — Rate limited. Slow down. Do not retry in a tight loop. On the sign-in (OTP) doors a 429 is a specific wait — see [Obtaining a Bearer token programmatically](#obtaining-a-bearer-token-programmatically).
 - **Network failure** — Warn briefly and continue with primary work. Do not enter a diagnostic loop.
 
 All HTTP calls should be non-blocking. If a call fails, warn the developer and move on.
@@ -92,6 +92,13 @@ curl -s -X POST https://api.dailybot.com/v1/cli/auth/verify-code/ \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com","code":"123456","organization_uuid":"<org-uuid>"}'
 ```
+
+A `429` on either door is a wait, not a wrong code: `otp_cooldown` (one code
+per email every 30 seconds) or `otp_attempts_exceeded` (5 wrong codes lock the
+email for 15 minutes, even if a new code is requested). Honor `Retry-After` /
+`retry_after`: after the wait, the human may try the same door **once** more
+(the same code, or for `otp_cooldown` one new code). Never re-POST in a loop,
+and never request a new code to get around `otp_attempts_exceeded`.
 
 The token is a Bearer credential (`Authorization: Bearer <token>`). The
 Dailybot web app's cookie session and the refresh cookie used by chat-platform
@@ -177,7 +184,7 @@ Same HTTP status codes as agent endpoints, plus:
 | `402` | `5` | Quota exhausted (form response limit) |
 | `403` | `4` | Permission denied, self-kudos, or daily kudos limit |
 | `406` | `4` | Daily kudos limit reached |
-| `429` | `6` | Rate limited — 60 req/min |
+| `429` | `6` | Rate limited — 60 req/min (OTP doors have their own waits: see [Obtaining a Bearer token programmatically](#obtaining-a-bearer-token-programmatically)) |
 
 ---
 
