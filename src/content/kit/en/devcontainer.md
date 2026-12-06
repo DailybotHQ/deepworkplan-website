@@ -23,20 +23,20 @@ Deep Work Plan has four pillars: spec-first plans, the repository as the harness
 ## Install
 
 ```bash
-git clone --branch v1.5.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.1 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Requirements: `bash` 3.2 or newer and `python3` 3.11 or newer on a Linux or macOS host, and Docker with Compose v2 for the container commands. Verify a release with its `SHA256SUMS` asset. Pin `v1.5.0`: `v0.2.0` is unsupported.
+Requirements: `bash` 3.2 or newer and `python3` 3.11 or newer on a Linux or macOS host, and Docker with Compose v2 for the container commands. Verify a release with its `SHA256SUMS` asset. Pin `v1.5.1`: `v0.2.0` is unsupported.
 
 | Item | Value |
 |---|---|
-| Product | `DailybotHQ/devcontainer-kit`, tag `v1.5.0`, interface 2 |
+| Product | `DailybotHQ/devcontainer-kit`, tag `v1.5.1`, interface 2 |
 | Registry key | `devcontainer` in `.dwp/config.json` |
 | Per-repository config | `.devcontainer/dck.toml` |
 | Detection | `dck doctor --json` |
 
-**Stable since `v1.0.0`.** The public interface follows semantic versioning and changes incompatibly only in a new major version (and, for the files, a new interface number): the `dck` verbs with their documented flags and exit codes (`0` ok, `1` failed, `2` usage, `3` configuration, `4` environment, `5` refused), the `dck.toml`, host-profile and `dck doctor --json` schemas (interface 2), and the render contract — the files `dck init` writes and owns, the `dck:managed` markers and user blocks it preserves, and the environment the entrypoint reads. Nothing breaks from `v0.3.7`: run `dck init` and `dck rebuild` so the image carries the current pins. The `v1.5.0` image bakes Herdr 0.9.5, herdr-peers 2.4.1, coding-agents-kit 1.6.1 and DeepWorkPlan Vim 1.1.2.
+**Stable since `v1.0.0`.** The public interface follows semantic versioning and changes incompatibly only in a new major version (and, for the files, a new interface number): the `dck` verbs with their documented flags and exit codes (`0` ok, `1` failed, `2` usage, `3` configuration, `4` environment, `5` refused), the `dck.toml`, host-profile and `dck doctor --json` schemas (interface 2), and the render contract — the files `dck init` writes and owns, the `dck:managed` markers and user blocks it preserves, and the environment the entrypoint reads. Nothing breaks from `v0.3.7`: run `dck init` and `dck rebuild` so the image carries the current pins. The `v1.5.1` image bakes Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.1 and DeepWorkPlan Vim 1.1.2.
 
 ## Layers
 
@@ -143,6 +143,10 @@ Release 1.4.4 is a patch: the `agents` layer moves to coding-agents-kit 1.5.1, w
 ## From devcontainer-kit 1.5.0 (interface 2)
 
 Release 1.5.0 keeps interface 2 and dck's own surface, and moves the versions the image bakes, each checked against its release digest: herdr-peers 2.4.1 (protocol 2; per-agent account and usage on the fleet map, pending plans, and the opt-in autopilot `--handoff` and `--adopt`), coding-agents-kit 1.6.1 in the `agents` layer (`ak ps`, `ak run --pick --failover`, `ak fanout`, a declared account pool and a model policy, all additive), DeepWorkPlan Vim 1.1.2, and the Dailybot CLI 3.29.6. Herdr stays at 0.9.5. Run `dck init` and `dck rebuild` so the image carries the new pins.
+
+## From devcontainer-kit 1.5.1 (interface 2)
+
+Release 1.5.1 is a patch: the `dailybot` layer moves to the Dailybot CLI 3.31.2, its wheel checked against PyPI's SHA-256, which meets what the paired Dailybot skill needs for its Messenger sub-skill (CLI 3.31.0 or newer) and for kudos sent as a user (3.30.0 or newer), and the image moves to herdr-peers 2.4.2. Interface 2, coding-agents-kit 1.6.1, DeepWorkPlan Vim 1.1.2, Herdr 0.9.5 and dck's own surface are unchanged. Run `dck init` and `dck rebuild` so the image carries the new pins.
 
 ## Security defaults
 

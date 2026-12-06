@@ -23,20 +23,20 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 ## 安装
 
 ```bash
-git clone --branch v1.5.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.1 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-要求：Linux 或 macOS 主机上的 `bash` 3.2 或更新版本和 `python3` 3.11 或更新版本，以及用于容器命令的 Docker 与 Compose v2。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。请固定 `v1.5.0`：`v0.2.0` 不受支持。
+要求：Linux 或 macOS 主机上的 `bash` 3.2 或更新版本和 `python3` 3.11 或更新版本，以及用于容器命令的 Docker 与 Compose v2。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。请固定 `v1.5.1`：`v0.2.0` 不受支持。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/devcontainer-kit`，标签 `v1.5.0`，接口 2 |
+| 产品 | `DailybotHQ/devcontainer-kit`，标签 `v1.5.1`，接口 2 |
 | 注册表键 | `.dwp/config.json` 中的 `devcontainer` |
 | 每仓库配置 | `.devcontainer/dck.toml` |
 | 检测 | `dck doctor --json` |
 
-**自 `v1.0.0` 起稳定。** 公共接口遵循语义化版本，仅在新的主版本中才会发生不兼容变更（对于文件而言，还会提升接口编号）：`dck` 动词及其文档化的参数和退出码（`0` 成功、`1` 失败、`2` 用法错误、`3` 配置错误、`4` 环境错误、`5` 已拒绝），`dck.toml`、主机配置文件和 `dck doctor --json` 的模式（接口 2），以及渲染契约——`dck init` 写入并拥有的文件、它所保留的 `dck:managed` 标记和用户块，以及入口点读取的环境。从 `v0.3.7` 升级不会破坏任何内容：运行 `dck init` 和 `dck rebuild`，让镜像带上当前的固定版本。`v1.5.0` 镜像内置 Herdr 0.9.5、herdr-peers 2.4.1、coding-agents-kit 1.6.1 和 DeepWorkPlan Vim 1.1.2。
+**自 `v1.0.0` 起稳定。** 公共接口遵循语义化版本，仅在新的主版本中才会发生不兼容变更（对于文件而言，还会提升接口编号）：`dck` 动词及其文档化的参数和退出码（`0` 成功、`1` 失败、`2` 用法错误、`3` 配置错误、`4` 环境错误、`5` 已拒绝），`dck.toml`、主机配置文件和 `dck doctor --json` 的模式（接口 2），以及渲染契约——`dck init` 写入并拥有的文件、它所保留的 `dck:managed` 标记和用户块，以及入口点读取的环境。从 `v0.3.7` 升级不会破坏任何内容：运行 `dck init` 和 `dck rebuild`，让镜像带上当前的固定版本。`v1.5.1` 镜像内置 Herdr 0.9.5、herdr-peers 2.4.2、coding-agents-kit 1.6.1 和 DeepWorkPlan Vim 1.1.2。
 
 ## 层
 
@@ -143,6 +143,10 @@ copy_keys = true              # default false
 ## devcontainer-kit 1.5.0 起（接口 2）
 
 1.5.0 版保持接口 2 和 dck 自身的公开接口不变，并升级镜像内置的各个版本，每个版本都对照其发布摘要进行校验：herdr-peers 2.4.1（协议 2；舰队地图上显示每个代理的账户和用量、待处理计划，以及可选的 autopilot `--handoff` 和 `--adopt`），`agents` 层中的 coding-agents-kit 1.6.1（`ak ps`、`ak run --pick --failover`、`ak fanout`、声明式账户池和模型策略，均为增量新增），DeepWorkPlan Vim 1.1.2，以及 Dailybot CLI 3.29.6。Herdr 仍为 0.9.5。运行 `dck init` 和 `dck rebuild`，让镜像带上新的固定版本。
+
+## devcontainer-kit 1.5.1 起（接口 2）
+
+1.5.1 版是一个补丁：`dailybot` 层改用 Dailybot CLI 3.31.2，其 wheel 会对照 PyPI 的 SHA-256 进行校验，满足配套 Dailybot skill 的 Messenger sub-skill（CLI 3.31.0 或更高版本）以及以用户身份发送 kudos（3.30.0 或更高版本）的要求；镜像改用 herdr-peers 2.4.2。接口 2、coding-agents-kit 1.6.1、DeepWorkPlan Vim 1.1.2、Herdr 0.9.5 以及 dck 自身的公开接口均不变。运行 `dck init` 和 `dck rebuild`，让镜像带上新的固定版本。
 
 ## 安全默认值
 
