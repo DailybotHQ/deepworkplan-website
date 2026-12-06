@@ -232,6 +232,22 @@ Markdown MUST 在每次分歧中获胜。若 `state.json` 显示任务 4 已 `co
 
 只要记录允许，强制执行就是机械化的。标记为「因 refine 而失效」的关卡证据是被保留的历史记录，绝非通过证据，一项仍依赖它的已完成任务会被检查器报告。一条通过记录，若其自身文本承认该检查从未真正运行过（例如「从未进入」「未运行」或「无法测量」），即构成矛盾，会以同样方式被报告——一项完成状态的任务，若其自身日志仍写着 `Status: pending`，同样如此。超出这些范围的叙事性矛盾——例如一份报告的结论与其自身检查清单相悖——需要人工审阅；检查器只报告记录所言，而非散文所暗示的含义。用户 MAY 明确接受一项附带已记录权威来源的有限例外；无人值守的预先批准绝不等同于放弃核心目标的全面许可，一项无法满足的强制性标准是一个阻塞，绝非已完成的工作。
 
+## 计划状态读取接口
+
+技能包之外的工具——守护进程、舰队地图、仪表板——SHOULD 通过 `shared/plan_status.py --dwp <dwp_dir> [--plan <name>] --json` 读取计划状态，而不是解析 `state.json`、日志、快照或交接包，因为这些结构随计划代际而定。输出符合 [`dwp-plan-status/v1`](https://deepworkplan.com/schema/dwp-plan-status/v1.json)，它在 v1 内只做增量变更。
+
+- **每份计划一个状态**，按顺序判定：`unknown`（记录不可读，绝不猜测）、`completed`、`blocked_human`、`blocked_lead`、`pending_handoff`、`in_progress`、`not_started`。
+- **循环据以行动的内容：** `approved`（有一项批准引用了现行契约）、`began`、`journal_seq`（只增不减，因此观察方以它作为状态转换的依据）、`last_activity`、`handoff.written_at`，以及 `orchestration`——当前任务的 `routing`、`scheduling.pool`、`scheduling.worker_exhaustion`、`autonomy.appointment` 和 `autonomy.successor_kinds`，缺失时各为 `null`。
+- **最终完成：** `completed` 是终态，并带有 `final: true`。如果某项任务仅剩的未满足标准都要靠人工签核才能关闭，它读作 `blocked_human`，并附带 `needs: sign-off: <criterion ids>`，而绝不是 `completed`。
+- **Lane 与队列：** `lanes` 列出日志中受委派的 lane，未结束的在前；顶层的 `queue` 报告每个队列项及其 `ready` 判定。
+- **只读、不报存活、不泄露：** 该命令不写入任何内容，不说明某个代理此刻是否在工作，并返回相对于 `.dwp` 的路径。退出码：`0` 表示已输出报告，`2` 表示用法错误或 `--plan` 未知。
+
+## 下一步行动步骤
+
+当代理被要求继续一份计划——由它自己的循环、它的 lead 或守护进程提出——时，它运行 `shared/next_action.py --plan <plan-dir> [--json] [--nudge]`，而不是整个续行流程。该步骤恰好指明一个动作：`done`、`blocked`（附带 `needs`）、`accept_handoff`、`complete`、`gate`、`start`、`stalled`（带 `--nudge` 时，参见[循环工程](/zh/spec/loop-engineering)）或 `unknown`（记录不可读或没有契约：改用续行流程）。输出符合 [`dwp-next-action/v1`](https://deepworkplan.com/schema/dwp-next-action/v1.json)，不写入任何内容（带 `--nudge` 时只写入它的计数器文件），并且只携带 id、契约中精确的关卡命令以及阻塞的 `needs`。如果没有任何批准引用某份计划的现行契约，该计划回答 `blocked`（C1，人类）。
+
+每份报告都带有宿主循环裁定 `loop`：只要代理还能行动，它就是 `continue`；当且仅当动作为 `done`、`blocked`、`stalled` 或 `unknown` 时，它才是 `stop`。文本形式以 `loop: continue` 或 `loop: stop (<reason>)` 结尾。宿主循环——Claude Code `/loop`、Codex `/goal`、无头 shell 循环、`shared/loop.sh`——依据这一裁定结束，而不依据代理推断出的任何内容。自技能包 8.1.1 起，JSON 报告还带有 `progress`，它是计划真实进度（状态、已开始和已关闭的任务、已满足的标准、阻塞、交接）的不透明指纹：停滞就是一连串指纹保持不变的继续提示，因此一次拒绝或一次失败的关卡运行绝不算作进展；而在计划应做的受保护收尾仍未完成时，它绝不会读作已完成。只比较指纹是否相等。该步骤不增加任何权限：每个动作仍然要经过 ledger 的关卡。一个继续轮次读取 12.3 KB 的指令，而不是续行流程读取的 32–109 KB（以字节计，在技能包中测得，而非 token 数）。
+
 ## 模式版本控制
 
 两个模式均通过 URL 进行版本控制。版本内允许添加字段；重命名或重新定义字段类型需要新的模式版本以及规范变更日志中的迁移说明。本次修订为两个模式引入了 `/v2.json`：任务条目的 `file` 字段变为一个带类型的 `locator`（`{"kind": "file" | "inline", "value": ...}`），清单新增 `plan_format`，状态文件新增 `format`、`materialization`、`approval` 与 `promotion`——这些字段共同满足了 Lite 计划的需要（参见 [Lite 计划](/spec/lite-plans)）。`/v1.json` 的清单与状态文件仍然有效，绝不会被静默重写为 v2；一次 `refine` 会话 MAY 有意迁移它。清单中的 `spec_version` 字段固定了计划创建时所依据的 DWP 规范版本；遇到比其已安装规范更新的计划时，代理 SHOULD 明确说明，而非猜测。

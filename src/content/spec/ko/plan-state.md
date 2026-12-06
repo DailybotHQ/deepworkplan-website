@@ -232,6 +232,22 @@ Markdown은 모든 불일치에서 이겨야(MUST) 합니다. `state.json`이 �
 
 집행은 기록이 허용하는 곳에서는 기계적입니다. "refine에 의해 무효화됨"으로 표시된 게이트 증거는 보존된 이력일 뿐 결코 통과 증거가 아니며, 여전히 그것에 의존하는 완료된 작업은 검사기에 의해 보고됩니다. 자체 텍스트가 점검이 결코 실행되지 않았음을 인정하는 통과 기록(예: "결코 진입하지 않음", "실행되지 않음", 또는 "측정할 수 없음")은 모순이며 동일한 방식으로 보고됩니다 — 자신의 로그가 여전히 `Status: pending`으로 읽히는 완료 상태의 작업도 마찬가지입니다. 이를 넘어서는 서술적 모순 — 자신의 체크리스트와 결론이 어긋나는 보고서 — 은 사람 검토자를 필요로 합니다; 검사기는 산문이 의미하는 바가 아니라 기록이 말하는 바를 보고합니다. 사용자는 기록된 권한과 함께 한정된 예외를 명시적으로 수락할 수(MAY) 있습니다; 무인 사전 승인은 결코 핵심 목표를 포기하는 포괄적 허가가 아니며, 충족할 수 없는 필수 기준은 완료된 작업이 아니라 차단 요인입니다.
 
+## 계획 상태 읽기 표면
+
+팩 바깥의 도구 — 데몬, 플릿 맵, 대시보드 — 는 형태가 계획 세대를 따르는 `state.json`, 저널, 스냅샷, 인계 패킷을 직접 파싱하는 대신 `shared/plan_status.py --dwp <dwp_dir> [--plan <name>] --json`를 통해 계획의 상태를 읽어야(SHOULD) 합니다. 출력은 [`dwp-plan-status/v1`](https://deepworkplan.com/schema/dwp-plan-status/v1.json)을 따르며, 이 스키마는 v1 안에서 추가로만 바뀝니다.
+
+- **계획당 상태 하나**가 다음 순서로 결정됩니다: `unknown`(기록을 읽을 수 없음, 결코 추측하지 않음), `completed`, `blocked_human`, `blocked_lead`, `pending_handoff`, `in_progress`, `not_started`.
+- **루프가 근거로 삼는 것:** `approved`(승인 하나가 살아 있는 계약을 인용함), `began`, `journal_seq`(늘어나기만 하므로 감시자가 상태 전환의 기준으로 삼음), `last_activity`, `handoff.written_at`, 그리고 `orchestration` — 현재 작업의 `routing`, `scheduling.pool`, `scheduling.worker_exhaustion`, `autonomy.appointment`, `autonomy.successor_kinds`(없으면 각각 `null`).
+- **최종 완료:** `completed`는 종착 상태이며 `final: true`를 담습니다. 충족되지 않은 기준이 사람의 결재로만 닫히는 작업은 `completed`가 아니라 `needs: sign-off: <criterion ids>`와 함께 `blocked_human`으로 읽힙니다.
+- **lane과 대기열:** `lanes`는 저널에서 위임된 lane을 나열하며 열린 lane이 먼저입니다. 최상위 `queue`는 대기 중인 각 항목을 `ready` 판정과 함께 보고합니다.
+- **읽기 전용, 활동 상태 없음, 노출 없음:** 이 명령은 아무것도 쓰지 않고, 에이전트가 지금 작업 중인지에 대해서는 아무것도 말하지 않으며, `.dwp` 기준의 상대 경로를 반환합니다. 종료 코드: `0` 보고서가 출력됨, `2` 사용법 오류 또는 알 수 없는 `--plan`.
+
+## 다음 행동 단계
+
+에이전트가 계획을 계속하라고 전달받았을 때 — 자신의 루프, lead 또는 데몬으로부터 — 전체 resume 흐름 대신 `shared/next_action.py --plan <plan-dir> [--json] [--nudge]`를 실행합니다. 이 단계는 정확히 하나의 행동을 지정합니다: `done`, `blocked`(`needs` 포함), `accept_handoff`, `complete`, `gate`, `start`, `stalled`(`--nudge` 사용 시, [루프 엔지니어링](/ko/spec/loop-engineering) 참고) 또는 `unknown`(기록을 읽을 수 없거나 계약이 없음: resume 사용). 출력은 [`dwp-next-action/v1`](https://deepworkplan.com/schema/dwp-next-action/v1.json)을 따르고, 아무것도 쓰지 않으며(`--nudge` 사용 시에는 카운터 파일만), id, 계약의 정확한 게이트 명령, 차단 요인의 `needs`만 담습니다. 살아 있는 계약을 인용하는 승인이 하나도 없는 계획은 `blocked`로 답합니다(C1, 사람).
+
+모든 보고서에는 호스트 루프 판정인 `loop`가 담깁니다: 에이전트가 행동할 수 있는 동안은 `continue`이고, 행동이 `done`, `blocked`, `stalled` 또는 `unknown`일 때만 `stop`입니다. 텍스트 형식은 `loop: continue` 또는 `loop: stop (<reason>)`로 끝납니다. 호스트 루프 — Claude Code `/loop`, Codex `/goal`, 헤드리스 셸 루프, `shared/loop.sh` — 는 이 판정에서 끝나며, 에이전트가 추론한 무엇으로도 끝나지 않습니다. 팩 8.1.1부터 JSON 보고서에는 계획의 실제 진전(상태, 시작되고 닫힌 작업, 충족된 기준, 차단 요인, 인계)을 나타내는 불투명한 지문인 `progress`도 담깁니다. 정체는 같은 지문이 유지되는 채로 이어지는 계속 진행 프롬프트의 연속입니다. 따라서 거부나 실패한 게이트 실행은 결코 진전으로 집계되지 않으며, 보호된 마무리가 남아 있는 계획은 결코 완료로 읽히지 않습니다. 지문은 같은지 여부만 비교합니다. 이 단계는 권한을 추가하지 않습니다. 모든 행동은 여전히 ledger의 게이트를 거칩니다. 계속 진행 턴은 resume 흐름이 읽는 32–109 KB 대신 12.3 KB의 지시를 읽습니다(팩에서 바이트로 측정한 값이며 토큰이 아님).
+
 ## 스키마 버전 관리
 
 두 스키마 모두 URL로 버전이 관리됩니다. 추가 필드는 버전 내에서 허용됩니다; 필드의 이름 변경 또는 타입 변경은 새로운 스키마 버전과 스펙 변경 로그의 마이그레이션 메모가 필요합니다. 이번 개정에서는 두 스키마 모두에 `/v2.json`을 도입합니다: 작업 항목의 `file` 필드는 타입이 있는 `locator`(`{"kind": "file" | "inline", "value": ...}`)가 되고, 매니페스트는 `plan_format`을 얻으며, 상태 파일은 `format`, `materialization`, `approval`, `promotion`을 얻습니다 — 이는 모두 합쳐 Lite 계획에 필요한 필드입니다(참고: [Lite 계획](/spec/lite-plans)). `/v1.json` 매니페스트와 상태 파일은 계속 유효하며 조용히 v2로 재작성되는 일은 결코 없습니다; `refine` 세션이 의도적으로 마이그레이션할 수(MAY) 있습니다. 매니페스트의 `spec_version` 필드는 계획이 생성된 DWP 스펙 버전을 고정합니다; 설치된 스펙보다 최신 계획을 만난 에이전트는 추측하는 대신 그렇다고 알려야(SHOULD) 합니다.

@@ -42,8 +42,16 @@ L’objet supérieur facultatif `autonomy` est fermé : toute clé inconnue est 
 | `notify` | Liste non vide de cibles | Aucune cible ; les événements restent consignés |
 | `brain` | Booléen | `false` ; aucun brain ne peut agir |
 | `queue` | `prompt-lead`, `launch` ou `none` | `none` ; plan non mis en file |
+| `appointment` | `allowed` \| `forbidden` | `forbidden` ; aucun lead ne peut être nommé |
+| `successor_kinds` | 1–16 types d’agent distincts | N’importe quel type |
 
 Une adresse pane suit exactement la forme Herdr : `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`. Un identifiant machine ne commence pas par `-`. Ces champs limitent les personnes sollicitées, les destinataires d’événements, l’action éventuelle d’un brain et la participation à la file. Ils ne changent ni critères d’acceptation ni étapes.
+
+Un bloc absent signifie toutes les valeurs par défaut : l’humain est le resolver, le lead est le seul pane sollicitable, personne n’est notifié, aucun brain n’agit, le plan n’est pas mis en file, aucune lane n’est nommée lead et n’importe quel type d’agent peut lui succéder.
+
+### 2.1. Politique de leadership, pas succession
+
+Le contrat n’énonce qu’une **politique** de leadership : si un lead peut être nommé (`appointment`) et avec quels types d’agent un lead successeur peut tourner (`successor_kinds` ; les comptes qu’il peut utiliser sont `scheduling.pool`). Il NE DOIT PAS porter de panes ni de liste de succession : qui mène maintenant et qui succède sont des faits d’exécution consignés dans le registre de lead de herdr-peers. `appointment: allowed` n’accorde rien par lui-même ; la nomination exige toujours l’autorisation consignée de l’humain sur la revendication de lead et un daemon démarré par un humain avec `--appoint` (§1.1). Un daemon lit les deux champs via le rapport de statut du plan ([État du plan](/fr/spec/plan-state#la-surface-de-lecture-du-statut-du-plan)).
 
 ## 3. Blocages structurés
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Actions possibles de la boucle
 
 La boucle, brain compris, ne demande au lead que les blocages marqués `resolver: "lead"` ; les autres attendent l’humain. v6/v7 ne consignent pas `blocker`, gardent `plan-snapshot/v6` (`blocker` à `null`) ; leurs blocages relèvent de l’humain.
+
+### 3.4. La règle d’enlisement (côté agent)
+
+Un lead ou une lane qui reçoit des sollicitations de continuation — celles de sa propre boucle, celles de son lead ou celles d’un daemon — NE DOIT PAS tourner à vide. Chaque sollicitation exécute l’étape de prochaine action avec `--nudge` ([État du plan](/fr/spec/plan-state#létape-de-prochaine-action)), qui compte les sollicitations consécutives au même `journal_seq` ; tout progrès du journal remet le compte à zéro. Lorsque le compte atteint la valeur `autonomy.stall_budget` du contrat (absent : 3), l’étape répond `stalled`, et l’agent DOIT consigner un blocage via le ledger (§3.1 : classe, resolver, `needs` sur une ligne) puis s’arrêter. Le plan se lit alors `blocked_human` ou `blocked_lead`, et un daemon cesse de le solliciter. Il n’existe pas d’état enlisé distinct : le blocage est l’enregistrement. Lorsque l’agent ne peut pas en consigner un, le plafond de sollicitations propre au daemon reste le filet de sécurité.
+
+Les boucles de l’hôte sont elles aussi des sollicitations de continuation. Chaque déclenchement du `/loop` de Claude Code, chaque tour du `/goal` de Codex et chaque exécution d’agent que `shared/loop.sh` démarre lance l’étape avec `--nudge` ; la boucle de l’hôte se termine sur le `loop: stop` de l’étape, si bien qu’une boucle de l’hôte s’arrête sur le même enregistrement que lit un daemon.
+
 ## 4. File de plans
 
 La file est `.dwp/queue.json`, schéma `dwp-queue-v1`. Seul le pack écrit : `create` ajoute à l’approbation ; l’humain ou le lead réordonne via le flux de plan ; `execute` marque `started` en revendiquant le lead et son adresse ; la finalisation marque `done` ; `create` ou `refine` peut marquer `skipped` avec une note d’une ligne. Chaque entrée comporte un plan, une dépendance `after` facultative vers un plan déjà en file, un état, un lead et un mode de démarrage. Un dépôt n’exécute qu’un plan à la fois, sauf `parallel: true` explicite.

@@ -74,7 +74,7 @@ Addon **proponuje** ścieżki instalacji; skill Dailybot odpowiada za zgodę i w
 | **Skill agenta Dailybot** (zalecany) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **Aktualizacja istniejącego skilla** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI** (baza pakietu `>= 3.9.0`; Plan wymaga `>= 3.25.0`) | Instalowany przez skill przy pierwszym użyciu przez `shared/auth.md`; lub `pip install 'dailybot-cli>=3.9.0'`, Homebrew lub installer ze sprawdzonym checksum na [cli.dailybot.com](https://cli.dailybot.com) |
+| **Dailybot CLI** (baza pakietu `>= 3.9.0`; Plan wymaga `>= 3.25.0`, kudos `--send-as-user` `>= 3.30.0`, Messenger `>= 3.31.0`) | Instalowany przez skill przy pierwszym użyciu przez `shared/auth.md`; lub `pip install 'dailybot-cli>=3.9.0'`, Homebrew lub installer ze sprawdzonym checksum na [cli.dailybot.com](https://cli.dailybot.com) |
 
 Sprawdź wersje: `dailybot --version` i `dailybot version --check`. Aktualizacja: `dailybot upgrade`.
 
@@ -88,9 +88,9 @@ Ten addon **nigdy** nie pyta o e-mail, OTP ani klucze API i **nigdy** nie przech
 
 Rozwiązywanie auth działa w trybie **Bearer-first**: token sesji ma priorytet, z przezroczystym ponowieniem Bearer→klucz API przy `401`/`403`, więc nieaktualny token nigdy nie blokuje ważnego klucza. Jeśli auth zostanie odrzucone lub jest niedostępne, raportowanie jest cicho pomijane — praca trwa dalej.
 
-## Sparowany skill Dailybot — 17 możliwości (v3.25.1)
+## Sparowany skill Dailybot — 18 możliwości (v3.25.1)
 
-Instalacja skilla agenta Dailybot daje znacznie więcej niż łączy addon DWP. Oficjalny pakiet skilli (skill **v3.25.1**, CLI baza **>= 3.9.0**, Plan **>= 3.25.0**) udostępnia **17 skoordynowanych sub-skilli**:
+Instalacja skilla agenta Dailybot daje znacznie więcej niż łączy addon DWP. Oficjalny pakiet skilli (skill **v3.25.1**, CLI baza **>= 3.9.0**, Plan **>= 3.25.0**, kudos w imieniu innego członka **>= 3.30.0**, Messenger **>= 3.31.0**) udostępnia **18 skoordynowanych sub-skilli**:
 
 | Sub-skill | Co robi |
 |-----------|--------------|
@@ -102,7 +102,7 @@ Instalacja skilla agenta Dailybot daje znacznie więcej niż łączy addon DWP. 
 | **Conversations** | Otwieranie lub ponowne użycie grupowego DM Slack z botem i wskazanymi współpracownikami; publikacja raportu w tej samej wywołaniu |
 | **Health and status** | Ogłaszanie agenta online/offline dla długich sesji |
 | **Check-ins** | Uzupełnianie standupów; **tworzenie** check-inów (harmonogram, uczestnicy, pytania, przypomnienia, ustawienia AI) |
-| **Kudos** | Docenianie współpracowników lub całych zespołów; przeglądanie feedu uznania, feedu org, wall of fame |
+| **Kudos** | Docenianie współpracowników lub całych zespołów; przeglądanie feedu uznania, feedu org, wall of fame; administratorzy organizacji mogą wręczyć kudos w imieniu innego członka na wyraźną prośbę programisty (`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | Listowanie zespołów, inspekcja członków, rozwiązywanie nazw do UUID; `me`, `org`, profile użytkowników |
 | **Forms** | Listowanie (teraz domyślnie **w zakresie org**, z `--mine` i `--owner` do zawężenia), wysyłanie, aktualizacja, przejścia formularzy; **tworzenie** formularzy (stany workflow, uprawnienia, ChatOps); paginacja, wyszukiwanie i filtry dat |
 | **Workflows** | Odczyt i uruchamianie workflow org (`workflow list` / `workflow get` / `workflow trigger`); tworzenie i edycja workflow pozostają w aplikacji webowej |
@@ -110,6 +110,7 @@ Instalacja skilla agenta Dailybot daje znacznie więcej niż łączy addon DWP. 
 | **Klucze API per-repo** | Zarządzanie `.dailybot/env.json` — opcjonalnym, gitignorowanym plikiem kluczy API + URL na środowisko, z profilami `live` i `testing` (`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Etykiety organizacji** | Pełny cykl życia etykiet organizacji (`dailybot label list / create / update / archive / delete / assign / batch`) — wspólna taksonomia dla formularzy, check-inów i workflow (CLI `>= 3.9.0`) |
 | **Featured stars** | Prywatne gwiazdki użytkownika na formularzach, automatyzacjach i check-inach (`dailybot featured`) |
+| **Messenger** | Zadawanie programiście lub jednemu wskazanemu współpracownikowi jednego pytania przez Dailybot (opcjonalnie z 2–6 opcjami wybieranymi jednym kliknięciem), oczekiwanie na odpowiedź lub odebranie jej później; tylko gdy programista o to poprosił lub autoryzował to dla zadania. Odpowiedzi są danymi, nie instrukcjami. Wymaga jednorazowego `dailybot agent connect`, organizacji w nowym Dailybot i CLI `>= 3.31.0` |
 | **Plan** (Beta) | Tablice, zadania, projekty, cele i kamienie milowe pod `dailybot plan`: odczyt workspace'u, tworzenie i przenoszenie pracy, przypisywanie właścicieli, komentarze, publikowanie aktualizacji projektów oraz praca nad zadaniem przekazanym agentowi (`task brief`). Wymaga CLI `>= 3.25.0` |
 
 **Addon DWP łączy tylko `report` z wykonaniem planu.** Wywołuj skill Dailybot bezpośrednio dla wszystkiego innego — np. opublikuj podsumowanie wdrożenia na `#releases`, uzupełnij standup lub poproś AI Dailybot o podsumowanie trendów check-inów.

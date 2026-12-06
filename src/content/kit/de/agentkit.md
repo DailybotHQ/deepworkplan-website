@@ -43,7 +43,7 @@ ak setup verify            # geordnete Prüfungen, jede mit ihrem Reparaturbefeh
 
 ## Mehrere Agenten, mehrere Konten
 
-Der Skill `agentkit-orchestrate` (`ak --skill orchestrate`) bringt einem Agenten bei, Arbeit auf mehrere Agenten, Konten und Anbieter zu verteilen: ein `ak usage` vor dem Batch, `ak pick --count N` zur Wahl der Konten, ein Delegierter pro Konto, das eigene Gate des Repositorys für jedes Ergebnis und Failover auf das nächste Konto, wenn eines an ein Limit stößt. Das Kit beobachtet, berechnet und führt aus; es plant nie. Der Lead — Sie oder ein Agent, den Sie beauftragt haben — entscheidet, ausschließlich mit Ihren eigenen Konten und im Rahmen der Bedingungen jedes Anbieters.
+Der Skill `agentkit-orchestrate` (`ak --skill orchestrate`) bringt einem Agenten bei, Arbeit auf mehrere Agenten, Konten und Anbieter zu verteilen. Seit Kit 1.6.0 nutzt er zwei Befehle statt einer manuellen Schleife: `ak run <kind> --pick --failover N` führt einen headless Delegierten auf dem Konto aus, das `ak pick` benennt, und wechselt nur dann auf ein anderes Konto (oder mit `--fallback` auf einen anderen Kind), wenn der Versuch nie gestartet ist oder ein frischer Nutzungsmesswert zeigt, dass das Konto aufgebraucht ist; `ak fanout run --tasks FILE` führt N Aufgaben als N Lanes aus, jede in ihrem eigenen Git-Worktree auf einem neuen Branch, und gibt ein `fanout-v1`-Ergebnis aus. Das eigene Gate des Repositorys prüft weiterhin jedes Ergebnis. `ak fanout` merged, pusht und rebased nie, und `ak fanout clean` bewahrt nicht committete Arbeit und nicht gemergte Commits, sofern nicht anders angegeben. Das Kit beobachtet, berechnet und führt aus; es plant nie. Der Lead — Sie oder ein Agent, den Sie beauftragt haben — entscheidet, ausschließlich mit Ihren eigenen Konten und im Rahmen der Bedingungen jedes Anbieters.
 
 Für lange, interaktive Lanes läuft jede Lane in einem [Herdr](/kit/herdr)-Pane auf einem eigenen Konto. Das Methodik-Kapitel [Viele Agenten betreiben](/methodology/06-orchestration) beschreibt das gesamte Modell: ein Lead und seine Lanes, nach Spielraum gewählte Konten, Koordination über herdr-peers sowie ein Branch und ein Release pro Repository; [Schwarmautonomie](/de/methodology/07-swarm-autonomy) ergänzt Kapazitätsprüfungen, Übergabe und Lead-Nachfolge.
 
@@ -98,6 +98,20 @@ Wenn `--ask` oder `AGENTKIT_PERMISSIONS=ask` aktiv ist, erzwingt `ak` jetzt den 
 ## Ab coding-agents-kit 1.5.1 (Interface 1)
 
 Ein Patch-Release; die Form von `ak doctor --json` bleibt unverändert. `ak install` und `ak update` installieren npm-CLIs jetzt mit `--include=optional`, sodass Codex seine plattformspezifische native Binärdatei behält. Eine installierte CLI muss starten (`--version` endet mit 0, geprüft ohne Schlüsselvariablen); andernfalls installiert `ak` sie einmal neu und meldet danach eine fehlgeschlagene Installation mit dem eigenen Fehler der CLI. `ak doctor` markiert eine CLI, die gefunden wird, aber nicht startet, und nennt die Reparatur.
+
+## Ab coding-agents-kit 1.6.0 (Interface 1)
+
+Jede Änderung ist additiv; ohne die neuen Flags bleiben der `ak run`-Umschlag, das argv, das jedes CLI erhält, und die Exit-Codes unverändert.
+
+- **`ak run --pick`** wählt sein eigenes Konto, mit `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` für ein Lease pro Versuch und `--exclude @profile`. Es wechselt nur weiter, wenn `--cwd` ein Git-Worktree ist, der exakt so hinterlassen wurde, wie er war; ein einfacher Fehlschlag oder ein Timeout wird nie wiederholt.
+- **`ak fanout run|ls|clean`** führt N Aufgaben als N parallele Lanes in ihren eigenen Worktrees aus und gibt ein `fanout-v1`-Ergebnis aus.
+- **`ak ps [--all] [--json]`** listet laufende interaktive Sitzungen und das Konto, das jede davon verwendet (`sessions-v1`), ohne einen Anbieter abzufragen; herdr-peers 2.4.0 liest es, um Konten und Nutzung auf seiner Flottenkarte zu zeigen.
+- **Ein deklarierter Kontenpool**: `--only @a,@b` oder `AGENTKIT_POOL` hält jede Wahl, Failover eingeschlossen, innerhalb dieser Profile.
+- **Eine Modellrichtlinie** in `~/.config/agentkit/models.toml` setzt ein Standardmodell je Kind oder CLI, ein Modell je Aufgabenklasse (`--class reasoning|execution`), eine Deny-Liste und eine Mindestversion. Sie verweigert mit Exit-Code 2 und setzt nie ein anderes Modell ein; ohne die Datei ändert sich nichts.
+- `ak usage` zeigt weiterhin den zuletzt bekannten Messwert eines Kontos an, das sich jetzt nicht lesen lässt, abgeblendet und mit Datum versehen, und verwendet ihn nie zur Wahl eines Kontos.
+- Neue Schemas `sessions-v1`, `fanout-v1` und `run-envelope-v1`; optionale Schlüssel `last_known` in `usage-v1` und `class` in `pick-v2`.
+
+Kit v1.6.1 ist ein Wartungsrelease ohne Laufzeitänderung.
 
 ## Autonomie standardmäßig, mit einem Opt-out, das immer gewinnt
 

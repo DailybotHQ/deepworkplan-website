@@ -197,6 +197,18 @@ Der Loop hält genau dort an, wo die Befugnisse des Plans enden. Die Eskalations
 
 Anmeldungen und Zugangsdaten bleiben immer menschliche Handlungen. Der Mensch startet den Daemon, erteilt Ernennung oder Revive ausdrücklich und löst die Bedarfe, die die festgehaltenen Befugnisse nicht abdecken können. Über alles andere wird der Mensch informiert, statt jeden Schritt beaufsichtigen zu müssen.
 
+## Host-Loops: ein Plan im Loop eines einzelnen Agenten
+
+Der Daemon ist nicht der einzige Weg, einen Plan in Bewegung zu halten. Seit Pack 8.1.0 läuft ein Plan auch im eigenen Loop eines einzelnen Agenten bis zum Ende:
+
+- **Claude Code `/loop`** (selbst getaktet) endet, sobald der Schritt `loop: stop` antwortet.
+- **Codex `/goal`** ist nur bei `done` erfüllt.
+- **Jede Headless-CLI** läuft über `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` oder `ak run <kind> --pick --`. Das Skript fügt kein Berechtigungs-Flag hinzu; sein Exit-Code sagt, warum es angehalten hat (0 abgeschlossen, 3 blockiert, 4 festhängend, 5 Iterationsgrenze erreicht, 6 unbekannt).
+
+Jede Runde sendet denselben Loop-Prompt, und jede Runde führt den Schritt für die nächste Aktion des Plans aus, der genau eine Aktion nennt und mit `loop: continue` oder `loop: stop` endet. Der Loop hält am eigenen Urteil des Plans an, niemals an einer Vermutung des Agenten, und die Festhängen-Regel hält einen Blocker fest, statt sich im Kreis zu drehen. Bei `done` führt der Agent den Abschluss des Plans einmal aus (Beleg, Export, Final Review).
+
+Was gemessen wurde: Ein Plan mit zwei Aufgaben lief über `loop.sh` mit `claude -p` in 34 s und mit `codex exec` in 2 min 25 s bis zum Ende, einschließlich Beleg, Export und Final Review. Pack 8.1.1 ergänzt drei weitere Läufe bis zum Ende, jeder mit seinem Abschluss: `cursor-agent -p` in 62 s, `ak run claude --pick` in 87 s und Antigravitys `agy -p` in 132 s. Ein Lauf mit der Gemini-CLI erreichte das Ende nicht: Das Testkonto konnte sich nicht anmelden, und `loop.sh` stoppte und hielt einen Blocker fest, wie vorgesehen. Interaktive `/loop`- und `/goal`-Sitzungen wurden nicht gemessen.
+
 ## Arbeiten ohne das Addon
 
 Nichts davon ist erforderlich. Ohne Herdr oder mit deaktiviertem Addon verhält sich das Pack, als gäbe es den Loop nicht: Ein Plan wird in einer Sitzung ausgeführt, mit `resume` ab seinem ersten offenen Task fortgesetzt oder über eine von Menschen koordinierte Übergabe an einen anderen Agenten weitergegeben. Planvertrag, strukturierte Blocker und die Kopfzeilen von `PROGRESS.md` funktionieren genauso, sodass ein Mensch oder ein anderer Agent denselben Zustand liest, den der Loop gelesen hätte.

@@ -42,8 +42,16 @@ lead がいなくなると、daemon は一覧の最初の到達可能な後継�
 | `notify` | 空でない宛先リスト | 宛先なし。ループはイベントを記録する |
 | `brain` | Boolean | `false`。brain は計画に作用しない |
 | `queue` | `prompt-lead`、`launch`、`none` | `none`。計画はキューに入らない |
+| `appointment` | `allowed` \| `forbidden` | `forbidden`。lead を任命できません |
+| `successor_kinds` | 1–16 の相異なるエージェント種別 | 任意の種別 |
 
 pane アドレスは Herdr の正確な形式です：`(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`。machine ID は `-` で始まりません。これらの設定は、促しの対象、イベント通知先、brain の動作可否、キュー参加方法を制限します。受け入れ基準や gates は変更しません。
+
+ブロックがない場合の意味は、すべてが既定値であることです。すなわち、解決者は人間であり、プロンプトを受けるのは lead だけ、何も通知されず、brain は作用せず、計画はキューに入らず、lane が lead に任命されることもなく、どのエージェント種別も後継になれます。
+
+### 2.1. リーダーシップのポリシー、後継ではない
+
+契約が示すのはリーダーシップの**ポリシー**だけです。すなわち、lead を任命してよいかどうか（`appointment`）と、後継の lead がどのエージェント種別で動けるか（`successor_kinds`。使ってよいアカウントは `scheduling.pool` です）です。契約は pane や後継者の一覧を載せてはなりません。今誰が lead であり、誰が後継ぐのかは、herdr-peers の lead レコードに保持される実行時の事実です。`appointment: allowed` はそれ自体では何も許可しません。任命には、lead の claim に記録された人間の許可と、`--appoint` 付きで人間が起動した daemon が引き続き必要です（§1.1）。daemon はこの2つのフィールドを、計画ステータスレポートを通じて読み取ります（[計画の状態](/ja/spec/plan-state#計画ステータスの読み取りサーフェス)）。
 
 ## 3. 構造化ブロッカー
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. ループができること
 
 ループ（brain 含む）は `resolver: "lead"` の指定があるブロッカーだけ lead に解決を依頼できます。それ以外は人間を待ちます。v6/v7 は `blocker` イベントを記録せず、`plan-snapshot/v6`（`blocker` は常に `null`）を維持し、ブロッカーは人間が扱います。
+
+### 3.4. 停滞ルール（エージェント側）
+
+続行の促しを受ける lead や lane は、それが自分のループのもの、自分の lead のもの、daemon のもののいずれであっても、空回りしてはなりません。各促しは `--nudge` 付きで次のアクションのステップを実行します（[計画の状態](/ja/spec/plan-state#次のアクションのステップ)）。このステップは同じ `journal_seq` のまま続いた促しの回数を数え、ジャーナルに進捗があれば回数はリセットされます。回数が契約の `autonomy.stall_budget`（省略時は3）に達すると、ステップは `stalled` を返し、エージェントは ledger を通じてブロッカーを記録し（§3.1：class、resolver、1行の `needs`）、停止しなければなりません。すると計画は `blocked_human` または `blocked_lead` と読まれ、daemon は促すのをやめます。停滞を表す独立した状態は存在せず、ブロッカーがその記録です。エージェントがブロッカーを記録できない場合、daemon 自身の促し回数の上限が引き続き最後の保険となります。
+
+ホストループも続行の促しです。Claude Code の `/loop` が一度動くたび、Codex の `/goal` の各ターン、そして `shared/loop.sh` が起動する各エージェントの実行で、このステップは `--nudge` 付きで実行されます。ホストループはステップの `loop: stop` で終わるため、ホストループは daemon が読むのと同じ記録に基づいて止まります。
+
 ## 4. 計画キュー
 
 キューは `.dwp/queue.json` にある `dwp-queue-v1` です。書き込むのは pack のみです。`create` は承認時に追加し、人間または lead は計画フローで順序を変更し、`execute` は lead の claim 時に lead アドレスとともに `started` にし、finalize は `done` にします。`create` または `refine` は1行の理由を添えて `skipped` にできます。各項目には計画、キュー内の既存計画を指す任意の `after`、状態、lead、開始モードがあります。キューが明示的に `parallel: true` を指定しない限り、リポジトリでは一度に一計画を実行します。

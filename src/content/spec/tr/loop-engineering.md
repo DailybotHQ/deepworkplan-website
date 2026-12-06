@@ -24,7 +24,7 @@ Daemon yalnız lead’i; beş dakika boşta/tamamlanmış, çalışan lane veya 
 `--brain` yalnız kapalı eylem listesinden seçer; daemon tek aktördür, serbest metin çalıştırmaz ve `autonomy` izni gerekir. Döngü plan olaylarını kaydeder; `--notify` `plan-event-v1` gönderir, Dailybot bildiricisi desteklenen olayları takıma iletir. Filo haritası ve `herdr-peers fleet ui` salt okunur görünüm sağlar. Kaynak: [autopilot](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/autopilot.md), [protocol](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/protocol.md).
 
 ## 2. `autonomy` bloğu
-Nesne kapalıdır; kanonik alanlar [plan-contract/v8 şemasındadır](https://deepworkplan.com/schema/plan-contract/v8.json). Blok yoksa varsayılanlar geçerlidir.
+Nesne kapalıdır; kanonik alanlar [plan-contract/v8 şemasındadır](https://deepworkplan.com/schema/plan-contract/v8.json). Blok yoksa her varsayılan geçerlidir: resolver insandır, lead istem gönderilebilecek tek pane’dir, hiçbir şey bildirilmez, hiçbir brain hareket etmez, plan kuyruğa alınmaz, hiçbir şerit lead olarak atanamaz ve herhangi bir ajan türü onun yerine geçebilir.
 
 | Alan | Değer | Varsayılan |
 |---|---|---|
@@ -33,8 +33,14 @@ Nesne kapalıdır; kanonik alanlar [plan-contract/v8 şemasındadır](https://de
 | `notify` | boş olmayan hedef listesi | hedef yok; olaylar kaydedilir |
 | `brain` | boolean | `false` |
 | `queue` | `prompt-lead`, `launch`, `none` | `none` |
+| `appointment` | `allowed` \| `forbidden` | `forbidden` — hiçbir lead atanamaz |
+| `successor_kinds` | 1–16 farklı ajan türü | herhangi bir tür |
 
 Pane biçimi `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; makine kimliği `-` ile başlayamaz. Alanlar alıcıları ve davranışı sınırlar, kabul ölçütlerini değiştirmez.
+
+### 2.1. Liderlik politikası, halefiyet değil
+
+Sözleşme yalnızca liderlik **politikasını** belirtir: bir lead atanıp atanamayacağı (`appointment`) ve halef bir lead’in hangi ajan türlerinde çalışabileceği (`successor_kinds`; kullanabileceği hesaplar `scheduling.pool` içindedir). Pane listesi veya halefiyet listesi taşımaz: şu an kimin lead olduğu ve kimin halef olduğu, herdr-peers lead kaydında tutulan çalışma zamanı olgularıdır. `appointment: allowed` tek başına hiçbir şey vermez; atama için yine de lead claim üzerinde kayıtlı insan izni ve `--appoint` ile insan tarafından başlatılan bir daemon gerekir (§1.1). Daemon her iki alanı da plan durum raporu üzerinden okur ([Plan durumu](/tr/spec/plan-state#plan-durumunun-okuma-yüzeyi)).
 
 ## 3. Yapılandırılmış engeller
 
@@ -72,6 +78,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Döngünün yapabilecekleri
 
 Döngü, brain dâhil, yalnız `resolver: "lead"` işaretli engeli lead’e çözdürür. Diğerleri insanı bekler. v6/v7 `blocker` olayı kaydetmez, `plan-snapshot/v6` korur (`blocker` daima `null`); engeller insanın sorumluluğundadır.
+
+### 3.4. Takılma kuralı (ajan tarafı)
+
+Devam istemi alan bir lead veya şerit — kendi döngüsünden, kendi lead’inden veya bir daemon’dan — asla boşuna dönmez. Her istem, sonraki eylem adımını `--nudge` ile çalıştırır ([Plan durumu](/tr/spec/plan-state#sonraki-eylem-adımı)); bu adım aynı `journal_seq` değerindeki ardışık istemleri sayar, günlükteki her ilerleme de sayacı sıfırlar. Sayaç sözleşmedeki `autonomy.stall_budget` değerine ulaştığında (yoksa 3) adım `stalled` yanıtını verir; ajanın da ledger üzerinden bir engel kaydetmesi (§3.1: sınıf, resolver, tek satır `needs`) ve durması gerekir. Plan bu noktada `blocked_human` veya `blocked_lead` olarak okunur ve daemon ona istem göndermeyi bırakır. Ayrı bir stalled durumu yoktur: kayıt, engelin kendisidir. Ajan bir engel kaydedemediğinde daemon’un kendi istem sınırı güvence olarak kalır.
+
+Host döngüleri de devam istemidir. Claude Code’un `/loop` döngüsünün her tetiklenişi, Codex’in `/goal` hedefinin her turu ve `shared/loop.sh` ile başlayan her ajan çalıştırması adımı `--nudge` ile çalıştırır; host döngüsü adımın `loop: stop` çıktısında biter, böylece bir host döngüsü daemon’un okuduğu aynı kayıt üzerinde durur.
+
 ## 4. Plan kuyruğu
 `.dwp/queue.json`, `dwp-queue-v1` biçimindedir; yalnız pack yazar. `create` onayda ekler; insan/lead sıralar; `execute` lead’i alınca `started`, bitişte `done` yazar; `create`/`refine` kısa notla `skipped` yapabilir. `after` bağımlılığı olabilir. `parallel: true` yoksa tek plan çalışır. Daemon sınırlı ve salt okunurdur; bozuk kuyruğu boş sayar. `prompt-lead` sabit istemi yollar: “Plan P is next in this repository's queue and approved; execute it to its end, respecting its gates.” Daemon yazmaz ve yayımlanmış sözleşme eklemedikçe `launch` yapmaz.
 

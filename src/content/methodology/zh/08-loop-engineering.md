@@ -197,6 +197,18 @@ pack 的 Herdr 插件附带一个 Dailybot notifier（`scripts/notify-dailybot.p
 
 登录和凭据始终是人类的操作。人类启动 daemon，明确授予任命或 revive，并解决已记录权限无法满足的需求。其他一切都会通知人类，而不是要求人类逐步看护。
 
+## 宿主循环：在单个 agent 自身的循环中运行计划
+
+daemon 并不是让计划持续推进的唯一方式。自 pack 8.1.0 起，计划还可以在单个 agent 自身的循环中运行至完成：
+
+- **Claude Code `/loop`**（自定步调）在该步骤回答 `loop: stop` 时结束。
+- **Codex `/goal`** 只在 `done` 时才算达成。
+- **任何无头 CLI** 都通过 `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>` 运行：`claude -p`、`codex exec`、`gemini -p`、`cursor-agent -p` 或 `ak run <kind> --pick --`。该脚本不添加任何权限标志；其退出码说明停止的原因（0 完成，3 阻塞，4 停滞，5 达到迭代上限，6 未知）。
+
+每一轮都发送同一条循环提示，每一轮都运行计划的下一步行动步骤；该步骤恰好指明一个动作，并以 `loop: continue` 或 `loop: stop` 结束。循环依据计划自身的裁定停止，绝不依据 agent 的猜测；停滞规则会记录一个阻塞，而不是空转。在 `done` 时，agent 运行一次计划的完成流程（回执、导出、Final Review）。
+
+已测量的内容：一个包含两个任务的计划通过 `loop.sh` 运行至完成，使用 `claude -p` 用时 34 s，使用 `codex exec` 用时 2 min 25 s，其中包含回执、导出和 Final Review。pack 8.1.1 新增了三次同样运行至完成的执行，各自带有完成流程：`cursor-agent -p` 用时 62 s，`ak run claude --pick` 用时 87 s，Antigravity 的 `agy -p` 用时 132 s。一次 Gemini CLI 运行未能完成：测试账号无法登录，`loop.sh` 按设计停止并记录了一个阻塞。交互式的 `/loop` 和 `/goal` 会话均未测量。
+
 ## 不使用插件时
 
 以上都不是必需的。没有 Herdr，或插件被禁用时，pack 的行为就像循环不存在一样：计划在一个会话中执行，通过 `resume` 从第一个未完成任务恢复，或通过人类协调的交接移交给另一个 agent。计划契约、结构化阻塞和 `PROGRESS.md` 标题以同样方式工作，因此人类或另一个 agent 读取的正是循环本会读取的状态。

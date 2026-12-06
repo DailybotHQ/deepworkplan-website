@@ -43,7 +43,7 @@ ak setup verify            # uporządkowane kontrole, każda z poleceniem napraw
 
 ## Wielu agentów, wiele kont
 
-Skill `agentkit-orchestrate` (`ak --skill orchestrate`) uczy agenta rozkładać pracę na wielu agentów, konta i dostawców: jedno `ak usage` przed partią, `ak pick --count N` do wyboru kont, jeden delegat na konto, własną bramkę repozytorium dla każdego wyniku i przełączenie na następne konto, gdy któreś osiągnie limit. Kit obserwuje, oblicza i uruchamia; nigdy nie planuje. Decyduje prowadzący — Ty albo agent, którego o to poprosisz — używając wyłącznie Twoich własnych kont i w granicach warunków każdego dostawcy.
+Skill `agentkit-orchestrate` (`ak --skill orchestrate`) uczy agenta rozkładać pracę na wielu agentów, konta i dostawców. Od kitu 1.6.0 używa dwóch poleceń zamiast ręcznej pętli: `ak run <kind> --pick --failover N` uruchamia jednego delegata headless na koncie wskazanym przez `ak pick` i przechodzi na inne konto (albo, z `--fallback`, na inny rodzaj) tylko wtedy, gdy próba w ogóle się nie rozpoczęła lub świeży odczyt zużycia pokazuje, że konto jest wyczerpane; `ak fanout run --tasks FILE` uruchamia N zadań jako N torów, każdy we własnym git worktree na nowej gałęzi, i wypisuje jeden wynik `fanout-v1`. Własna bramka repozytorium nadal sprawdza każdy wynik. `ak fanout` nigdy nie scala, nie pushuje i nie robi rebase, a `ak fanout clean` zachowuje niezacommitowaną pracę i niescalone commity, chyba że dostanie inne polecenie. Kit obserwuje, oblicza i uruchamia; nigdy nie planuje. Decyduje prowadzący — Ty albo agent, którego o to poprosisz — używając wyłącznie Twoich własnych kont i w granicach warunków każdego dostawcy.
 
 W przypadku długich, interaktywnych torów każdy tor działa w panelu [Herdr](/kit/herdr) na własnym koncie. Rozdział metodyki [Uruchamianie wielu agentów](/methodology/06-orchestration) opisuje cały model: prowadzący i jego tory, konta wybierane według zapasu, koordynacja przez herdr-peers oraz jedna gałąź i jedno wydanie na repozytorium; [Autonomia roju](/pl/methodology/07-swarm-autonomy) dodaje kontrole pojemności, przekazanie i sukcesję prowadzącego.
 
@@ -98,6 +98,20 @@ Gdy aktywne jest `--ask` lub `AGENTKIT_PERMISSIONS=ask`, `ak` wymusza teraz jawn
 ## Od coding-agents-kit 1.5.1 (interfejs 1)
 
 To wydanie poprawkowe; kształt `ak doctor --json` się nie zmienia. `ak install` i `ak update` instalują teraz CLI z npm z `--include=optional`, dzięki czemu Codex zachowuje natywny plik binarny dla swojej platformy. Zainstalowane CLI musi się uruchamiać (`--version` kończy się kodem 0, sprawdzane bez zmiennych z kluczami); w przeciwnym razie `ak` instaluje je ponownie jeden raz, a potem zgłasza nieudaną instalację z własnym błędem CLI. `ak doctor` oznacza CLI, które jest odnajdywane, ale się nie uruchamia, i podaje sposób naprawy.
+
+## Od coding-agents-kit 1.6.0 (interfejs 1)
+
+Każda zmiana jest addytywna; bez nowych flag koperta `ak run`, argv, które otrzymuje każde CLI, i kody wyjścia pozostają bez zmian.
+
+- **`ak run --pick`** wybiera konto samodzielnie, z `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` dla dzierżawy na próbę i `--exclude @profile`. Przechodzi dalej tylko wtedy, gdy `--cwd` to git worktree pozostawiony dokładnie takim, jaki był; zwykłe niepowodzenie lub przekroczenie limitu czasu nigdy nie są ponawiane.
+- **`ak fanout run|ls|clean`** uruchamia N zadań jako N równoległych torów w ich własnych worktree i wypisuje jeden wynik `fanout-v1`.
+- **`ak ps [--all] [--json]`** wyświetla działające sesje interaktywne i konto, którego używa każda z nich (`sessions-v1`), bez odpytywania dostawcy; herdr-peers 2.4.0 czyta go, aby pokazać konta i zużycie na swojej mapie floty.
+- **Zadeklarowana pula kont**: `--only @a,@b` lub `AGENTKIT_POOL` utrzymuje każdy wybór, failover włącznie, w obrębie tych profili.
+- **Polityka modeli** w `~/.config/agentkit/models.toml` ustawia domyślny model dla każdego rodzaju lub CLI, model dla każdej klasy zadania (`--class reasoning|execution`), listę wykluczeń i minimalną wersję. Odmawia kodem wyjścia 2 i nigdy nie podstawia innego modelu; bez tego pliku nic się nie zmienia.
+- `ak usage` nadal wyświetla ostatni znany odczyt konta, którego teraz nie można odczytać, przygaszony i opatrzony datą, i nigdy nie używa go do wyboru konta.
+- Nowe schematy `sessions-v1`, `fanout-v1` i `run-envelope-v1`; opcjonalne klucze `last_known` w `usage-v1` i `class` w `pick-v2`.
+
+Kit v1.6.1 to wydanie serwisowe bez zmian w działaniu.
 
 ## Autonomia domyślnie, z rezygnacją, która zawsze wygrywa
 

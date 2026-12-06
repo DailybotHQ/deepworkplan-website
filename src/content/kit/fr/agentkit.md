@@ -43,7 +43,7 @@ ak setup verify            # des vérifications ordonnées, chacune avec sa comm
 
 ## Plusieurs agents, plusieurs comptes
 
-Le skill `agentkit-orchestrate` (`ak --skill orchestrate`) apprend à un agent à répartir le travail entre plusieurs agents, comptes et fournisseurs : un `ak usage` avant le lot, `ak pick --count N` pour choisir les comptes, un délégué par compte, la porte de validation du dépôt lui-même sur chaque résultat, et un basculement vers le compte suivant quand l’un atteint une limite. Le kit observe, calcule et exécute ; il n’ordonnance jamais. Le coordinateur — vous, ou un agent à qui vous l’avez demandé — décide, en n’utilisant que vos propres comptes et dans le respect des conditions de chaque fournisseur.
+Le skill `agentkit-orchestrate` (`ak --skill orchestrate`) apprend à un agent à répartir le travail entre plusieurs agents, comptes et fournisseurs. Depuis le kit 1.6.0, il utilise deux commandes au lieu d’une boucle manuelle : `ak run <kind> --pick --failover N` exécute un délégué headless sur le compte que désigne `ak pick` et passe à un autre compte (ou, avec `--fallback`, à un autre kind) uniquement lorsque la tentative n’a jamais démarré ou qu’une lecture d’utilisation récente montre le compte épuisé ; `ak fanout run --tasks FILE` exécute N tâches comme N couloirs, chacun dans son propre worktree git sur une nouvelle branche, et affiche un unique résultat `fanout-v1`. La porte de validation du dépôt lui-même contrôle toujours chaque résultat. `ak fanout` ne fusionne, ne pousse ni ne rebase jamais, et `ak fanout clean` conserve le travail non commité et les commits non fusionnés, sauf instruction contraire. Le kit observe, calcule et exécute ; il n’ordonnance jamais. Le coordinateur — vous, ou un agent à qui vous l’avez demandé — décide, en n’utilisant que vos propres comptes et dans le respect des conditions de chaque fournisseur.
 
 Pour les couloirs longs et interactifs, chaque couloir tourne dans un panneau [Herdr](/kit/herdr) sur son propre compte. Le chapitre de la méthodologie [Faire tourner de nombreux agents](/methodology/06-orchestration) décrit le modèle complet : un coordinateur et ses couloirs, des comptes choisis selon leur marge, la coordination via herdr-peers, et une branche et une publication par dépôt ; [Autonomie de l’essaim](/fr/methodology/07-swarm-autonomy) ajoute les vérifications de capacité, la passation et la succession du coordinateur.
 
@@ -98,6 +98,20 @@ Lorsque `--ask` ou `AGENTKIT_PERMISSIONS=ask` est actif, `ak` force désormais l
 ## À partir de coding-agents-kit 1.5.1 (interface 1)
 
 Une version corrective ; la forme de `ak doctor --json` ne change pas. `ak install` et `ak update` installent désormais les CLI npm avec `--include=optional`, si bien que Codex conserve son binaire natif propre à chaque plateforme. Une CLI installée doit démarrer (`--version` se termine par 0, testé sans variables de clé) ; sinon, `ak` la réinstalle une fois, puis signale une installation échouée avec l’erreur de la CLI elle-même. `ak doctor` signale une CLI trouvée qui ne démarre pas et indique la réparation.
+
+## À partir de coding-agents-kit 1.6.0 (interface 1)
+
+Toutes les modifications sont additives ; sans les nouvelles options, l’enveloppe de `ak run`, l’argv que reçoit chaque CLI et les codes de sortie restent inchangés.
+
+- **`ak run --pick`** choisit lui-même son compte, avec `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` pour un bail par tentative et `--exclude @profile`. Il ne passe à la suite que lorsque `--cwd` est un arbre de travail git laissé exactement tel qu’il était ; un échec simple ou un délai dépassé n’est jamais réessayé.
+- **`ak fanout run|ls|clean`** exécute N tâches comme N couloirs parallèles, chacun dans son propre worktree, et affiche un unique résultat `fanout-v1`.
+- **`ak ps [--all] [--json]`** liste les sessions interactives en cours d’exécution et le compte qu’utilise chacune (`sessions-v1`), sans interroger de fournisseur ; herdr-peers 2.4.0 le lit pour afficher les comptes et l’utilisation sur sa carte de flotte.
+- **Un pool de comptes déclaré** : `--only @a,@b` ou `AGENTKIT_POOL` maintient chaque choix, basculement compris, à l’intérieur de ces profils.
+- **Une politique de modèles** dans `~/.config/agentkit/models.toml` définit un modèle par défaut par kind ou par CLI, un modèle par classe de tâche (`--class reasoning|execution`), une liste de refus et une version minimale. Elle refuse avec le code de sortie 2 et ne remplace jamais par un autre modèle ; sans le fichier, rien ne change.
+- `ak usage` continue d’afficher la dernière lecture connue d’un compte qu’il ne peut pas lire actuellement, estompée et datée, et ne se sert jamais de cette lecture pour choisir un compte.
+- Nouveaux schémas `sessions-v1`, `fanout-v1` et `run-envelope-v1` ; clés facultatives `last_known` dans `usage-v1` et `class` dans `pick-v2`.
+
+Le kit v1.6.1 est une version de maintenance, sans aucun changement en exécution.
 
 ## L’autonomie par défaut, avec un retrait qui l’emporte toujours
 

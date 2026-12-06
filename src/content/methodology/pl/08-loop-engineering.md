@@ -197,6 +197,18 @@ Pętla zatrzymuje się dokładnie tam, gdzie kończą się uprawnienia planu. T�
 
 Logowanie i poświadczenia zawsze pozostają działaniami człowieka. Człowiek uruchamia demona, wyraźnie udziela zgody na mianowanie lub revive i rozwiązuje potrzeby, których zapisane uprawnienia nie mogą zaspokoić. O wszystkim innym człowiek jest powiadamiany, zamiast pilnować każdego kroku.
 
+## Pętle hosta: plan wewnątrz pętli jednego agenta
+
+Demon nie jest jedynym sposobem, aby utrzymać plan w ruchu. Od pakietu 8.1.0 plan wykonuje się do końca także wewnątrz własnej pętli jednego agenta:
+
+- **Claude Code `/loop`** (w własnym tempie) kończy się, gdy krok odpowiada `loop: stop`.
+- **Codex `/goal`** jest spełniany tylko przy `done`.
+- **Dowolne headless CLI** działa przez `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` lub `ak run <kind> --pick --`. Skrypt nie dodaje żadnej flagi uprawnień; jego kod wyjścia mówi, dlaczego się zatrzymał (0 ukończenie, 3 blokada, 4 utknięcie, 5 limit iteracji, 6 nieznany powód).
+
+Każda tura wysyła ten sam komunikat pętli, a każda tura wykonuje krok następnej akcji planu, który wskazuje dokładnie jedną akcję i kończy się `loop: continue` lub `loop: stop`. Pętla zatrzymuje się według werdyktu samego planu, nigdy według domysłu agenta, a reguła utknięcia zapisuje blokadę zamiast kręcić się w kółko. Przy `done` agent raz wykonuje zamknięcie planu (potwierdzenie, eksport, Final Review).
+
+Co zmierzono: plan z dwoma zadaniami doszedł do końca przez `loop.sh` z `claude -p` w 34 s i z `codex exec` w 2 min 25 s, wraz z potwierdzeniem, eksportem i Final Review. Pakiet 8.1.1 dodaje trzy kolejne przebiegi do końca, każdy ze swoim zamknięciem: `cursor-agent -p` w 62 s, `ak run claude --pick` w 87 s oraz `agy -p` w Antigravity w 132 s. Przebieg z CLI Geminia nie doszedł do końca: konto testowe nie mogło się zalogować, a `loop.sh` zatrzymał się i zapisał blokadę, zgodnie z projektem. Sesje interaktywne `/loop` i `/goal` nie zostały zmierzone.
+
 ## Praca bez dodatku
 
 Nic z tego nie jest wymagane. Bez Herdr lub z wyłączonym dodatkiem pakiet zachowuje się tak, jakby pętla nie istniała: plan jest wykonywany w sesji, wznawiany przez `resume` od pierwszego otwartego zadania lub przekazywany innemu agentowi przez przekazanie koordynowane przez człowieka. Kontrakt planu, ustrukturyzowane blokady i nagłówek `PROGRESS.md` działają tak samo, więc człowiek lub inny agent odczytuje ten sam stan, który odczytałaby pętla.

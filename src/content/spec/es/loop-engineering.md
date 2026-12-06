@@ -42,8 +42,16 @@ El objeto superior opcional `autonomy` es cerrado: las claves desconocidas no so
 | `notify` | Lista no vacía de destinos | Ningún destino; el ciclo registra eventos |
 | `brain` | Booleano | `false`; ningún brain puede actuar sobre el plan |
 | `queue` | `prompt-lead`, `launch` o `none` | `none`; el plan no está en cola |
+| `appointment` | `allowed` o `forbidden` | `forbidden`; no se puede nombrar a ningún lead |
+| `successor_kinds` | De 1 a 16 tipos de agente distintos | Cualquier tipo |
 
 Una dirección de panel usa la forma exacta de Herdr: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`. El ID de máquina no puede empezar con `-`. Estos valores limitan quién puede recibir avisos y eventos, si un brain puede actuar y cómo participa el plan en una cola. No cambian los criterios de aceptación ni los controles.
+
+Si el bloque falta, se aplica cada valor predeterminado: la persona es quien resuelve, el liderazgo del plan es el único panel que puede recibir avisos, no se notifica nada, ningún brain actúa, el plan no está en cola, no se asigna liderazgo a ningún carril y cualquier tipo de agente puede sucederle.
+
+### 2.1. Política de liderazgo, no sucesión
+
+El contrato solo enuncia la **política** de liderazgo: si se puede nombrar un lead (`appointment`) y con qué tipos de agente puede ejecutarse un lead sucesor (`successor_kinds`; las cuentas que puede usar están en `scheduling.pool`). NO DEBE contener paneles ni una lista de sucesión: quién lidera ahora y quién sucede son hechos de tiempo de ejecución que se guardan en el registro de lead de herdr-peers. `appointment: allowed` no concede nada por sí solo: el nombramiento sigue necesitando la concesión registrada de la persona en el `lead claim` y un daemon iniciado por una persona con `--appoint` (§1.1). Un daemon lee ambos campos a través del informe de estado del plan ([Estado del plan](/es/spec/plan-state#la-superficie-de-lectura-del-estado-del-plan)).
 
 ## 3. Bloqueos estructurados
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Qué puede hacer el ciclo
 
 El ciclo, incluido brain, solo pide al liderazgo resolver un bloqueo marcado `resolver: "lead"`; los demás esperan a la persona. v6/v7 no registran `blocker`, conservan `plan-snapshot/v6` (`blocker` siempre `null`) y sus bloqueos corresponden a la persona.
+
+### 3.4. La regla de estancamiento (lado del agente)
+
+Un lead o un carril que recibe avisos para continuar —del propio ciclo, de su lead o de un daemon— NO DEBE girar en vano. Cada aviso ejecuta el paso de siguiente acción con `--nudge` ([Estado del plan](/es/spec/plan-state#el-paso-de-siguiente-acción)), que cuenta los avisos consecutivos con el mismo `journal_seq`; cualquier progreso del diario reinicia la cuenta. Cuando la cuenta alcanza el `autonomy.stall_budget` del contrato (si falta: 3), el paso responde `stalled` y el agente DEBE registrar un bloqueo a través del ledger (§3.1: clase, resolver y `needs` en una línea) y detenerse. El plan se lee entonces como `blocked_human` o `blocked_lead`, y un daemon deja de enviarle avisos. No existe un estado `stalled` separado: el bloqueo es el registro. Cuando el agente no puede registrar uno, el tope de avisos del propio daemon sigue siendo la última barrera.
+
+Los ciclos del host también son avisos para continuar. Cada activación de `/loop` de Claude Code, cada turno de `/goal` de Codex y cada ejecución de un agente que inicia `shared/loop.sh` ejecuta el paso con `--nudge`; el ciclo del host termina con el `loop: stop` del paso, así que un ciclo del host se detiene con el mismo registro que lee un daemon.
+
 ## 4. La cola de planes
 
 La cola es `.dwp/queue.json` con esquema `dwp-queue-v1`. Solo el paquete la escribe: `create` agrega un plan al aprobarlo; la persona o el liderazgo reordenan mediante el flujo del plan; `execute` marca `started` al reclamar el liderazgo (con su dirección); la finalización marca `done`; `create` o `refine` pueden marcar `skipped` con una nota de una línea. Cada elemento contiene plan, dependencia `after` opcional que nombra un plan ya en cola, estado, liderazgo y modo de inicio. Un repositorio ejecuta un plan a la vez salvo que la cola indique expresamente `parallel: true`.

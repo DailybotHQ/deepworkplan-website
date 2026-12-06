@@ -42,8 +42,16 @@ Das optionale `autonomy`-Objekt auf oberster Ebene ist geschlossen; unbekannte S
 | `notify` | Nichtleere Zielliste | Kein Ziel; der Loop zeichnet Ereignisse dennoch auf |
 | `brain` | Boolean | `false`; kein Brain handelt für den Plan |
 | `queue` | `prompt-lead`, `launch` oder `none` | `none`; der Plan ist nicht eingereiht |
+| `appointment` | `allowed` oder `forbidden` | `forbidden`; es darf kein Lead ernannt werden |
+| `successor_kinds` | 1–16 verschiedene Agentenarten | Beliebige Art |
 
 Eine Pane-Adresse folgt exakt Herdrs Form: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`. Eine Maschinen-ID beginnt nie mit `-`. Die Felder begrenzen, wer angestoßen wird und Meldungen erhält, ob ein Brain handeln darf und wie der Plan an einer Warteschlange teilnimmt. Sie ändern weder Abnahmekriterien noch Gates.
+
+Ein fehlender Block bedeutet, dass alle Standardwerte gelten: Der Mensch ist der Resolver, der Lead ist das einzige Pane, das Prompts empfangen darf, nichts wird benachrichtigt, kein Brain handelt, der Plan ist nicht eingereiht, keine Lane wird zum Lead ernannt, und jede Agentenart darf die Nachfolge antreten.
+
+### 2.1. Führungspolitik statt Nachfolge
+
+Der Vertrag legt nur die **Politik** der Führung fest: ob ein Lead ernannt werden darf (`appointment`) und mit welchen Agentenarten ein Nachfolger als Lead laufen darf (`successor_kinds`; die Konten, die er verwenden darf, sind `scheduling.pool`). Er DARF weder Panes noch eine Nachfolgelistle enthalten: Wer jetzt führt und wer nachfolgt, sind Laufzeitfakten, die im Lead-Eintrag von herdr-peers liegen. `appointment: allowed` gewährt für sich allein nichts; eine Ernennung benötigt weiterhin die vom Menschen festgehaltene Freigabe im Lead-Anspruch und einen von Menschen gestarteten Daemon mit `--appoint` (§1.1). Ein Daemon liest beide Felder über den Planstatus-Bericht ([Plan-Zustand](/de/spec/plan-state#die-leseoberfläche-für-den-planstatus)).
 
 ## 3. Strukturierte Blocker
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Was der Loop tun darf
 
 Loop einschließlich brain darf nur bei `resolver: "lead"` den lead um Lösung bitten. Sonst ist der Mensch zuständig. v6/v7 speichern keine `blocker`-Ereignisse und behalten `plan-snapshot/v6` (`blocker` bleibt `null`); ihre Blocker gehören dem Menschen.
+
+### 3.4. Die Festhängen-Regel (Agentenseite)
+
+Ein Lead oder eine Lane DARF NICHT rotieren, wenn sie Fortsetzungs-Prompts erhält — aus dem eigenen Loop, vom Lead oder von einem Daemon. Jeder Prompt führt den Schritt für die nächste Aktion mit `--nudge` aus ([Plan-Zustand](/de/spec/plan-state#der-schritt-für-die-nächste-aktion)), der aufeinanderfolgende Prompts bei derselben `journal_seq` zählt; jeder Fortschritt im Journal setzt den Zähler zurück. Erreicht der Zähler den `autonomy.stall_budget` des Vertrags (fehlt er: 3), antwortet der Schritt mit `stalled`, und der Agent MUSS über das Ledger einen Blocker festhalten (§3.1: Klasse, Resolver, einzeiliges `needs`) und anhalten. Der Plan liest sich dann als `blocked_human` oder `blocked_lead`, und ein Daemon stößt ihn nicht mehr an. Einen eigenen Festhängen-Zustand gibt es nicht: Der Blocker ist der Eintrag. Kann der Agent keinen festhalten, bleibt die eigene Prompt-Obergrenze des Daemons die Rückfallebene.
+
+Auch Host-Loops sind Fortsetzungs-Prompts. Jedes Auslösen von `/loop` in Claude Code, jede Runde von `/goal` in Codex und jeder Agentenlauf, den `shared/loop.sh` startet, führt den Schritt mit `--nudge` aus; der Host-Loop endet beim `loop: stop` des Schritts, sodass ein Host-Loop an demselben Eintrag anhält, den ein Daemon liest.
+
 ## 4. Die Planwarteschlange
 
 Die Warteschlange ist `.dwp/queue.json` mit Schema `dwp-queue-v1`. Nur das Pack schreibt sie: `create` hängt bei Genehmigung an; Mensch oder Lead sortieren im Planablauf um; `execute` setzt `started` beim Beanspruchen des Leads samt Lead-Adresse; die Finalisierung setzt `done`; `create` oder `refine` können mit einer einzeiligen Notiz `skipped` setzen. Ein Eintrag enthält Plan, optionale `after`-Abhängigkeit auf einen bereits eingereihten Plan, Status, Lead und Startmodus. Pro Repository läuft ein Plan, sofern die Warteschlange nicht ausdrücklich `parallel: true` setzt.

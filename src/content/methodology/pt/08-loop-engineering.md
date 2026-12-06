@@ -197,6 +197,18 @@ O loop para exatamente onde a autoridade do plano para. As classes de escaloname
 
 Logins e credenciais continuam sempre sendo ações humanas. A pessoa inicia o daemon, concede a nomeação ou a reativação explicitamente e resolve as necessidades que a autoridade registrada não consegue atender. Para todo o resto, a pessoa é notificada em vez de precisar acompanhar cada etapa.
 
+## Loops do host: um plano dentro do loop de um único agente
+
+O daemon não é o único jeito de manter um plano em andamento. Desde o pacote 8.1.0, um plano também roda até a conclusão dentro do próprio loop de um único agente:
+
+- **`/loop` do Claude Code** (no seu próprio ritmo) termina quando a etapa responde `loop: stop`.
+- **`/goal` do Codex** só é alcançado em `done`.
+- **Qualquer CLI headless** roda por meio de `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` ou `ak run <kind> --pick --`. O script não adiciona nenhuma flag de permissão; seu código de saída diz por que parou (0 concluído, 3 bloqueado, 4 estagnado, 5 limite de iterações, 6 desconhecido).
+
+Cada turno envia o mesmo prompt de loop, e cada turno executa a etapa de próxima ação do plano, que nomeia exatamente uma ação e termina com `loop: continue` ou `loop: stop`. O loop para pelo veredito do próprio plano, nunca pelo palpite do agente, e a regra de estagnação registra um bloqueio em vez de ficar rodando em falso. Em `done`, o agente executa uma vez a conclusão do plano (recibo, exportação e Final Review).
+
+O que foi medido: um plano de duas tarefas rodou até a conclusão por meio de `loop.sh` com `claude -p` em 34 s e com `codex exec` em 2 min 25 s, com recibo, exportação e Final Review incluídos. O pacote 8.1.1 acrescenta mais três execuções até a conclusão, cada uma com o seu encerramento: `cursor-agent -p` em 62 s, `ak run claude --pick` em 87 s e o `agy -p` do Antigravity em 132 s. Uma execução com a CLI Gemini não chegou à conclusão: a conta de teste não conseguiu fazer login, e o `loop.sh` parou e registrou um bloqueio, como projetado. Sessões interativas de `/loop` e `/goal` não foram medidas.
+
 ## Trabalhar sem o addon
 
 Nada disso é obrigatório. Sem o Herdr, ou com o addon desabilitado, o pacote se comporta como se o loop não existisse: um plano é executado em uma sessão, retomado com `resume` a partir da sua primeira tarefa aberta ou entregue a outro agente por meio de uma passagem coordenada por uma pessoa. O contrato do plano, os bloqueios estruturados e o cabeçalho de `PROGRESS.md` funcionam da mesma forma, de modo que uma pessoa ou outro agente lê o mesmo estado que o loop teria lido.

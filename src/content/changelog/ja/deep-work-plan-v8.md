@@ -83,6 +83,14 @@ Deep Work Plan v8 は、spec-first 開発、エージェント harness として
 - **構造化 blocker。** blocker は `journal-event/v8` の `blocker` イベントで、ledger helper を介してのみ起票・解決します。タスク、理由、1行の `needs`、必須の C1〜C7 クラス、任意の resolver を含みます。C1、C2、C5、C6 では `resolver: lead` を拒否し、計画自身が `resolver: lead` と記録した blocker だけをリードに解決依頼します。`state.json` は `plan-snapshot/v8` となり、アクティブな blocker と派生した `blocked` 状態を含みます。`PROGRESS.md` は目標、現在のタスク、次のアクション、必要事項の4行ヘッダーで始まります。
 - **計画キュー。** `.dwp/queue.json`（`dwp-queue-v1`）を書き込めるのはパックの `shared/queue.py` または人だけです。承認時に `create` が計画を追加し、Herdr daemon は読み取りのみです。キューは最大64計画を保持し、`parallel: true` の指定がなければリポジトリごとに一度に1計画を実行します。キューが破損してもライフサイクルは中断しません。
 
+## リリース 8.1.0：ホストループ
+
+リリース 8.1.0 は追加的な変更です。計画は、Claude Code の `/loop`、Codex の `/goal`、または `shared/loop.sh` 経由の任意のヘッドレス CLI（`claude -p`、`codex exec`、`gemini -p`、`cursor-agent -p`、`ak run`）で、1つのエージェント自身のループの中で完了まで実行できるようになりました。すべてのターンが次のアクションのステップ（`dwp-next-action/v1`）を実行します。このステップはちょうど1つのアクションを指し、`loop: continue` または `loop: stop` で終わります。停滞ルールは空回りする代わりに blocker を記録します。daemon は `dwp-plan-status/v1` を通じて計画を読み取り、`plan-contract/v8` には任意の `tasks[].routing`、`autonomy.appointment`、`autonomy.successor_kinds` が加わります。測定結果：2タスクの計画が `loop.sh` 経由で完了まで実行され、`claude -p` では 34 s、`codex exec` では 2 min 25 s でした。対話型の `/loop` と `/goal` のセッションは測定されていません。addon 記述子は herdr-peers v2.4.0、coding-agents-kit v1.6.0、devcontainer-kit v1.4.4、deepworkplan-vim v1.1.1、AI Diff Reviewer v3.4.0、Dailybot v3.25.1 を固定します。
+
+## リリース 8.1.1：無人ループの修正
+
+リリース 8.1.1 は、ループの各サーフェスに対する独立した監査に由来するパッチです。v8 計画は、ガードされた完了処理がまだ果たされていない間、完了と読まれることがなくなりました。`plan_status` と `next_action` は同じ完了チェックを共有します。停滞は進捗のフィンガープリントで測定されるようになりました。このフィンガープリントは `dwp-next-action/v1` の追加フィールド `progress` として公開されるため、拒否や失敗したゲートの実行が進捗のように見えることはなくなりました。Herdr の外では `loop.sh` の各実行にセッション識別情報が与えられ、次の実行がハンドオフを受け入れられるようになります。また、ループのアイドル予算は計画の `autonomy.stall_budget` が既定になります。ヘッドレス実行が完了まで検証されたのは `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick`、Antigravity の `agy -p` です。テストアカウントがサインインできなかったため、Gemini CLI での実行は確認済みとはしていません。エージェントの作成時に、抽象的な階層をエージェントの `model:` として書き込むことはなくなり、verify はそうしているエージェントについて警告します。AI Diff Reviewer の記述子は v3.4.1 に移ります。リリース 8.1.2 は Dailybot の記述子のみを変更するもので、同じインターフェースと 18 の能力のまま v3.25.2 に移ります。
+
 v7 の最終リリースは **7.12.2** です。
 
 インストール済みスキルのリリースは **8.1.3** です。

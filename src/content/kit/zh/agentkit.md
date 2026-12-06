@@ -43,7 +43,7 @@ ak setup verify            # 按顺序的检查，每项附带修复命令
 
 ## 多个代理，多个账户
 
-`agentkit-orchestrate` 技能（`ak --skill orchestrate`）教代理把工作分摊到多个代理、账户和厂商上：批次开始前执行一次 `ak usage`，用 `ak pick --count N` 选择账户，每个账户一个委派对象，对每个结果运行仓库自己的验证关卡，并在某个账户触及限额时切换到下一个账户。工具包负责观察、计算和运行；它从不调度。由主导者——你，或你委托的代理——做决定，只使用你自己的账户，并遵守每个厂商的条款。
+`agentkit-orchestrate` 技能（`ak --skill orchestrate`）教代理把工作分摊到多个代理、账户和厂商上。自工具包 1.6.0 起，它改用两条命令来代替手动循环：`ak run <kind> --pick --failover N` 在 `ak pick` 选出的账户上运行一个无头被委派者，并且只有当该次尝试根本没有启动，或一次新的用量读数表明该账户额度已耗尽时，才会转到另一个账户（若带有 `--fallback`，则转到另一种 kind）；`ak fanout run --tasks FILE` 把 N 个任务作为 N 条通道运行，每条通道都在自己的 git worktree 中使用一个新分支，并输出一个 `fanout-v1` 结果。仓库自己的验证关卡仍会检查每个结果。`ak fanout` 从不合并、推送或变基，而且除非另有指示，`ak fanout clean` 会保留未提交的工作和未合并的提交。工具包负责观察、计算和运行；它从不调度。由主导者——你，或你委托的代理——做决定，只使用你自己的账户，并遵守每个厂商的条款。
 
 对于长时间的交互式通道，每条通道在 [Herdr](/kit/herdr) 窗格中以自己的账户运行。方法论章节[运行多个代理](/methodology/06-orchestration)描述了完整的模型：主导者与其通道、按余量选择的账户、herdr-peers 协调，以及每个仓库一个分支、一次发布；[集群自主](/zh/methodology/07-swarm-autonomy)则补充了容量检查、交接与主导者继任。
 
@@ -98,6 +98,20 @@ ak doctor
 ## coding-agents-kit 1.5.1 起（接口 1）
 
 这是一个补丁版本，`ak doctor --json` 的格式不变。`ak install` 和 `ak update` 现在使用 `--include=optional` 安装 npm CLI，因此 Codex 会保留各平台的原生二进制文件。已安装的 CLI 必须能够启动（`--version` 以 0 退出，在没有密钥变量的情况下探测）；否则 `ak` 会重新安装一次，若仍无法启动，则附上该 CLI 自身的错误并报告安装失败。`ak doctor` 会标出能被找到但无法启动的 CLI，并给出修复方法。
+
+## coding-agents-kit 1.6.0 起（接口 1）
+
+每一项变更都是增量性的；在不使用新标志的情况下，`ak run` 信封、每个 CLI 收到的 argv 以及退出码都保持不变。
+
+- **`ak run --pick`** 自行选择账户，并支持 `--failover N`（0–3）、`--fallback KIND,…`、用于为每次尝试持有一个租约的 `--owner ADDR` 以及 `--exclude @profile`。只有当 `--cwd` 是一个保持原样的 git worktree 时，它才会转移到下一个；单纯的失败或超时从不重试。
+- **`ak fanout run|ls|clean`** 把 N 个任务作为 N 条并行通道在各自的 worktree 中运行，并输出一个 `fanout-v1` 结果。
+- **`ak ps [--all] [--json]`** 列出正在运行的交互式会话以及各自使用的账户（`sessions-v1`），不查询任何厂商；herdr-peers 2.4.0 读取它，以便在其舰队地图上显示账户和用量。
+- **声明的账户池**：`--only @a,@b` 或 `AGENTKIT_POOL` 把每一次选择（包括故障转移）都限定在这些配置档之内。
+- **模型策略**：`~/.config/agentkit/models.toml` 中的模型策略为每种 kind 或 CLI 设置默认模型，为每个任务类别设置模型（`--class reasoning|execution`），并设置拒绝列表和版本下限。它以退出码 2 拒绝，绝不会替换为其他模型；没有该文件时，一切不变。
+- 对于当前无法读取的账户，`ak usage` 会继续显示其最后一次已知读数，以变暗并标注日期的方式呈现，并且绝不会用它来选择账户。
+- 新增 schema `sessions-v1`、`fanout-v1` 和 `run-envelope-v1`；`usage-v1` 中的可选键 `last_known` 和 `pick-v2` 中的 `class`。
+
+工具包 v1.6.1 是一个维护版本，没有运行时变更。
 
 ## 默认自主运行，退出选项始终优先
 

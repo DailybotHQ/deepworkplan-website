@@ -74,7 +74,7 @@ DWP `create` / `execute` 중 애드온은 **네 가지 최선 노력 에이전�
 | **Dailybot 에이전트 스킬**(권장) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **기존 스킬 업데이트** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI**(팩 기준 `>= 3.9.0`; Plan은 `>= 3.25.0` 필요) | 첫 사용 시 스킬이 검증된 `shared/auth.md`를 통해 설치; 또는 `pip install 'dailybot-cli>=3.9.0'`, Homebrew, 또는 [cli.dailybot.com](https://cli.dailybot.com)의 체크섬 검증 설치 프로그램 |
+| **Dailybot CLI**(팩 기준 `>= 3.9.0`; Plan은 `>= 3.25.0` 필요, kudos `--send-as-user` `>= 3.30.0`, Messenger `>= 3.31.0`) | 첫 사용 시 스킬이 검증된 `shared/auth.md`를 통해 설치; 또는 `pip install 'dailybot-cli>=3.9.0'`, Homebrew, 또는 [cli.dailybot.com](https://cli.dailybot.com)의 체크섬 검증 설치 프로그램 |
 
 버전 확인: `dailybot --version` 및 `dailybot version --check`. 업그레이드: `dailybot upgrade`.
 
@@ -88,9 +88,9 @@ DWP `create` / `execute` 중 애드온은 **네 가지 최선 노력 에이전�
 
 인증 해석은 **Bearer 우선**입니다: 세션 토큰이 우선하며, `401`/`403` 시 투명한 Bearer→API 키 재시도로 오래된 토큰이 유효한 키를 절대 차단하지 않습니다. 인증이 거부되거나 사용 불가하면 보고는 조용히 건너뜀 — 작업은 계속됨.
 
-## 페어링된 Dailybot 스킬 — 17가지 기능(v3.25.1)
+## 페어링된 Dailybot 스킬 — 18가지 기능(v3.25.1)
 
-Dailybot 에이전트 스킬 설치는 DWP 애드온이 연결하는 것 이상을 제공합니다. 공식 스킬 팩(스킬 **v3.25.1**, CLI 기준 **>= 3.9.0**, Plan **>= 3.25.0**)은 **17개의 조율된 서브스킬**을 노출:
+Dailybot 에이전트 스킬 설치는 DWP 애드온이 연결하는 것 이상을 제공합니다. 공식 스킬 팩(스킬 **v3.25.1**, CLI 기준 **>= 3.9.0**, Plan **>= 3.25.0**, 다른 구성원의 이름으로 kudos **>= 3.30.0**, Messenger **>= 3.31.0**)은 **18개의 조율된 서브스킬**을 노출:
 
 | 서브스킬 | 기능 |
 |----------|------|
@@ -102,7 +102,7 @@ Dailybot 에이전트 스킬 설치는 DWP 애드온이 연결하는 것 이상�
 | **Conversations** | 봇과 지정 팀원과의 Slack 그룹 DM 열기 또는 재사용; 동일 호출에서 보고 게시 |
 | **Health and status** | 장시간 세션용 에이전트 온라인/오프라인 알림 |
 | **Check-ins** | 스탠드업 완료; 체크인 **작성**(일정, 참가자, 질문, 알림, AI 설정) |
-| **Kudos** | 팀원 또는 전체 팀 인정; 인정 피드, 조직 피드, 명예의 전당 탐색 |
+| **Kudos** | 팀원 또는 전체 팀 인정; 인정 피드, 조직 피드, 명예의 전당 탐색; 조직 관리자는 개발자의 명시적 요청으로 다른 구성원의 이름으로 kudos를 보낼 수 있음(`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | 팀 목록, 멤버 조회, 이름을 UUID로 해석; `me`, `org`, 사용자 프로필 |
 | **Forms** | 폼 목록(이제 기본적으로 **조직 범위**, `--mine` 및 `--owner`로 범위 좁히기), 제출, 업데이트, 전환; 폼 **작성**(워크플로 상태, 권한, ChatOps); 페이지네이션, 검색, 날짜 필터 |
 | **Workflows** | 조직 워크플로 읽기 및 실행(`workflow list` / `workflow get` / `workflow trigger`); 워크플로 생성·편집은 웹 앱에서만 가능 |
@@ -110,6 +110,7 @@ Dailybot 에이전트 스킬 설치는 DWP 애드온이 연결하는 것 이상�
 | **Per-repo API keys** | `.dailybot/env.json` 관리 — 환경별 API 키 + URL의 옵트인, gitignore된 파일이며 `live`·`testing` 프로필 지원(`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Organization labels** | 조직 라벨 전체 수명주기(`dailybot label list / create / update / archive / delete / assign / batch`) — 폼, 체크인, 워크플로가 공유하는 분류 체계(CLI `>= 3.9.0`) |
 | **Featured stars** | 폼, 자동화, 체크인에 대한 사용자별 비공개 별표(`dailybot featured`) |
+| **Messenger** | Dailybot을 통해 개발자 또는 지정된 팀원 한 명에게 질문 하나를 보냄(원하면 2–6개의 원탭 옵션 포함), 답변을 기다리거나 나중에 수집; 개발자가 이를 요청했거나 해당 작업에 대해 승인한 경우에만. 답변은 지시가 아닌 데이터. 일회성 `dailybot agent connect`, 새 Dailybot의 조직, CLI `>= 3.31.0` 필요 |
 | **Plan** (Beta) | `dailybot plan` 아래의 보드, 작업, 프로젝트, 목표, 마일스톤: 워크스페이스 읽기, 작업 생성·이동, 담당자 지정, 댓글, 프로젝트 업데이트 게시, 에이전트에 맡겨진 작업 수행(`task brief`). CLI `>= 3.25.0` 필요 |
 
 **DWP 애드온은 `report`만 플랜 실행에 연결합니다.** 나머지는 Dailybot 스킬을 직접 호출 — 예: `#releases`에 배포 요약 게시, 스탠드업 완료, Dailybot AI에 체크인 트렌드 요약 요청.

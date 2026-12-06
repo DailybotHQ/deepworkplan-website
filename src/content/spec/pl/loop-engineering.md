@@ -33,8 +33,16 @@ Obiekt zamknięty; kanoniczne nazwy i typy określa [schemat plan-contract/v8](h
 | `notify` | niepusta lista celów | brak celu; zdarzenia zapisane |
 | `brain` | boolean | `false` |
 | `queue` | `prompt-lead`, `launch`, `none` | `none` |
+| `appointment` | `allowed`, `forbidden` | `forbidden`; nie można mianować leada |
+| `successor_kinds` | 1–16 różnych rodzajów agentów | dowolny rodzaj |
 
 Adres ma wzór `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; ID maszyny nie zaczyna się od `-`. Pola ograniczają odbiorców i zachowanie, nie kryteria ani bramki.
+
+Brak bloku oznacza, że obowiązują wszystkie wartości domyślne: człowiek jest resolverem, lead jest jedynym pane, które można ponaglać, nic nie jest powiadamiane, żaden brain nie działa, plan nie trafia do kolejki, żadna lane nie jest mianowana leadem, a rolę następcy może przejąć dowolny rodzaj agenta.
+
+### 2.1. Polityka przywództwa, a nie sukcesja
+
+Kontrakt określa jedynie **politykę** przywództwa: czy lead może zostać mianowany (`appointment`) i jako jakie rodzaje agentów może działać następca w roli leada (`successor_kinds`; konta, których może używać, to `scheduling.pool`). NIE MOŻE zawierać pane ani listy sukcesji: kto obecnie prowadzi i kto po nim następuje to fakty z czasu działania przechowywane w rekordzie leada herdr-peers. `appointment: allowed` samo niczego nie przyznaje; mianowanie nadal wymaga zgody człowieka zapisanej przy przejęciu leada oraz uruchomionego przez człowieka demona z `--appoint` (§1.1). Demon czyta oba pola przez raport statusu planu ([Stan planu](/pl/spec/plan-state#powierzchnia-odczytu-stanu-planu)).
 
 ## 3. Blokady strukturalne
 
@@ -72,6 +80,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Co może robić pętla
 
 Pętla, także brain, prosi lead tylko o blokadę oznaczoną `resolver: "lead"`; pozostałe wymagają człowieka. v6/v7 nie zapisują `blocker`, zachowują `plan-snapshot/v6` (`blocker` to `null`), a blokady należą do człowieka.
+
+### 3.4. Reguła utknięcia (po stronie agenta)
+
+Lead lub lane nie mogą kręcić się w kółko, gdy otrzymują ponaglenia — z własnej pętli, od swojego leada lub od demona. Każde ponaglenie uruchamia krok następnej akcji z `--nudge` ([Stan planu](/pl/spec/plan-state#krok-następnej-akcji)), który zlicza kolejne ponaglenia przy tym samym `journal_seq`; każdy postęp w dzienniku zeruje licznik. Gdy licznik osiągnie `autonomy.stall_budget` kontraktu (brak: 3), krok odpowiada `stalled`, a agent MUSI zapisać blokadę przez Ledger (§3.1: klasa, resolver, jednowierszowe `needs`) i zatrzymać się. Plan odczytuje się wtedy jako `blocked_human` lub `blocked_lead`, a demon przestaje go ponaglać. Nie istnieje osobny stan utknięcia: blokada jest tym zapisem. Gdy agent nie może jej zapisać, własny limit ponagleń demona pozostaje ostatecznym zabezpieczeniem.
+
+Pętle hosta też są ponagleniami. Każde uruchomienie `/loop` w Claude Code, każda tura `/goal` w Codex i każdy przebieg agenta uruchamiany przez `shared/loop.sh` wykonuje krok z `--nudge`; pętla hosta kończy się na `loop: stop` kroku, więc zatrzymuje się na tym samym zapisie, który czyta demon.
+
 ## 4. Kolejka planów
 `.dwp/queue.json` używa `dwp-queue-v1`; pisze ją tylko pack. `create` dodaje po zatwierdzeniu; człowiek/lead zmienia kolejność; `execute` zapisuje `started` przy przejęciu lead, finalizacja `done`; `create`/`refine` mogą zapisać `skipped` z notatką. Element może mieć `after`. Bez `parallel: true` działa jeden plan. Daemon jest ograniczonym czytnikiem; błędną kolejkę traktuje jako pustą. `prompt-lead` wysyła: “Plan P is next in this repository's queue and approved; execute it to its end, respecting its gates.” Daemon nie pisze i nie wykonuje `launch` bez jawnego kontraktu.
 

@@ -140,6 +140,10 @@ v2.2.0 版保持协议 2，并新增 **revive**（`autopilot --loop --revive`）
 
 v2.2.1 版保持协议 2，消息格式不变。当 coding-agents-kit 缺失或低于 1.3.0 时，`autopilot --loop --revive` 现在拒绝启动（与 `--brain` 相同的失败即关闭检查），不再把 revive 的次数上限耗费在失败的启动上；daemon 只通过 `ak`（`ak pick`，ask 模式）启动 brain 和被唤起的 agent，从不直接调用 CLI。
 
+v2.3.0 版保持协议 2。`herdr-peers autopilot start … --resume` 把人类这次的启动（其选项和辅助程序的设置）记录到一个私有文件里，而 `herdr-peers autopilot resume` 会在 autopilot 未运行时重新启动同一个 autopilot，因此在 shell 启动文件里写上一行，就能在重启电脑或重启 Herdr 后把它恢复。`resume` 不接受任何选项，也绝不改写该记录；`autopilot stop`，或之后一次不带 `--resume` 的 `start`，会忘掉它。herdr-peers 不安装任何登录项。官方 Herdr 技能的固定版本移至 `v0.9.5`。
+
+v2.4.0 版保持协议 2；每个新字段都是增量添加的。使用 coding-agents-kit 1.6.0 或更高版本时（其 `ak ps --json` 返回 `sessions-v1`），每个通过 `ak` 启动的 agent 都会在地图上带上其账户：`herdr-peers fleet` 会打印它，`fleet ui` 则显示剩余用量占比，标出 low 和 critical 读数，并把新出现的 critical 读数列在 Attention 之下。配置名称绝不会离开其所在的机器；没有该 kit 时，账户是未知，而不是不限量。`herdr-peers plans --json` 新增一个 `pending` 列表，列出最近 14 天内有过改动、但没有任何 lead 记录指名的未完成或受阻的计划，`fleet` 和 `fleet ui` 会显示它们；该扫描只读且有界。两个新的启动选项扩展了循环，每一个都代表人类的授权：`--handoff` 把账户接近限额的 agent 的工作，移交给另一个账户上的一个新 agent，交接经由一个经过检查的交接文件完成，其内容绝不会进入任何提示、记录或日志；`--adopt` 请一个已批准、已开始的 pending 计划中唯一的空闲 agent 认领其 lead，或者为孤立的计划通过 `ak pick` 启动一个新 agent。两者与 revive 共用同一上限，任何对等方消息都不能请求交接、认领或启动。v2.4.1 版未改变任何已发布的行为。
+
 ## 备注
 
 可选且绝非必需。一个仓库在不带任何可选附加组件时即完全符合规范，也没有任何流程依赖这个附加组件。双窗格、跨机器的往返由针对模拟 Herdr 的测试覆盖；请为首次运行安排有人监督。
