@@ -47,9 +47,9 @@ export const ECOSYSTEM_PINS = {
   },
   devcontainer: {
     repo: 'devcontainer-kit',
-    tag: 'v1.4.4',
+    tag: 'v1.5.0',
     sha256sums:
-      '8926e576e35583f06fc4c5507da7a746ad16363c57a0197ec790d915b5b07a04',
+      'e050901c72f2dfc67c6a6bc7b57addd3b5a920829a72084892d89e8f46bc9b4e',
     role: 'devcontainer addon (`dck`)',
   },
   vim: {
