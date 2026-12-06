@@ -54,7 +54,7 @@ onboard 流程所使用的逐技术栈推理指南，用于适配文档、技能
 onboard 流程向仓库叠加的各项能力。其中七个是可选的，绝非 AI-first 基线的一部分；自标准 2.3.0 起，AI Diff Reviewer 本地审查为必备：
 
 - **Devcontainer** —— 一个可复现、隔离的开发容器，具备持久的 AI-CLI 认证。
-- **Dailybot** —— 面向使用 Dailybot 的团队的计划生命周期报告（kickoff、significant task、blocked、completion），此外还可使用完整的 Dailybot 代理技能（3.25.2：聊天、签到、表单、Ask AI、Plan、每仓库 API 密钥等）。
+- **Dailybot** —— 面向使用 Dailybot 的团队的计划生命周期报告（kickoff、significant task、blocked、completion），此外还可使用完整的 Dailybot 代理技能（3.25.3：聊天、签到、表单、Ask AI、Plan、每仓库 API 密钥等）。
 - **Dependency upgrade** —— 包管理器无关、分批次、经验证、可回退的升级。
 - **Design system** —— 一份限定于界面范围的 `DESIGN.md`（位于 `docs/DESIGN.md`，从 `AGENTS.md` 引用），从仓库真实的设计来源推理而来，并为可视化 UI、带样式的 CLI 输出与会话式消息提供配置档，使代理生成契合品牌的界面输出；检测到设计系统时提供该提案是必须的，而安装以明确接受为前提——可视化配置档在检测到时受到强烈推荐，CLI 与会话式配置档在检测到时被推荐且始终先询问。
 - **AI Diff Reviewer** —— 必备的本地审查：接入时安装 [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 与 `.review/extension.md`，且每份 Final Review 的安全审查环节都会运行它；可选的 Flow B 添加一个共享同一扩展的 CI PR 合并门控——明确提供，绝不未经请求安装。
@@ -70,7 +70,7 @@ onboard 流程向仓库叠加的各项能力。其中七个是可选的，绝非
 - **[herdr](/zh/kit/herdr)** — 在任意机器上的 Herdr 窗格中协作的对等方：交互式委派，仅允许一次经授权的回复。固定于：`herdr-peers@v2.4.2`。
 - **[agentkit](/zh/kit/agentkit)** — 一个 ak 命令适用于所有终端编码代理：默认自主运行并可选择退出，并在 worktree 中进行无界面委派。固定于：`coding-agents-kit@v1.6.1`。
 - **[devcontainer](/zh/kit/devcontainer)** — 用一个模板生成每个仓库自己的开发容器：代理经由 ak 运行，Herdr 双向互通，仅在选择启用时才放入 SSH 密钥。固定于：`devcontainer-kit@v1.5.1`。
-- **[vim](/zh/kit/vim)** — 终端编辑器，带有只读的计划浏览器和 Markdown 查看器。固定于：`deepworkplan-vim@v1.1.2`。
+- **[vim](/zh/kit/vim)** — 终端编辑器，带有只读的计划浏览器和 Markdown 查看器。固定于：`deepworkplan-vim@v1.1.3`。
 
 附加组件注册表和描述文件随 Deep Work Plan v8 发布： `v8.1.4`
 
