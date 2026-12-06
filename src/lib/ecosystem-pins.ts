@@ -54,9 +54,9 @@ export const ECOSYSTEM_PINS = {
   },
   vim: {
     repo: 'deepworkplan-vim',
-    tag: 'v1.1.2',
+    tag: 'v1.1.3',
     sha256sums:
-      '00dc4c4a167c33375f16dcf4e3fbe8621cbae8df1dabaa1076c739e7eb26b218',
+      'dd3dbe368a9b906ef967d0006dd9eda4f597359859ad1d40bc3a19f62ba5a41a',
     role: 'DeepWorkPlan Vim addon',
   },
   reviewer: {
