@@ -77,6 +77,10 @@ Release 8.0.0 implements DWP standard 8.0.0. New plans are created on `plan-cont
 - **Structured blockers.** A blocker is a `blocker` event of `journal-event/v8`, raised and resolved only through the ledger helper, with a task, a reason, one line of `needs`, a required class from C1 to C7 and an optional resolver. `resolver: lead` is refused for C1, C2, C5 and C6, and the loop asks a lead to resolve only a blocker the plan itself marked `resolver: lead`. `state.json` becomes `plan-snapshot/v8`, with the active blocker and a derived `blocked` status, and `PROGRESS.md` opens with a four-line header: goal, current task, next action and needs.
 - **The plan queue.** `.dwp/queue.json` (`dwp-queue-v1`) is written only by the pack's `shared/queue.py` or a human; create appends a plan on approval, and the Herdr daemon only reads it. A queue holds at most 64 plans, runs one plan at a time per repository unless it sets `parallel: true`, and a damaged queue never breaks the lifecycle.
 
+## Release 8.1.0: host loops
+
+Release 8.1.0 is additive. A plan now runs to done inside one agent's own loop: Claude Code `/loop`, Codex `/goal`, or any headless CLI through `shared/loop.sh` (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Every turn runs the next-action step (`dwp-next-action/v1`), which names exactly one action and ends with `loop: continue` or `loop: stop`; the stall rule records a blocker instead of spinning. A daemon reads plans through `dwp-plan-status/v1`, and `plan-contract/v8` gains optional `tasks[].routing`, `autonomy.appointment` and `autonomy.successor_kinds`. Measured: a two-task plan ran to done through `loop.sh` with `claude -p` in 34 s and with `codex exec` in 2 min 25 s; interactive `/loop` and `/goal` sessions were not measured. The addon descriptors pin herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 and Dailybot v3.25.1.
+
 The final v7 release was **7.12.2**.
 
 Installed skill release: **8.1.0**.
