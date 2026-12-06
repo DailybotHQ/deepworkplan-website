@@ -9,6 +9,14 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.93] - 2026-12-06
+
+### Changed
+
+- fix: keep the 8.1.2 Dailybot descriptor history at v3.25.2
+- chore: pin AI Diff Reviewer v3.4.3
+- chore: pin Dailybot agent-skill v3.25.4
+
 ## [5.0.92] - 2026-12-06
 
 ### Changed
@@ -1695,7 +1703,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.92...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.93...HEAD
+[5.0.93]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.93
 [5.0.92]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.92
 [5.0.91]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.91
 [5.0.90]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.90
