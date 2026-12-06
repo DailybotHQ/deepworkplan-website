@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "herdr-peers/fleet-v1",
   "title": "herdr-peers fleet map (fleet-v1)",
-  "description": "What `herdr-peers fleet --json` prints: the map the autopilot loop keeps of every enabled machine, its agents, their repositories and the plans with a lead record, merged from each machine's plans-v1 report and Herdr's agent listing. The daemon writes it to <state root>/herdr-peers/fleet.json on its own machine and leaves a copy on every machine it collects a report from. Pane addresses inside a machine entry are as that machine names them (`local:` is that machine). `age_seconds` and `stale` are added by the reader. Never carries screen text, file content, prompt text or secrets. The daemon's own copy carries each open plan's detail; the copies it leaves on other machines carry per plan its identity, class, blocker class, progress digest, task counts, current task, addresses, epoch, update time and repository root, never its detail (detail is null), and no agent session title or working directory. Every free-text field is cleaned and token shapes are redacted before it is written.",
+  "description": "What `herdr-peers fleet --json` prints: the map the autopilot loop keeps of every enabled machine, its agents, their repositories and the plans with a lead record, merged from each machine's plans-v1 report and Herdr's agent listing. The daemon writes it to <state root>/herdr-peers/fleet.json on its own machine and leaves a copy on every machine it collects a report from. Pane addresses inside a machine entry are as that machine names them (`local:` is that machine). `age_seconds` and `stale` are added by the reader. Never carries screen text, file content, prompt text or secrets. The daemon's own copy carries each open plan's detail; the copies it leaves on other machines carry per plan its identity, class, blocker class, progress digest, task counts, current task, addresses, epoch, update time and repository root, never its detail (detail is null), and no agent session title, working directory or account profile name. Every free-text field is cleaned and token shapes are redacted before it is written.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -304,6 +304,101 @@
                   ],
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
                   "description": "When the daemon saw the agent's state last change; null until known."
+                },
+                "account": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "profile",
+                    "provider",
+                    "posture",
+                    "verdict",
+                    "headroom_pct",
+                    "resets_at",
+                    "age_s"
+                  ],
+                  "description": "The account this agent runs on and the kit's last cached reading of its usage, as its machine's plans-v1 report carried it. Absent on a map from before 2.4.0; null when unknown (never \"no limit\"). `age_s` on the map includes the age of the report that carried the reading. A reading whose `age_s` plus the map's own age is over 600 is old: it is shown as old and triggers nothing.",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                      "description": "The agent kind the kit launched."
+                    },
+                    "profile": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^@[A-Za-z0-9._-]{1,64}$",
+                      "description": "The kit's profile name (`@default` or `@name`). Null in a report made for another machine's daemon and in the copies of the map kept on other machines: profile names stay on the machine that holds them."
+                    },
+                    "provider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                      "description": "The provider when it is not the CLI's own login; else null."
+                    },
+                    "posture": {
+                      "enum": [
+                        "ask",
+                        "auto"
+                      ],
+                      "description": "Whether the agent asks before acting or runs autonomously."
+                    },
+                    "verdict": {
+                      "enum": [
+                        "ok",
+                        "low",
+                        "critical",
+                        "unknown",
+                        null
+                      ],
+                      "description": "The kit's verdict on the account's usage; null when the kit has no reading (the three fields below are then null too)."
+                    },
+                    "headroom_pct": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "The share of usage left, 0 to 100."
+                    },
+                    "resets_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                      "description": "When the binding window resets (UTC)."
+                    },
+                    "age_s": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "How old the kit's reading was, in seconds, when the report was made."
+                    },
+                    "cli": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                      "description": "The CLI the kit's session runs (`sessions-v1` `cli`); null when the kit does not say. A handoff is decided only when it equals the agent kind Herdr reports for the pane."
+                    },
+                    "pid_verified": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "description": "True when the kit checked that the session's process is alive and its own (`sessions-v1` `pid_verified`); false when it did not or does not say. A reading that is not verified is shown and triggers nothing."
+                    }
+                  }
                 }
               }
             }
@@ -663,6 +758,241 @@
                           "null"
                         ]
                       }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "pending": {
+            "type": "array",
+            "description": "The plans of this machine that are not finished and that no lead record names (at most 64, the most recently changed first): shown always, acted on by the daemon only when the human started it with --adopt. Absent when there is none, and on a map written by an older daemon. The copies left on other machines carry no detail.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "plan",
+                "repo_root",
+                "class",
+                "began",
+                "approved",
+                "tracked",
+                "panes"
+              ],
+              "properties": {
+                "plan": {
+                  "type": "string"
+                },
+                "repo_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "class": {
+                  "enum": [
+                    "open",
+                    "blocked"
+                  ]
+                },
+                "blocker_class": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^C[1-7]$"
+                },
+                "progress": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9a-f]{16}$",
+                  "description": "The plan's progress digest (changes only when the plan advances)."
+                },
+                "state_updated_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When the plan last moved: the later of its journal's last event and its state's own update time."
+                },
+                "tasks_done": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Tasks completed or skipped; null when the state is unreadable."
+                },
+                "tasks_total": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "current_task": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Single line, at most 120 characters."
+                    }
+                  },
+                  "description": "The first task in progress, else blocked, else pending; null when every task is settled or the state is unreadable."
+                },
+                "approved": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Approved against its live contract id (and, while it has not begun, its plan digest as it is now); null without a readable journal."
+                },
+                "began": {
+                  "type": "boolean"
+                },
+                "tracked": {
+                  "type": "boolean",
+                  "description": "A file of its directory is tracked by git (or git could not say)."
+                },
+                "panes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The agents on the map whose working directory is inside its working tree."
+                },
+                "detail": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "tasks",
+                    "tasks_from",
+                    "blocker",
+                    "summary",
+                    "summary_at"
+                  ],
+                  "description": "Present for open and blocked plans (null otherwise): what a reader needs to follow the plan without asking its agents. Text is single-line, cleaned and cut; it is the plan's own words, shown as data.",
+                  "properties": {
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "From the plan's contract or manifest."
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "description": "At most 64, in plan order, starting at tasks_from.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "title",
+                          "status"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "in_progress",
+                              "completed",
+                              "blocked",
+                              "skipped",
+                              null
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "blocker": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": false,
+                      "required": [
+                        "reason",
+                        "needs",
+                        "resolver"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "needs": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "resolver": {
+                          "enum": [
+                            "lead",
+                            "human",
+                            null
+                          ],
+                          "description": "Who the plan's state says may resolve the blocker (the blocker record's `resolver` field); null when it does not say."
+                        }
+                      }
+                    },
+                    "summary": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Up to 14 lines of the plan's PROGRESS.md (goal, active task, next action, blockers), as its agents wrote them."
+                    },
+                    "summary_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                      "description": "When PROGRESS.md was last written."
+                    },
+                    "tasks_from": {
+                      "type": "integer",
+                      "description": "Index of the first listed task: a plan with more than 64 tasks is shown as a window around its current task."
                     }
                   }
                 }

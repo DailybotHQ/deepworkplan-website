@@ -25,9 +25,9 @@
       "sourceType": "github"
     },
     "herdr-peers": {
-      "commit": "b59c569dd0f52d7e409fcea41a3bef3955aaa180",
-      "computedHash": "a437fda623d67a3246e44df2c634206fc789026b1f23e62fd890b0642a2590ef",
-      "ref": "v2.2.2",
+      "commit": "e19acfbc6b41969612dcf08b1be43c5ab29ae7e0",
+      "computedHash": "ced982f3fd23acd87c612a7c2f39781d959e871aafd34b64161a8e935991f8d9",
+      "ref": "v2.4.1",
       "skillPath": "skills/herdr-peers/SKILL.md",
       "source": "DailybotHQ/herdr-peers",
       "sourceType": "github"

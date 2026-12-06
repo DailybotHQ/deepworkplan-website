@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "herdr-peers/plan-event-v1",
   "title": "herdr-peers plan event (plan-event-v1)",
-  "description": "The one JSON object `herdr-peers autopilot --loop --notify <command>` writes to that command's standard input when a watched plan needs the developer or finishes. One event per plan and situation; a plan that leaves a situation and returns to it is reported again. Never carries screen text, file content, prompt text or secrets.",
+  "description": "The one JSON object `herdr-peers autopilot --loop --notify <command>` writes to that command's standard input when a watched plan needs the developer or finishes, or when an agent's work is handed off before a usage limit. One event per plan and situation; a plan that leaves a situation and returns to it is reported again. Never carries screen text, file content, prompt text or secrets.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,9 +31,16 @@
         "needs_human",
         "plan_queued_started",
         "queue_blocked",
-        "plan_revived"
+        "plan_revived",
+        "agent_handoff_started",
+        "agent_handed_off",
+        "handoff_failed",
+        "plan_adopt_asked",
+        "plan_adopted",
+        "plan_adopt_launched",
+        "adopt_failed"
       ],
-      "description": "stalled: three loop prompts without progress; blocked: the plan state records a blocker; no_lead: the lead is gone and no successor could be asked; completed: a plan the loop watched while open has finished. lead_moved: the pane the lead record names now works outside the plan's repository (a stale record); nobody is prompted. appointment_prompted: lead and every successor were gone for the appointment grace, the plan carries the grant and the daemon runs with --appoint, so its first live lane was asked to run `lead takeover --as-lane`; appointed: that lane now leads the plan. needs_human: the brain chose to tell the developer about a stalled or blocked plan or an agent waiting at an unknown screen (plan may be null). plan_queued_started: the next approved plan of a repository's queue was started by prompting its lead; queue_blocked: a queued plan cannot start for a reason the developer must fix (not approved, an amendment pending, no lead named, launch not available). plan_revived (2.2.0): the daemon, started with --revive, launched a fresh agent that now leads an orphan plan (lead takeover --reason revive, or a stalled lead's handover to it)."
+      "description": "stalled: three loop prompts without progress; blocked: the plan state records a blocker; no_lead: the lead is gone and no successor could be asked; completed: a plan the loop watched while open has finished. lead_moved: the pane the lead record names now works outside the plan's repository (a stale record); nobody is prompted. appointment_prompted: lead and every successor were gone for the appointment grace, the plan carries the grant and the daemon runs with --appoint, so its first live lane was asked to run `lead takeover --as-lane`; appointed: that lane now leads the plan. needs_human: the brain chose to tell the developer about a stalled or blocked plan or an agent waiting at an unknown screen (plan may be null). plan_queued_started: the next approved plan of a repository's queue was started by prompting its lead; queue_blocked: a queued plan cannot start for a reason the developer must fix (not approved, an amendment pending, no lead named, launch not available). plan_revived (2.2.0): the daemon, started with --revive, launched a fresh agent that now leads an orphan plan (lead takeover --reason revive, or a stalled lead's handover to it). The three handoff events (2.4.0) are about an agent, not a plan: `lead` is the address of the old agent's pane, `plan` the id of an open plan that pane leads or null, `machine` always `local`. agent_handoff_started: the daemon, started with --handoff, launched one fresh agent on another account because the old agent's account is close to its usage limit; agent_handed_off: the old agent wrote its handoff file, the file passed the daemon's checks and the new agent was told to carry on from it; handoff_failed: the handoff was given up (the launch failed, the new agent did not come up, the file was not written in time or was refused) and what the daemon launched was released. The adoption events (2.4.0) are about a pending plan — one that is not finished and that no lead record names — and are sent only by a daemon the human started with --adopt: plan_adopt_asked: the one idle agent of the plan's checkout was asked, once per progress state, to claim its lead and continue it if it was executing it (`lead` is the pane asked); plan_adopted: a lead record now names the plan (`lead` is the new lead). plan_adopt_launched: the plan's checkout on the daemon's own machine had no agent for 15 minutes, or only agents at a usage limit resetting more than 30 minutes away, so one fresh agent was launched there to claim and resume it (`lead` is its pane); adopt_failed: that launch was given up — it failed, the agent did not come up, the plan changed before the brief, or no lead record named the plan in time — and what the daemon created was released (`lead` is the launched pane, or null when the launch itself failed)."
     },
     "plan": {
       "type": [
