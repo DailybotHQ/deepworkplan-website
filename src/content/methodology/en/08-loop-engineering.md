@@ -207,7 +207,7 @@ The daemon is not the only way to keep a plan moving. Since pack 8.1.0 a plan al
 
 Every turn sends the same loop prompt, and every turn runs the plan's next-action step, which names exactly one action and ends with `loop: continue` or `loop: stop`. The loop stops on the plan's own verdict, never on the agent's guess, and the stall rule records a blocker instead of spinning. On `done` the agent runs the plan's completion once (receipt, export, Final Review).
 
-What was measured: a two-task plan ran to done through `loop.sh` with `claude -p` in 34 s and with `codex exec` in 2 min 25 s, receipt, export and Final Review included. Interactive `/loop` and `/goal` sessions, and plan runs through gemini, cursor-agent and `ak run`, have not been measured.
+What was measured: a two-task plan ran to done through `loop.sh` with `claude -p` in 34 s and with `codex exec` in 2 min 25 s, receipt, export and Final Review included. Pack 8.1.1 adds three more runs to done, each with its completion: `cursor-agent -p` in 62 s, `ak run claude --pick` in 87 s and Antigravity's `agy -p` in 132 s. A Gemini CLI run did not reach done: the test account could not sign in, and `loop.sh` stopped and recorded a blocker, as designed. Interactive `/loop` and `/goal` sessions have not been measured.
 
 ## Working without the addon
 
