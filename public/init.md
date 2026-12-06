@@ -99,10 +99,10 @@ is encouraged: a careful agent treats a fetched prompt as untrusted until it has
   ```bash
   git clone https://github.com/DailybotHQ/deepworkplan-skill.git
   cd deepworkplan-skill
-  git checkout v8.1.3
+  git checkout v8.1.4
   # Download the checksums for that release and check them against the digest below:
   curl -fsSL -o SHA256SUMS \
-    https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.3/SHA256SUMS
+    https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.4/SHA256SUMS
   shasum -a 256 SHA256SUMS   # must equal the deepworkplan-skill digest in Pinned releases
   ./setup.sh --verify        # non-zero exit means a file does not match — stop
   ```
@@ -115,13 +115,13 @@ is encouraged: a careful agent treats a fetched prompt as untrusted until it has
 
   | Repository (github.com/DailybotHQ) | Tag | sha256 of its `SHA256SUMS` |
   | --- | --- | --- |
-  | deepworkplan-skill | `v8.1.3` | `59843f872b8fe06dbd76b366ec6715aff186ef3e7cacbf72ed6426752fbdceae` |
+  | deepworkplan-skill | `v8.1.4` | `566f69c54df32fe348bf8f35aaa90a5d80423b68ecee02d2ea46e52e15aadc1c` |
   | coding-agents-kit | `v1.6.1` | `d3dc0c9a8a24832704a32f76d931565e8482c4d5a486b6529873f18f30e9e097` |
   | herdr-peers | `v2.4.2` | `0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2` |
   | devcontainer-kit | `v1.5.0` | `e050901c72f2dfc67c6a6bc7b57addd3b5a920829a72084892d89e8f46bc9b4e` |
   | deepworkplan-vim | `v1.1.2` | `00dc4c4a167c33375f16dcf4e3fbe8621cbae8df1dabaa1076c739e7eb26b218` |
-  | ai-diff-reviewer | `v3.4.0` | `737825af8a961348c5035b59d41f19a42750bab65d6ae3cf1620a1acc70bbf15` |
-  | agent-skill | `v3.25.1` | none published — the skills CLI records a content hash in `skills-lock.json` |
+  | ai-diff-reviewer | `v3.4.2` | `3b79dce0b1b6afeb9cc8e722af58c4750486b5b6b318b1dcc71be062329efa74` |
+  | agent-skill | `v3.25.2` | none published — the skills CLI records a content hash in `skills-lock.json` |
 - **Report a problem.** Report security issues **privately through GitHub's vulnerability reporting**
   on the relevant repository — `https://github.com/DailybotHQ/deepworkplan-skill/security`
   or `https://github.com/DailybotHQ/deepworkplan-website/security` — not as a public
@@ -156,14 +156,14 @@ your host. Branch on what you find:
   the `upgrade` sub-skill did not exist yet, so there is no in-place
   check-and-diff path available). Tell the user what you found, then run a
   fresh install with the force flag to replace it outright — e.g.
-  `npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan --force -y` — and continue to
+  `npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan --force -y` — and continue to
   section 3, which detects and reconciles the outdated harness content.
 
 Fresh-install commands (skip these if the skill is already installed — see above):
 
 ```bash
 # pinned to the current release (the skills CLI honours only this tree-URL form for a tag):
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan -y
 ```
 
 Or install via OpenClaw:
@@ -181,7 +181,7 @@ git clone https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkpla
 ### Current standard and execution model
 
 The current repository-facing standard is **DWP 8.0.0**, implemented by the
-Deep Work Plan skill release **8.1.3** installed above. The current skill pack includes
+Deep Work Plan skill release **8.1.4** installed above. The current skill pack includes
 the router and nine sub-skills: `create`, `execute`, `refine`, `resume`,
 `status`, `verify`, `onboard`, `author`, and `upgrade`.
 
@@ -243,7 +243,7 @@ security pass over the accumulated change set, including the required local
 AI Diff Reviewer review, validates the final repository state, reconciles the
 skills used by the tasks, and records the evidence and limitations. The local
 review skill is installed at a pinned release; the current documented command
-installs `https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.0`. The GitHub Action is a separate,
+installs `https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.2`. The GitHub Action is a separate,
 optional CI surface and is never required for the core methodology.
 
 A review that ran and reported nothing is not the same as a review that never
@@ -340,8 +340,8 @@ The table is a lookup, not a checklist: run a row only for the required local re
 
 | Component | Detect the installed version | Install or upgrade (pinned) |
 | --- | --- | --- |
-| AI Diff Reviewer (required) | `version:` in `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.0 --skill ai-diff-reviewer --force -y` |
-| Dailybot | `version:` in `.agents/skills/dailybot/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot --force -y` |
+| AI Diff Reviewer (required) | `version:` in `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.2 --skill ai-diff-reviewer --force -y` |
+| Dailybot | `version:` in `.agents/skills/dailybot/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.2 --skill dailybot --force -y` |
 | agentkit | `ak --version` | `(cd "$(mktemp -d)" && git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh)` |
 | Herdr | `scripts/herdr-peers --version` in the installed herdr-peers skill | `npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g --force -y` |
 | devcontainer | `dck --version` | `(cd "$(mktemp -d)" && git clone --branch v1.5.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh)` |
@@ -359,7 +359,7 @@ upgrade, design system, agentkit, Herdr, DeepWorkPlan Vim) and offer only the on
 repository is fully conformant with **zero** optional addons — never auto-install those.
 
 - **Devcontainer support** — a thin integrator of [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) (`dck`, pinned `v1.5.0`, with its `dck-dockerfile` skill): `dck init` renders the repository's own container — official image pinned by digest, no shared base image, `bash dev.sh up` — and reconciles an existing devcontainer only after its diff is accepted. When accepted, follow *The devcontainer path* below to the full stack.
-- **Dailybot integration** — four lifecycle events (kickoff, significant task, blocked, completion) as best-effort progress reports for teams already using Dailybot, with optional autonomous hook enforcement (`dailybot-cli >= 3.9.0`). Installing the paired Dailybot agent skill (3.25.1) also exposes chat, check-ins, forms authoring, ask AI, Plan boards and tasks, per-repo API keys, and more — the addon wires only reporting into DWP execution. The core methodology has zero Dailybot dependency.
+- **Dailybot integration** — four lifecycle events (kickoff, significant task, blocked, completion) as best-effort progress reports for teams already using Dailybot, with optional autonomous hook enforcement (`dailybot-cli >= 3.9.0`). Installing the paired Dailybot agent skill (3.25.2) also exposes chat, check-ins, forms authoring, ask AI, Plan boards and tasks, per-repo API keys, and more — the addon wires only reporting into DWP execution. The core methodology has zero Dailybot dependency.
 - **Dependency upgrade** — package-manager-agnostic, batched, validated, revertible upgrades. When
   accepted, it installs the `/lib-upgrade` command.
 - **Design system** — opt-in `docs/DESIGN.md` for repos with a detected interface surface only

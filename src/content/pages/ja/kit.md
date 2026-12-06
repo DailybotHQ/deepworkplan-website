@@ -11,7 +11,7 @@ Deep Work Plan には4つの柱があります。仕様ファースト、リポ�
 キットは、この方法論を実際に実行するために必要なものすべてです。`DailybotHQ/deepworkplan-skill` からインストールします。
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.3 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.4 --skill deepworkplan -y
 ```
 
 現在の 8.x パックは新しい計画を既定で v8 コントラクト（`plan-contract/v8`）で作成します。v7、v6、v5 の計画は記録された世代を維持し、移行は明示的な `refine` による移行でのみ行われます。
@@ -51,7 +51,7 @@ onboard フローがドキュメント、スキル、検証コマンドを適応
 onboard フローがリポジトリに重ねる各機能です。七つはオプションであり、AI-first の基本構成には決して含まれません。AI Diff Reviewer のローカルレビューは標準 2.3.0 以降、必須です。
 
 - **Devcontainer** — 永続的な AI CLI 認証を備えた、再現可能で隔離された開発コンテナ。
-- **Dailybot** — Dailybot を使うチームのための計画ライフサイクルの報告（kickoff、重要タスク、ブロック、完了）と、Dailybot エージェントスキル全体（3.25.1: チャット、チェックイン、フォーム、AI への質問、Plan、リポジトリごとの API キーなど）へのアクセス。
+- **Dailybot** — Dailybot を使うチームのための計画ライフサイクルの報告（kickoff、重要タスク、ブロック、完了）と、Dailybot エージェントスキル全体（3.25.2: チャット、チェックイン、フォーム、AI への質問、Plan、リポジトリごとの API キーなど）へのアクセス。
 - **Dependency upgrade** — パッケージマネージャー非依存で、バッチ化され、検証され、取り消し可能な更新。
 - **Design system** — インターフェイスに限定された `DESIGN.md`（`docs/DESIGN.md` に置かれ、`AGENTS.md` から参照される）で、リポジトリの実際のデザインソースから推論され、ビジュアル UI、スタイルづけされた CLI 出力、会話のメッセージングのプロファイルを備え、エージェントがオンブランドのインターフェイス出力を生成できるようにします。デザインシステムが検出されたときは提供が必須ですが、インストールは受け入れによってゲートされます：ビジュアルのプロファイルは検出されたとき強く推奨され、CLI と会話のプロファイルは検出されたとき推奨され、必ず尋ねられます。
 - **AI Diff Reviewer** — 必須のローカルレビューです。オンボーディングが [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 と `.review/extension.md` をインストールし、すべての Final Review のセキュリティパスがこれを実行します。オプションの Flow B は同じ extension を共有する CI PR マージゲートを追加し、明示的に提案され、要求なしにインストールされることは決してありません。
@@ -69,7 +69,7 @@ onboard フローがリポジトリに重ねる各機能です。七つはオプ
 - **[devcontainer](/ja/kit/devcontainer)** — 一つのテンプレートから作る、リポジトリごとの開発コンテナ：エージェントは ak 経由、Herdr は双方向、SSH 鍵はオプトイン時のみ。固定バージョン：`devcontainer-kit@v1.5.0`。
 - **[vim](/ja/kit/vim)** — 読み取り専用の計画ブラウザと Markdown ビューアを備えたターミナルエディタ。固定バージョン：`deepworkplan-vim@v1.1.2`。
 
-アドオンのレジストリと記述子は Deep Work Plan v8 に含まれています： `v8.1.3`
+アドオンのレジストリと記述子は Deep Work Plan v8 に含まれています： `v8.1.4`
 
 ### 事例
 
