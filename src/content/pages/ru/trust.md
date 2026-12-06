@@ -23,11 +23,11 @@ lastUpdated: 2026-06-05
 ```bash
 git clone https://github.com/DailybotHQ/deepworkplan-skill.git
 cd deepworkplan-skill
-git checkout v8.0.6
-# Download the checksums for the release you intend to install (current release v8.0.6):
+git checkout v8.1.3
+# Download the checksums for the release you intend to install (current release v8.1.3):
 curl -fsSL -o SHA256SUMS \
-  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.0.6/SHA256SUMS
-# Expected SHA256SUMS digest: 1f807e4c9241f445de6be9c2aea8b711e696c86862aa0201d5378707afe531ee
+  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.3/SHA256SUMS
+# Expected SHA256SUMS digest: 59843f872b8fe06dbd76b366ec6715aff186ef3e7cacbf72ed6426752fbdceae
 ./setup.sh --verify        # ненулевой код выхода означает несовпадение — остановитесь
 ```
 

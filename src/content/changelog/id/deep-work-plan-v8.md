@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Rilis skill v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Rilis skill v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Rilis skill v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Rilis skill v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Rilis skill v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (normatif, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering di pembaca spesifikasi"
@@ -75,6 +83,14 @@ Rilis 8.0.0 menerapkan standar DWP 8.0.0. Rencana baru dibuat dengan `plan-contr
 - **Blocker terstruktur.** Blocker adalah peristiwa `blocker` dari `journal-event/v8`, dibuat dan diselesaikan hanya melalui helper ledger, dengan tugas, alasan, satu baris `needs`, kelas wajib C1–C7, dan resolver opsional. `resolver: lead` ditolak untuk C1, C2, C5, dan C6; loop hanya meminta pemimpin menyelesaikan blocker yang ditandai `resolver: lead` oleh rencana itu sendiri. `state.json` menjadi `plan-snapshot/v8`, dengan blocker aktif dan status turunan `blocked`; `PROGRESS.md` diawali header empat baris: tujuan, tugas saat ini, tindakan berikutnya, dan kebutuhan.
 - **Antrean rencana.** `.dwp/queue.json` (`dwp-queue-v1`) hanya ditulis oleh `shared/queue.py` paket atau manusia; saat disetujui, `create` menambahkan rencana dan daemon Herdr hanya membaca antrean. Antrean menampung maksimal 64 rencana dan menjalankan satu rencana per repositori kecuali rencana mengatur `parallel: true`. Antrean yang rusak tidak pernah menghentikan siklus hidup.
 
+## Rilis 8.1.0: loop host
+
+Rilis 8.1.0 bersifat aditif. Rencana kini berjalan hingga selesai di dalam loop milik satu agen: Claude Code `/loop`, Codex `/goal`, atau CLI headless apa pun melalui `shared/loop.sh` (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Setiap giliran menjalankan langkah tindakan berikutnya (`dwp-next-action/v1`), yang menyebut tepat satu tindakan dan diakhiri dengan `loop: continue` atau `loop: stop`; aturan stall mencatat blocker alih-alih berputar tanpa henti. Daemon membaca rencana melalui `dwp-plan-status/v1`, dan `plan-contract/v8` mendapat field opsional `tasks[].routing`, `autonomy.appointment`, dan `autonomy.successor_kinds`. Terukur: rencana dua tugas berjalan hingga selesai melalui `loop.sh` dengan `claude -p` dalam 34 detik dan dengan `codex exec` dalam 2 menit 25 detik; sesi interaktif `/loop` dan `/goal` tidak diukur. Deskriptor addon mematok herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0, dan Dailybot v3.25.1.
+
+## Rilis 8.1.1: perbaikan loop tanpa pengawasan
+
+Rilis 8.1.1 adalah patch hasil audit independen atas permukaan loop. Rencana v8 tidak lagi terbaca selesai selama penutupan terjaganya masih terutang; `plan_status` dan `next_action` berbagi satu pemeriksaan penyelesaian. Stall kini diukur dengan sidik jari kemajuan, yang diekspos sebagai field aditif `progress` dari `dwp-next-action/v1`, sehingga penolakan dan run gate yang gagal tidak lagi tampak seperti kemajuan. Di luar Herdr, setiap run `loop.sh` mendapat identitas sesi sehingga run berikutnya dapat menerima handoff, dan anggaran idle loop secara default mengikuti `autonomy.stall_budget` milik rencana. Run headless hingga selesai diverifikasi dengan `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick`, dan `agy -p` milik Antigravity; run Gemini CLI tidak diklaim karena akun uji tidak dapat masuk. Authoring agen tidak lagi menulis tier abstrak sebagai `model:` agen, dan verify memperingatkan agen yang melakukannya. Deskriptor AI Diff Reviewer naik ke v3.4.1. Rilis 8.1.2 hanya mengubah deskriptor Dailybot, yang naik ke v3.25.2 dengan antarmuka yang sama dan 18 kemampuan. Rilis 8.1.3 membuat langkah tindakan berikutnya menyebut, dalam `needs` sebuah penyelesaian, invarian yang tidak pernah dievaluasi atau dievaluasi sebelum tugas dimulai, dan menyatakan bahwa pemeriksaan ready milik scheduler hanya memberi peringkat pada tugas, sedangkan authorize dan complete adalah titik hentinya; tidak ada perubahan antarmuka.
+
 Rilis v7 terakhir adalah **7.12.2**.
 
-Rilis skill yang terpasang: **8.0.6**.
+Rilis skill yang terpasang: **8.1.3**.

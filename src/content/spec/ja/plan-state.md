@@ -19,7 +19,7 @@ section: State
 | v8 | 契約と追記専用ジャーナル | ジャーナルから投影されるスナップショットで、手で書かれることは決してない |  [`plan-manifest/v7`](https://deepworkplan.com/schema/plan-manifest/v7.json), [`plan-contract/v8`](https://deepworkplan.com/schema/plan-contract/v8.json), [`journal-event/v8`](https://deepworkplan.com/schema/journal-event/v8.json), [`plan-snapshot/v8`](https://deepworkplan.com/schema/plan-snapshot/v8.json) |
 
 v8 計画は `plan-manifest/v7` と `plan-contract/v8`、`journal-event/v8`、`plan-snapshot/v8` を使用します。v7 のマニフェストとジャーナルイベントのスキーマは既存計画で引き続きサポートされます。
-計画が暗黙のうちに世代を変えることは決してありません。v5 計画はこれらの規則を維持し、v6 への移行は明示的でプレビュー付きのマイグレーションです（[レコードレイヤー](/spec/record-layer#coexistence-and-migration)）。正規の情報源：[V6_LIFECYCLE.md](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.6/skills/deepworkplan/spec/V6_LIFECYCLE.md) · [V7_CONTRACT.md](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.6/skills/deepworkplan/spec/V7_CONTRACT.md)。
+計画が暗黙のうちに世代を変えることは決してありません。v5 計画はこれらの規則を維持し、v6 への移行は明示的でプレビュー付きのマイグレーションです（[レコードレイヤー](/spec/record-layer#coexistence-and-migration)）。正規の情報源：[V6_LIFECYCLE.md](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.1.3/skills/deepworkplan/spec/V6_LIFECYCLE.md) · [V7_CONTRACT.md](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.1.3/skills/deepworkplan/spec/V7_CONTRACT.md)。
 
 **バージョン 5.0.0。状態: 安定。** この文書は Deep Work Plan 方法論の機械可読な計画状態レイヤーを規定するもので、いまや DWP 標準自身のバージョンと整合しています——この番号の付け替えによって既存の要件が弱められることはありません。この改訂はまた、ガードされた状態アップデーター、検証済みの計画公開、そして完了した計画が満たさなければならない証拠の真実性に関するルール(下記参照)を文書化します。キーワード MUST、MUST NOT、SHOULD、SHOULD NOT、MAY は、RFC 2119 に記述されたとおりに解釈されます。
 
@@ -231,6 +231,22 @@ Markdown がすべての不一致に MUST 勝たなければなりません。`s
 - **達成されたプロダクトの成果** — 書かれたままの基準が、それ自身のゲートによって検証されます。タスクを変更なしに完了させる唯一の状態です。
 
 強制は、記録が許す限り機械的に行われます。「refine により無効化」とマークされたゲート証拠は保持された履歴であり、決して合格の証拠ではなく、それに依然として依存する完了済みタスクはチェッカーによって報告されます。チェックが実際には実行されなかったことをその文章自身が認めている合格レコード(たとえば「一度も入らなかった」「実行されなかった」「測定できない」)は矛盾であり、同じように報告されます——それ自身のログがまだ `Status: pending` と読める完了状態のタスクも同様です。これを超えるナラティブな矛盾——結論が自身のチェックリストと食い違う報告——は人間のレビュアーを必要とします。チェッカーが報告するのは記録が述べていることであり、散文が意味することではありません。ユーザーは、記録された権限とともに、限定された例外を明示的に受け入れることが MAY あります。無人での事前承認が、中核目標を放棄する包括的な許可になることは決してなく、満たすことのできない必須基準はブロッカーであり、完了した作業では決してありません。
+
+## 計画ステータスの読み取りサーフェス
+
+パックの外のツール——デーモン、フリートマップ、ダッシュボード——は、`state.json`、ジャーナル、スナップショット、ハンドオフパケットを解析するのではなく、`shared/plan_status.py --dwp <dwp_dir> [--plan <name>] --json` を通じて計画の状態を読み取るべきです（SHOULD）。これらの形は計画の世代に従うためです。出力は [`dwp-plan-status/v1`](https://deepworkplan.com/schema/dwp-plan-status/v1.json) に準拠し、v1 の中では追加的にのみ変わります。
+
+- **計画ごとに一つの状態**。次の順序で判定されます：`unknown`（記録が読み取れない。決して推測しない）、`completed`、`blocked_human`、`blocked_lead`、`pending_handoff`、`in_progress`、`not_started`。
+- **ループが行動の対象とするもの：** `approved`（承認が現行の契約を引用している）、`began`、`journal_seq`（増えるだけなので、監視する側はこれを基準に遷移を判別する）、`last_activity`、`handoff.written_at`、そして `orchestration`——現在のタスクの `routing`、`scheduling.pool`、`scheduling.worker_exhaustion`、`autonomy.appointment`、`autonomy.successor_kinds`。それぞれ省略時は `null` です。
+- **最終的な完了：** `completed` は終端の状態であり、`final: true` を伴います。未充足の基準が人間のサインオフで閉じられるものだけであるタスクは、`needs: sign-off: <criterion ids>` とともに `blocked_human` と読まれ、決して `completed` とはなりません。
+- **lane とキュー：** `lanes` はジャーナルから委任された lane を一覧表示し、未完了のものを先にします。トップレベルの `queue` は各キュー項目をその `ready` の判定とともに報告します。
+- **読み取り専用、生存情報なし、開示なし：** このコマンドは何も書き込まず、エージェントが今作業中かどうかについては何も述べず、`.dwp` からの相対パスを返します。終了コード：`0` はレポートが出力されたこと、`2` は使い方の誤りまたは不明な `--plan` です。
+
+## 次のアクションのステップ
+
+エージェントは、自分自身のループ、その lead、またはデーモンから計画の続行を求められたとき、再開フロー全体ではなく `shared/next_action.py --plan <plan-dir> [--json] [--nudge]` を実行します。このステップが指すのはちょうど一つのアクションです。すなわち `done`、`blocked`（`needs` 付き）、`accept_handoff`、`complete`、`gate`、`start`、`stalled`（`--nudge` 付き。[ループエンジニアリング](/ja/spec/loop-engineering) を参照）、または `unknown`（記録が読み取れないか契約がない場合：再開を使う）です。出力は [`dwp-next-action/v1`](https://deepworkplan.com/schema/dwp-next-action/v1.json) に準拠し、何も書き込みません（`--nudge` 付きの場合は、そのカウンターのファイルだけを書き込みます）。また、id、契約に記された正確なゲートコマンド、ブロッカーの `needs` だけを含みます。現行の契約をどの承認も引用していない計画は `blocked` と答えます（C1、人間）。
+
+すべてのレポートには、ホストループ向けの判定 `loop` が含まれます。エージェントが行動できる間は `continue` であり、アクションが `done`、`blocked`、`stalled`、`unknown` のいずれかであるときに、そのときに限り `stop` となります。テキスト形式は `loop: continue` または `loop: stop (<reason>)` で終わります。ホストループ——Claude Code の `/loop`、Codex の `/goal`、ヘッドレスのシェルループ、`shared/loop.sh`——はこの判定に基づいて終了し、エージェントが推測したものに基づいて終了することは決してありません。パック 8.1.1 以降、JSON レポートには `progress` も含まれます。これは計画の実際の進捗（状態、開始および終了したタスク、満たされた基準、ブロッカー、ハンドオフ）の不透明なフィンガープリントです。停滞とは、同じフィンガープリントのまま続く一連の続行プロンプトであるため、拒否や失敗したゲートの実行が進捗と数えられることは決してなく、計画は、ガードされた完了処理がまだ果たされていない間、完了と読まれることは決してありません。フィンガープリントは等しいかどうかの比較にのみ使ってください。このステップは権限を何も追加しません。すべてのアクションは引き続き ledger のゲートを通ります。続行のターンが読み込むのは 12.3 KB の指示であって、再開フローが読み込む 32–109 KB ではありません（バイトはパック内で測定されたものであり、トークンではありません）。
 
 ## スキーマのバージョニング
 

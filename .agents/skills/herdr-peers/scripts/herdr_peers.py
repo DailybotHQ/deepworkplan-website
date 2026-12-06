@@ -35,7 +35,7 @@ import sys
 import time
 import unicodedata
 
-VERSION = '2.2.2'
+VERSION = '2.4.2'
 PROTOCOL = 2          # the highest protocol this helper speaks (metadata.protocol)
 BASE_PROTOCOL = 1     # what every message is stamped with, except a granted lead notice
 SUPPORTED_PROTOCOLS = ('1', '2')
@@ -1897,6 +1897,24 @@ MAX_REVIVES = 2             # revives per plan, kept in its lead record; then on
 REVIVE_LOG = 'revive-log.json'
 REVIVE_LOG_MAX = 256       # launches remembered (per-plan caps and the hourly one)
 REVIVE_EVERY = 6 * 3600     # at most one revive per plan in this window (kept in its lead record)
+# The handoff before a usage limit (2.4.0, autopilot.md §7c).
+HANDOFF_LOG = 'handoff-log.json'   # [time, old pane's address] of every handoff launch
+HANDOFF_DIR = 'handoffs'           # 0700; the daemon creates it, the old agent writes the file
+HANDOFF_NAME_RE = re.compile(r'[A-Za-z0-9]{1,32}-[A-Za-z0-9]{1,32}-[0-9a-f]{16}\.md')
+HANDOFF_MAX_BYTES = 32 * 1024
+HANDOFF_ADDR_RE = re.compile('local:' + PANE_RE)
+LAUNCH_LOG_BYTES = 65536           # a launch log read for a handoff is refused past this
+ADOPT_LOG = 'adopt-log.json'       # [time, '<plan id>@<digest of its repository path>'] of every adoption launch
+ADOPT_ENTRY_RE = re.compile(r'(?=.{1,160}$)[A-Za-z0-9][A-Za-z0-9._-]*@[0-9a-f]{16}')
+HANDOFF_MARKS = 'handoff-marks.json'   # [time, 'handed:<old pane>' | 'launched:<new pane>'], same rules as the log
+HANDOFF_MARK_RE = re.compile('(handed|launched):(local:' + PANE_RE + ')')
+HANDOFF_PICK_MIN = 25              # the kit's default `low` threshold: a pick at or under it is refused
+HANDOFF_KEEP = 50                  # handoff files kept, the newest; and none older than HANDOFF_KEEP_AGE
+HANDOFF_KEEP_AGE = 7 * 86400
+HANDOFF_KEEP_YOUNG = 3600          # a file younger than this is never pruned
+# After `ak capacity <kind> <@profile>`: fixed. The age is under the 300 s refresh interval, so a
+# kit that refreshes only a reading strictly older than `--max-age` still refreshes on every call.
+CAPACITY_ARGV = ('--max-age', '240', '--json')
 UNKNOWN_DIR = 'unknown-screens'
 UNKNOWN_NAME_RE = re.compile(r'[0-9]{8}T[0-9]{6}Z-[a-z0-9]{1,16}-[0-9a-f]{12}\.txt')
 UNKNOWN_MAX = 50          # screens kept; the oldest goes first
@@ -3537,6 +3555,30 @@ def cmd_fleet_ui(args):
         return EXIT_OK
 
 
+ACCOUNT_OLD_AFTER = 600   # seconds: a usage reading older than this is shown as old
+
+
+def account_phrase(account, lag=0):
+    """An agent's account and usage for the `fleet` text, or '' when the map
+    names none (unknown). `lag` is the map's own age: a reading is as old as
+    its `age_s` plus that. Every value goes through `safe()`."""
+    if not isinstance(account, dict):
+        return ''
+    parts = [safe(account.get('profile') or '')[:66]]
+    verdict, headroom, age = account.get('verdict'), account.get('headroom_pct'), account.get('age_s')
+    if isinstance(verdict, str) and verdict != 'ok':
+        parts.append(safe(verdict)[:12])
+    if isinstance(headroom, (int, float)) and not isinstance(headroom, bool):
+        parts.append('%d%% left' % headroom)
+    if isinstance(account.get('resets_at'), str):
+        parts.append('resets %s' % safe(account['resets_at'])[:32])
+    if isinstance(age, int) and not isinstance(age, bool) and age + max(0, lag or 0) > ACCOUNT_OLD_AFTER:
+        parts.append('old reading')
+    elif not isinstance(verdict, str):
+        parts.append('no reading')
+    return '  [account %s]' % ' '.join(p for p in parts if p)
+
+
 def cmd_fleet(args):
     """The map the autopilot loop keeps: read-only, from this machine's
     copy, and usable outside a pane. Stale or missing is said, not hidden."""
@@ -3568,6 +3610,23 @@ def cmd_fleet(args):
                 ('  now: %s' % safe(current.get('title') or current.get('id'))[:60])
                 if (current.get('title') or current.get('id')) else '',
                 ('  [%s]' % safe(plan['situation'])) if plan.get('situation') else ''))
+        for plan in machine.get('pending') or []:
+            if not isinstance(plan, dict):
+                continue
+            done, total = plan.get('tasks_done'), plan.get('tasks_total')
+            current = plan.get('current_task') or {}
+            facts = [word for word, on in (('began', plan.get('began') is True),
+                                           ('approved', plan.get('approved') is True),
+                                           ('not approved', plan.get('approved') is False),
+                                           ('tracked by git', plan.get('tracked') is True)) if on]
+            panes = [safe(x) for x in plan.get('panes') or [] if isinstance(x, str)]
+            print('  pending %-38s %-10s no lead record%s%s%s  agents: %s  %s' % (
+                safe(plan.get('plan'))[:38], safe(plan.get('class')),
+                ('  %s/%s tasks' % (done, total)) if isinstance(done, int) and isinstance(total, int) else '',
+                ('  now: %s' % safe(current.get('title') or current.get('id'))[:60])
+                if (current.get('title') or current.get('id')) else '',
+                ('  [%s]' % ', '.join(facts)) if facts else '',
+                ', '.join(panes) if panes else 'none', safe(plan.get('repo_root') or '-')))
         for queue in machine.get('queues') or []:
             if not isinstance(queue, dict):
                 continue
@@ -3578,10 +3637,11 @@ def cmd_fleet(args):
         for agent in machine.get('agents') or []:
             roles = ', '.join('%s of %s' % (safe(r.get('role')), safe(r.get('plan')))
                               for r in agent.get('plans') or [])
-            print('  agent %-10s %-8s %-8s %s%s%s%s' % (
+            print('  agent %-10s %-8s %-8s %s%s%s%s%s' % (
                 safe(agent.get('pane')), safe(agent.get('kind') or '-'), safe(agent.get('state') or '-'),
                 safe(agent.get('repo_root') or agent.get('cwd') or '-'),
                 (' @' + safe(agent['branch'])) if agent.get('branch') else '',
+                account_phrase(agent.get('account'), age),
                 ('  (%s)' % roles) if roles else '',
                 ('  "%s"' % safe(agent['title'])[:60]) if agent.get('title') else ''))
     return EXIT_TIMEOUT if stale else EXIT_OK
@@ -3703,6 +3763,79 @@ def ssh_timeout():
 FLEET_STALE = 900  # seconds after which a machine's copy of the map is called stale
 
 
+def secret_lines(raw):
+    """The indexes of the lines of `raw` that may carry a secret: a private key
+    block from BEGIN to END (to the end when it never closes, from the top when
+    only its END is there), and a line that — alone, or joined with the next (a
+    wrapped token) — shows a secret-named variable's value, a known token or a
+    token's prefix. The unknown-screen corpus drops these lines; a handoff file
+    with any is refused."""
+    drop, inside = set(), False
+    for i, line in enumerate(raw):
+        if PEM_BEGIN.search(line):
+            inside = True
+        if PEM_END.search(line) and not inside:
+            drop.update(range(i + 1))   # an END whose BEGIN scrolled off: all above it may be key
+        if inside:
+            drop.add(i)
+        if PEM_END.search(line):
+            inside = False
+    hit = lambda t: bool(secret_finding(t) or TOKEN_PREFIX.search(t))
+    for i, line in enumerate(raw):
+        nxt = raw[i + 1] if i + 1 < len(raw) else ''
+        if hit(line):
+            drop.add(i)
+            if TOKEN_TAIL.search(line.rstrip()) and TOKEN_HEAD.match(nxt):
+                drop.add(i + 1)   # the token's rest, wrapped onto the next line
+        elif not hit(nxt) and hit(line.strip() + nxt.strip()):
+            drop.update((i, i + 1))   # a token wrapped across the two lines
+    return drop
+
+
+def read_launch_log(path, entry_ok):
+    """A private launch log read fail-closed: [] when there is none, its
+    [(time, name)] entries when it is this user's own regular file — reached
+    through no symlink, one link, no access for group or others, at most
+    LAUNCH_LOG_BYTES, exactly the shape the daemon writes — and None for
+    anything else. None means: launch nothing."""
+    if not os.path.lexists(path):
+        return []
+    try:  # non-blocking: a FIFO planted at the path must not hang the pass
+        fd = os.open(path, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0))
+    except OSError:
+        return None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
+                or info.st_mode & 0o077 or info.st_size > LAUNCH_LOG_BYTES:
+            return None
+        data = b''
+        while len(data) <= LAUNCH_LOG_BYTES:
+            chunk = os.read(fd, LAUNCH_LOG_BYTES + 1 - len(data))
+            if not chunk:
+                break
+            data += chunk
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+    try:
+        doc = json.loads(data.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        return None
+    items = doc.get('launches') if isinstance(doc, dict) and set(doc) == {'launches'} else None
+    if not isinstance(items, list) or len(items) > REVIVE_LOG_MAX:
+        return None
+    out = []
+    for item in items:
+        if not (isinstance(item, list) and len(item) == 2 and isinstance(item[0], (int, float))
+                and not isinstance(item[0], bool) and 0 <= item[0] <= 1e12
+                and isinstance(item[1], str) and entry_ok(item[1])):
+            return None
+        out.append((float(item[0]), item[1]))
+    return out
+
+
 class AutopilotIO(object):
     """Herdr and the record writer, as the autopilot loop needs them."""
 
@@ -3716,10 +3849,17 @@ class AutopilotIO(object):
         self.notify_queue = []
         self.saved = {}             # machine id -> {'label', 'target'} (enabled machines)
         self.report_source = None
+        self.remember_repos = False  # set by the daemon's own run: its local report keeps known-repos.json
         # A foreground autopilot runs in its own pane and never keys it. A
         # background one has no pane: the pane it was started from is an
         # ordinary agent pane, watched like any other.
         self.skip_own = True
+
+    def scope_whole(self, machine):
+        """True when the scope covers every pane of `machine`: no scope at all, or
+        an entry naming the machine without a workspace. With a narrower scope a
+        checkout counts as inside it only through a pane that is."""
+        return self.scope is None or any(m == machine and ws is None for m, ws in self.scope)
 
     def sources(self):
         machines = enabled_machines()
@@ -3796,7 +3936,11 @@ class AutopilotIO(object):
         same module, sent on standard input over its saved SSH target."""
         fleet_report = load_fleet_report()
         if machine == 'local':
-            report = fleet_report.report(panes, servers=[os.path.basename(self.store.state_dir)])
+            # The daemon's own pass on its own machine: the one report that remembers the
+            # repositories it saw (never in a dry run, which writes nothing). `herdr-peers
+            # plans` and the report another machine runs for a daemon write nothing.
+            report = fleet_report.report(panes, servers=[os.path.basename(self.store.state_dir)],
+                                         remember=self.remember_repos)
             if fleet_text:
                 report['fleet'] = fleet_report.store_fleet(fleet_report.state_root(), fleet_text)
             return ('ok' if report['state'] == 'ok' else 'unknown'), report
@@ -3917,10 +4061,46 @@ class AutopilotIO(object):
         """Pick an account with quota (ask mode), lease it, and start one fresh agent
         in a workspace of its own whose shell starts in the plan's checkout.
         Returns {pane, terminal, workspace, kind, profile}; raises on any refusal."""
+        return self.agent_launch('revive', 'revive %s' % plan, repo_root, kinds,
+                                 'the plan\'s repository')
+
+    def handoff_launch(self, pane, cwd, kinds, profile):
+        """The same launch for a handoff (autopilot.md §7c): never the account that
+        is running out (`--exclude`, and a pick that names it anyway is refused),
+        in a workspace whose shell starts in the old agent's directory."""
+        self.handoff_ready(pane, cwd, profile)
+        return self.agent_launch('handoff', 'handoff %s' % pane, cwd, kinds,
+                                 'the old agent\'s directory', exclude=profile, floor=HANDOFF_PICK_MIN)
+
+    def handoff_ready(self, pane, cwd, profile):
+        """Raise unless a handoff of `pane` could be launched at all: a pane id, a
+        profile the kit itself would accept as an exclusion (its own rule,
+        lowercase), a canonical existing directory. Checked before a launch is
+        counted, so what can never launch spends no cap."""
         import brain
-        root = os.path.realpath(repo_root) if isinstance(repo_root, str) else None
-        if not root or root != repo_root or not os.path.isdir(root) or has_bad_control(root):
-            raise Stop(EXIT_POLICY, 'the plan\'s repository is not a directory on this machine')
+        if not (isinstance(pane, str) and re.fullmatch(PANE_RE, pane)):
+            raise Stop(EXIT_POLICY, 'not a pane id')
+        if not (isinstance(profile, str) and brain.PROFILE_RE.fullmatch(profile)):
+            raise Stop(EXIT_POLICY, 'the account that is running out has no profile name to exclude')
+        self.launch_directory(cwd, 'the old agent\'s directory')
+        return True
+
+    @staticmethod
+    def launch_directory(directory, what):
+        root = os.path.realpath(directory) if isinstance(directory, str) else None
+        if not root or root != directory or not os.path.isdir(root) or has_bad_control(root):
+            raise Stop(EXIT_POLICY, '%s is not a directory on this machine' % what)
+        return root
+
+    def agent_launch(self, purpose, label, directory, kinds, what, exclude=None, floor=None):
+        """One fresh agent for a revive or a handoff: `ak pick` in ask mode (without
+        the `exclude`d profile), a lease that names its `purpose`, a workspace of
+        the daemon's own labelled `label` whose shell starts in `directory` — a
+        real directory on this machine, named by its canonical path. With a
+        `floor`, a pick whose answer states a headroom at or under it is refused:
+        the new agent must not land on an account that is itself running out."""
+        import brain
+        root = self.launch_directory(directory, what)
         ak = shutil.which('ak')
         if not ak:
             raise Stop(EXIT_ENV, 'ak is not on PATH')
@@ -3928,8 +4108,10 @@ class AutopilotIO(object):
         kinds = [k for k in kinds if isinstance(k, str) and brain.KIND_RE.fullmatch(k)]
         if not kinds:
             raise Stop(EXIT_POLICY, 'no agent kind to pick')
-        argv = [ak, 'pick', '--kinds', ','.join(kinds), '--owner', self.brain_owner(),
-                '--max-age', '300', '--json']
+        argv = [ak, 'pick', '--kinds', ','.join(kinds)]
+        if exclude is not None:
+            argv += ['--exclude', exclude]
+        argv += ['--owner', self.brain_owner(), '--max-age', '300', '--json']
         rc, out = bounded_run(argv, b'', 256 * 1024, 30, env=dict(os.environ, AGENTKIT_PERMISSIONS='ask'))
         if rc not in (0, 1) or out is None:
             raise Stop(EXIT_HERDR, 'ak pick failed')
@@ -3938,14 +4120,20 @@ class AutopilotIO(object):
         except (ValueError, UnicodeDecodeError):
             raise Stop(EXIT_HERDR, 'ak pick did not print JSON')
         kind, profile, _launch, line = brain.launch_line(doc, ak)
+        if exclude is not None and profile == exclude:
+            raise Stop(EXIT_POLICY, 'ak pick named the excluded account')
+        headroom = doc.get('headroom_pct')
+        if floor is not None and isinstance(headroom, (int, float)) and not isinstance(headroom, bool) \
+                and not headroom > floor:   # a NaN is refused too
+            raise Stop(EXIT_POLICY, 'ak pick named an account that is itself low on usage')
         rc, _ = bounded_run([ak, 'lease', kind, profile, '--owner', self.brain_owner(),
-                             '--ttl', REVIVE_LEASE_TTL, '--purpose', 'revive'], b'', 0, 30)
+                             '--ttl', REVIVE_LEASE_TTL, '--purpose', purpose], b'', 0, 30)
         if rc != 0:
             raise Stop(EXIT_POLICY, 'the account %s %s could not be leased' % (kind, profile))
         workspace = None
         try:
             helper_dir = os.path.dirname(os.path.abspath(__file__))
-            made = herdr_json(['workspace', 'create', '--label', ('revive %s' % plan)[:60], '--no-focus',
+            made = herdr_json(['workspace', 'create', '--label', label[:60], '--no-focus',
                                '--cwd', root, '--env',
                                'PATH=%s:%s' % (helper_dir, os.environ.get('PATH', '/usr/bin:/bin'))],
                               timeout=15)
@@ -3957,7 +4145,7 @@ class AutopilotIO(object):
                 raise Stop(EXIT_HERDR, 'the new workspace did not give a fresh shell pane')
             rc, _out, _err = herdr(['pane', 'run', pane_id, line], timeout=15)
             if rc != 0:
-                raise Stop(EXIT_HERDR, 'herdr pane run failed in the revive workspace')
+                raise Stop(EXIT_HERDR, 'herdr pane run failed in the %s workspace' % purpose)
         except BaseException:
             self.revive_release(kind, profile, workspace)
             raise
@@ -3996,10 +4184,16 @@ class AutopilotIO(object):
         return out[-REVIVE_LOG_MAX:]
 
     def revive_history(self, plan=None):
-        """Launch times: of the last hour across the fleet, or every one of `plan`."""
+        """Launch times: of the last hour across the fleet — revives and handoffs
+        together, they share the hourly cap — or every revive of `plan`."""
         now = time.time()
-        return [t for t, p in self.revive_launches()
-                if (p == plan if plan is not None else now - t < 3600)]
+        if plan is not None:
+            return [t for t, p in self.revive_launches() if p == plan]
+        handoffs = read_launch_log(os.path.join(self.store.dir, HANDOFF_LOG), HANDOFF_ADDR_RE.fullmatch)
+        adopts = read_launch_log(os.path.join(self.store.dir, ADOPT_LOG), ADOPT_ENTRY_RE.fullmatch)
+        if handoffs is None or adopts is None:
+            return None   # the shared hourly cap cannot be counted: a revive waits
+        return [t for t, _name in self.revive_launches() + handoffs + adopts if now - t < 3600]
 
     def revive_note(self, when, plan=None):
         items = self.revive_launches() + [(float(when), plan if isinstance(plan, str) else '-')]
@@ -4011,6 +4205,231 @@ class AutopilotIO(object):
             os.replace(tmp, path)
         except OSError:
             pass
+
+    # -- handoff (autopilot --handoff) -------------------------------------------
+    def handoff_history(self):
+        """{'handoffs': [(time, old pane's address)], 'launches': [revive launch
+        times]} from the two private launch logs, read fail-closed; None when
+        either exists but cannot be trusted, and then nothing is launched."""
+        handoffs = read_launch_log(os.path.join(self.store.dir, HANDOFF_LOG), HANDOFF_ADDR_RE.fullmatch)
+        revives = read_launch_log(os.path.join(self.store.dir, REVIVE_LOG),
+                                  lambda name: name == '-' or bool(PLAN_RE.fullmatch(name)))
+        adopts = read_launch_log(os.path.join(self.store.dir, ADOPT_LOG), ADOPT_ENTRY_RE.fullmatch)
+        if handoffs is None or revives is None or adopts is None:
+            return None
+        # Revive and adoption launches: they share the hourly cap with handoffs.
+        return {'handoffs': handoffs, 'launches': [t for t, _name in revives + adopts]}
+
+    # -- adopt (autopilot --adopt) -----------------------------------------------
+    @staticmethod
+    def adopt_entry(plan, repo_root):
+        """How a launch for one pending plan is named in the private log: its id and
+        a digest of its repository's path (two repositories can hold one plan name)."""
+        digest = hashlib.sha256(repo_root.encode('utf-8', 'surrogateescape')).hexdigest()[:16]
+        return '%s@%s' % (plan, digest)
+
+    def adopt_ready(self, repo_root):
+        """Raise unless a launch in `repo_root` could be made at all: a canonical
+        existing directory. Checked before a launch is counted."""
+        return self.launch_directory(repo_root, 'the plan\'s repository')
+
+    def adopt_launch(self, plan, repo_root, kinds):
+        """One fresh agent for a pending plan nobody carries (autopilot.md §7d):
+        `ak pick` in ask mode, a lease that names its purpose, a workspace of the
+        daemon's own whose shell starts in the plan's repository."""
+        if not (isinstance(plan, str) and PLAN_RE.fullmatch(plan) and '/' not in plan):
+            raise Stop(EXIT_POLICY, 'not a plan id')
+        return self.agent_launch('adopt', 'adopt %s' % plan, repo_root, kinds, 'the plan\'s repository')
+
+    def adopt_history(self, plan, repo_root):
+        """(when this plan was launched for, every launch time of the adoption,
+        revive and handoff logs) read fail-closed; None when any of the three
+        exists but cannot be trusted, and then nothing is launched."""
+        adopts = read_launch_log(os.path.join(self.store.dir, ADOPT_LOG), ADOPT_ENTRY_RE.fullmatch)
+        handoffs = read_launch_log(os.path.join(self.store.dir, HANDOFF_LOG), HANDOFF_ADDR_RE.fullmatch)
+        revives = read_launch_log(os.path.join(self.store.dir, REVIVE_LOG),
+                                  lambda name: name == '-' or bool(PLAN_RE.fullmatch(name)))
+        if adopts is None or handoffs is None or revives is None \
+                or not (isinstance(plan, str) and isinstance(repo_root, str)):
+            return None
+        entry = self.adopt_entry(plan, repo_root)
+        return ([t for t, name in adopts if name == entry],
+                [t for t, _name in adopts + handoffs + revives])
+
+    def adopt_note(self, when, plan, repo_root):
+        """Count one adoption launch in the private log before it is made (the
+        launch log's own rules). False when it cannot be trusted or written."""
+        if not (isinstance(plan, str) and PLAN_RE.fullmatch(plan) and '/' not in plan
+                and isinstance(repo_root, str)):
+            return False
+        return self.launch_log_add(ADOPT_LOG, ADOPT_ENTRY_RE, when, self.adopt_entry(plan, repo_root))
+
+    def handoff_note(self, when, addr):
+        """Count one handoff launch in the private log before it is made: a new
+        0600 file moved into place, never through a symlink. False when the log
+        cannot be trusted or written — and then nothing is launched."""
+        return self.launch_log_add(HANDOFF_LOG, HANDOFF_ADDR_RE, when, addr)
+
+    def handoff_marks(self):
+        """[(time, 'handed' | 'launched', address)]: the panes that handed their work
+        off and the panes the daemon launched for a handoff, from a private file
+        read by the launch log's fail-closed rules. None when it cannot be trusted."""
+        items = read_launch_log(os.path.join(self.store.dir, HANDOFF_MARKS), HANDOFF_MARK_RE.fullmatch)
+        if items is None:
+            return None
+        return [(t,) + HANDOFF_MARK_RE.fullmatch(name).groups() for t, name in items]
+
+    def handoff_mark(self, when, what, addr):
+        return self.launch_log_add(HANDOFF_MARKS, HANDOFF_MARK_RE, when, '%s:%s' % (what, addr))
+
+    def capacity_refresh(self, kind, profile):
+        """Have the kit refresh its cached reading of one account in use
+        (`ak capacity <kind> <@profile> --max-age 240 --json`): the kit reads the
+        vendor only when its own reading is older than four minutes. A fixed
+        argv from values the kit's own rules accept, no input, bounded output, a
+        timeout; the answer is dropped — the next report reads it through `ak ps`."""
+        import brain
+        ak = shutil.which('ak')
+        if not ak or not (isinstance(kind, str) and brain.KIND_RE.fullmatch(kind)) \
+                or not (isinstance(profile, str) and brain.PROFILE_RE.fullmatch(profile)):
+            return False
+        rc, _out = bounded_run([os.path.realpath(ak), 'capacity', kind, profile] + list(CAPACITY_ARGV),
+                               b'', 64 * 1024, 30)
+        return rc == 0
+
+    def launch_log_add(self, name, entry_re, when, entry):
+        path = os.path.join(self.store.dir, name)
+        items = read_launch_log(path, entry_re.fullmatch)
+        addr = entry
+        if items is None or not isinstance(addr, str) or not entry_re.fullmatch(addr):
+            return False
+        items = sorted(set(items + [(float(when), addr)]))[-REVIVE_LOG_MAX:]
+        # Not through write_private(), which truncates an existing file in place: this
+        # path is stricter. A new file under a random name, created exclusively
+        # (O_CREAT|O_EXCL|O_NOFOLLOW, 0600), then moved over the log with os.replace —
+        # never a partial log, never a write through a link, never an inherited mode.
+        tmp = '%s.%s.tmp' % (path, binascii.hexlify(os.urandom(8)).decode('ascii'))
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+                fh.write(json.dumps({'launches': [[t, a] for t, a in items]}))
+            os.replace(tmp, path)
+            return True
+        except OSError:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            return False
+
+    def handoff_path(self, pane):
+        """The file the old agent is asked to write: a name of the daemon's own
+        choosing in a private directory under the state dir. Only the directory
+        is created; the file is the old agent's to write."""
+        if not (isinstance(pane, str) and re.fullmatch(PANE_RE, pane)):
+            raise Stop(EXIT_POLICY, 'not a pane id')
+        folder = os.path.join(self.store.dir, HANDOFF_DIR)
+        try:
+            try:
+                os.mkdir(folder, 0o700)
+            except FileExistsError:
+                pass
+            info = os.lstat(folder)
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+                raise Stop(EXIT_POLICY, '%s is not a directory of this user' % folder)
+            if stat.S_IMODE(info.st_mode) != 0o700:
+                os.chmod(folder, 0o700)
+            self.handoff_prune(folder)
+        except OSError as exc:
+            raise Stop(EXIT_POLICY, 'cannot make the handoff directory %s (%s)' % (folder, exc.strerror))
+        return os.path.join(folder, '%s-%s.md' % (pane.replace(':', '-'),
+                                                  binascii.hexlify(os.urandom(8)).decode('ascii')))
+
+    @staticmethod
+    def handoff_prune(folder):
+        """Old handoff files do not pile up: of the files the daemon named, those
+        older than HANDOFF_KEEP_AGE and those beyond the newest HANDOFF_KEEP are
+        removed — never one younger than an hour, never anything else."""
+        now, found = time.time(), []
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            return
+        for name in names:
+            if not HANDOFF_NAME_RE.fullmatch(name):
+                continue
+            try:
+                found.append((os.lstat(os.path.join(folder, name)).st_mtime, name))
+            except OSError:
+                pass
+        found.sort(reverse=True)
+        for rank, (mtime, name) in enumerate(found):
+            if now - mtime >= HANDOFF_KEEP_YOUNG and (rank >= HANDOFF_KEEP or now - mtime > HANDOFF_KEEP_AGE):
+                try:
+                    os.unlink(os.path.join(folder, name))   # the entry itself: a link is not followed
+                except OSError:
+                    pass
+
+    def handoff_check(self, path):
+        """`absent` (not written yet), `ok` or `refused` for the handoff file at
+        `path`. It is accepted only as this user's regular file with one link,
+        opened without following a symlink inside this user's 0700 handoff
+        directory, at most HANDOFF_MAX_BYTES of UTF-8 text with no control or
+        format character but newline and tab, and nothing shaped like a secret
+        (the corpus checks). Accepted, it is made 0600. Its content is judged
+        here and dropped: it is never returned, recorded, printed or sent."""
+        folder = os.path.join(self.store.dir, HANDOFF_DIR)
+        name = os.path.basename(path) if isinstance(path, str) else ''
+        if not name or os.path.dirname(path) != folder or not HANDOFF_NAME_RE.fullmatch(name):
+            return 'refused'
+        try:
+            dfd = os.open(folder, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_DIRECTORY', 0))
+        except OSError:
+            return 'refused'
+        fd = None
+        try:
+            info = os.fstat(dfd)
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() \
+                    or stat.S_IMODE(info.st_mode) != 0o700:
+                return 'refused'
+            try:
+                link = os.lstat(name, dir_fd=dfd)
+            except FileNotFoundError:
+                return 'absent'
+            if stat.S_ISLNK(link.st_mode):
+                return 'refused'
+            fd = os.open(name, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0), dir_fd=dfd)
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
+                    or info.st_size > HANDOFF_MAX_BYTES:
+                return 'refused'
+            data = b''
+            while len(data) <= HANDOFF_MAX_BYTES:
+                chunk = os.read(fd, HANDOFF_MAX_BYTES + 1 - len(data))
+                if not chunk:
+                    break
+                data += chunk
+            if len(data) > HANDOFF_MAX_BYTES:
+                return 'refused'
+            try:
+                text = data.decode('utf-8')
+            except UnicodeDecodeError:
+                return 'refused'
+            if not text.strip():
+                return 'absent'   # created, nothing in it yet
+            if any(ch not in '\n\t' and unicodedata.category(ch) in ('Cc', 'Cf', 'Zl', 'Zp', 'Co', 'Cs')
+                   for ch in text):
+                return 'refused'
+            if secret_finding(text) or secret_lines(text.split('\n')):
+                return 'refused'
+            os.fchmod(fd, 0o600)
+            return 'ok'
+        except OSError:
+            return 'refused'
+        finally:
+            if fd is not None:
+                os.close(fd)
+            os.close(dfd)
 
     # -- unknown screens: a local corpus for new fixtures ----------------------
     def save_unknown(self, kind, text):
@@ -4025,25 +4444,7 @@ class AutopilotIO(object):
         # Every check runs on the whole screen first; only then is it cut to its tail.
         raw = [''.join(' ' if unicodedata.category(ch) in ('Cc', 'Cf', 'Zl', 'Zp', 'Co', 'Cs') else ch
                        for ch in line) for line in text.splitlines()[-2000:]]
-        drop, inside = set(), False
-        for i, line in enumerate(raw):
-            if PEM_BEGIN.search(line):
-                inside = True
-            if PEM_END.search(line) and not inside:
-                drop.update(range(i + 1))   # an END whose BEGIN scrolled off: all above it may be key
-            if inside:
-                drop.add(i)
-            if PEM_END.search(line):
-                inside = False
-        hit = lambda t: bool(secret_finding(t) or TOKEN_PREFIX.search(t))
-        for i, line in enumerate(raw):
-            nxt = raw[i + 1] if i + 1 < len(raw) else ''
-            if hit(line):
-                drop.add(i)
-                if TOKEN_TAIL.search(line.rstrip()) and TOKEN_HEAD.match(nxt):
-                    drop.add(i + 1)   # the token's rest, wrapped onto the next line
-            elif not hit(nxt) and hit(line.strip() + nxt.strip()):
-                drop.update((i, i + 1))   # a token wrapped across the two lines
+        drop = secret_lines(raw)
         first = max(0, len(raw) - UNKNOWN_LINES)
         drop = set(i - first for i in drop if i >= first)
         raw = raw[first:]
@@ -4194,6 +4595,9 @@ class AutopilotIO(object):
             # checked profile name, never free text.
             'why=%s' % choice.why if choice.cls in BRAIN_WHY_CLASSES and isinstance(choice.why, str)
             and BRAIN_WHY_RE.fullmatch(choice.why) else None,
+            # Why a handoff was started or given up: a fixed word of the daemon's own.
+            'why=%s' % choice.why if choice.cls in HANDOFF_WHY_CLASSES and isinstance(choice.why, str)
+            and HANDOFF_WHY_RE.fullmatch(choice.why) else None,
             # The likely cause of a brain that started without approvals: a coding-agents-kit
             # that does not pass the CLI's own ask flag (fixed in 1.5.0, with token metering).
             'hint=upgrade_coding_agents_kit' if choice.cls == 'brain_replaced'
@@ -4219,6 +4623,153 @@ def autopilot_paths(store):
 def autopilot_files(store):
     """The background log and the options file, next to the pid file."""
     return os.path.join(store.dir, 'autopilot.out'), os.path.join(store.dir, 'autopilot.json')
+
+
+RESUME_FILE = 'autopilot-resume.json'
+RESUME_LOCK = 'autopilot-resume.lock'
+RESUME_SCHEMA = 'herdr-peers/autopilot-resume-v1'
+RESUME_MAX_BYTES = 65536
+RESUME_OPTION_TYPES = {
+    'interval': int, 'dry_run': bool, 'no_nudge': bool, 'catch_up': bool, 'exclude': list,
+    'scope': (str, type(None)), 'loop': bool, 'notify': (str, type(None)), 'notify_env': list,
+    'appoint': bool, 'revive': bool, 'brain': bool, 'brain_kinds': (str, type(None)),
+    'brain_model': list}
+# Options added after 2.3.0: a record written before them has no such key and is read
+# as the option being off. Any other key, or a wrong type, is still refused.
+RESUME_OPTIONAL_TYPES = {'handoff': bool, 'adopt': bool}
+RESUME_ENV_RE = re.compile(r'HERDR_PEERS_[A-Z0-9_]{1,48}')
+RESUME_ENV_SKIP = ('HERDR_PEERS_DEPTH',)  # a delegate's mark: never recorded, never restored
+RESUME_LOCK_WAIT = 45.0  # `start` and `stop` wait this long for a resume under way to finish
+
+
+def resume_env_name(name):
+    """True for a helper setting `start --resume` records and `resume` restores."""
+    return bool(RESUME_ENV_RE.fullmatch(name)) and name not in RESUME_ENV_SKIP \
+        and not name.endswith(('_API_KEY', '_TOKEN'))
+
+
+def resume_word(value, limit=4096):
+    """A recorded value that can go back on a command line: a short string that
+    cannot be read as an option."""
+    return isinstance(value, str) and 0 < len(value) <= limit and not value.startswith('-') \
+        and '\x00' not in value
+
+
+def valid_resume(data):
+    """True when a resume record has exactly the shape `start --resume` writes."""
+    if not isinstance(data, dict) or data.get('schema') != RESUME_SCHEMA:
+        return False
+    opts, env = data.get('options'), data.get('env')
+    if not isinstance(opts, dict) or not set(RESUME_OPTION_TYPES) <= set(opts) \
+            or not set(opts) <= set(RESUME_OPTION_TYPES) | set(RESUME_OPTIONAL_TYPES) \
+            or not isinstance(env, dict) or len(env) > 32 or not isinstance(data.get('since'), str):
+        return False
+    for key, kind in list(RESUME_OPTION_TYPES.items()) + list(RESUME_OPTIONAL_TYPES.items()):
+        if key not in opts:
+            continue   # an optional key the record predates
+        value = opts[key]
+        if not isinstance(value, kind) or (kind is int and isinstance(value, bool)):
+            return False
+        if isinstance(value, str) and not resume_word(value):
+            return False
+        if isinstance(value, list) and (len(value) > 64 or not all(resume_word(v, 256) for v in value)):
+            return False
+    return all(isinstance(k, str) and resume_env_name(k) and isinstance(v, str)
+               and len(v) <= 1024 and '\x00' not in v for k, v in env.items())
+
+
+def read_resume(store):
+    """('none', None), ('ok', record) or ('bad', None): the record `start --resume`
+    left. Read without following a symlink, and only when it is this user's own
+    private regular file of the exact shape; anything else is `bad`, never used."""
+    path = os.path.join(store.dir, RESUME_FILE)
+    if not os.path.lexists(path):
+        return 'none', None
+    try:  # non-blocking: a FIFO planted at the path must not hang `status`
+        fd = os.open(path, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0))
+    except OSError:
+        return 'bad', None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
+                or info.st_mode & 0o022 or info.st_size > RESUME_MAX_BYTES:
+            return 'bad', None
+        with os.fdopen(os.dup(fd), 'r', encoding='utf-8') as fh:
+            data = json.loads(fh.read(RESUME_MAX_BYTES))
+    except (OSError, ValueError):
+        return 'bad', None
+    finally:
+        os.close(fd)
+    return ('ok', data) if valid_resume(data) else ('bad', None)
+
+
+def write_resume(store, opts):
+    """Record that the human wants this autopilot back after a restart."""
+    env = dict((k, v) for k, v in os.environ.items() if resume_env_name(k))
+    if env.get('HERDR_PEERS_LOG'):
+        env['HERDR_PEERS_LOG'] = os.path.abspath(env['HERDR_PEERS_LOG'])
+    record = {'schema': RESUME_SCHEMA, 'since': now_iso(), 'options': opts, 'env': env}
+    if not valid_resume(record):  # what `resume` would refuse is never written as if it worked
+        raise Stop(EXIT_USAGE, 'autopilot is running, but this start cannot be recorded for '
+                   '--resume (an option or a HERDR_PEERS_* setting is too long, or there are too '
+                   'many); resume stays off')
+    path = os.path.join(store.dir, RESUME_FILE)
+    tmp = '%s.%d.tmp' % (path, os.getpid())
+    try:  # a new private file moved into place: never a partial record, never an old mode
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as fh:
+            fh.write(json.dumps(record, sort_keys=True) + '\n')
+        os.replace(tmp, path)
+    except OSError as exc:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise Stop(EXIT_POLICY, 'autopilot is running, but the resume record %s cannot be '
+                   'written (%s); resume stays off' % (path, exc.strerror))
+
+
+def clear_resume(store):
+    """Forget the resume record. True if there was one; a record that cannot be
+    removed is an error, never reported as gone."""
+    path = os.path.join(store.dir, RESUME_FILE)
+    try:
+        os.unlink(path)
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        raise Stop(EXIT_POLICY, 'cannot remove the resume record %s (%s): remove it by hand, or '
+                   '`autopilot resume` may start autopilot again' % (path, exc.strerror))
+
+
+class ResumeLock(object):
+    """The lock one resume holds from reading the record until its daemon runs.
+    `start` and `stop` take it too, so neither acts on a record a resume is
+    half-way through using. `held` says whether it was taken within `wait`."""
+
+    def __init__(self, store, wait):
+        self.path, self.wait, self.fd, self.held = os.path.join(store.dir, RESUME_LOCK), wait, None, False
+
+    def __enter__(self):
+        try:
+            self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT | NOFOLLOW, 0o600)
+        except OSError as exc:
+            raise Stop(EXIT_POLICY, 'cannot open the resume lock %s (%s)' % (self.path, exc.strerror))
+        deadline = time.monotonic() + self.wait
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.held = True
+                return self
+            except OSError:
+                if time.monotonic() >= deadline:
+                    return self
+                time.sleep(0.1)
+
+    def __exit__(self, *_exc):
+        os.close(self.fd)  # closing releases the lock
+        return False
 
 
 def autopilot_lock_held(store):
@@ -4307,6 +4858,10 @@ def autopilot_option_argv(opts):
         argv.append('--appoint')
     if opts.get('revive'):
         argv.append('--revive')
+    if opts.get('handoff'):
+        argv.append('--handoff')
+    if opts.get('adopt'):
+        argv.append('--adopt')
     if opts.get('brain'):
         argv.append('--brain')
         if opts.get('brain_kinds'):
@@ -4337,13 +4892,19 @@ def autopilot_options(store, pid):
 
 BRAIN_WHY_CLASSES = ('brain_replaced', 'brain_profile_excluded')
 BRAIN_WHY_RE = re.compile(r'[a-z_]{1,32}|@[A-Za-z0-9._-]{1,40}')
+HANDOFF_WHY_CLASSES = ('agent_handoff', 'agent_handoff_started', 'handoff_failed', 'handoff_lead_kept')
+HANDOFF_WHY_RE = re.compile(r'[a-z_]{1,32}')
 
 
 def autopilot_status(store):
     pid = autopilot_pid(store)
     log_path, _ = autopilot_files(store)
+    resume, record = read_resume(store)
     if not pid:
         print('autopilot: not running (start it with `herdr-peers autopilot start`)')
+        if resume == 'ok':
+            print('  resume: on since %s — `herdr-peers autopilot resume` starts it again with: %s'
+                  % (safe(record['since']), safe(' '.join(autopilot_option_argv(record['options'])))))
     else:
         print('autopilot: running (pid %d)' % pid)
         info = autopilot_options(store, pid)
@@ -4354,6 +4915,8 @@ def autopilot_status(store):
             print('  options: %s' % safe(' '.join(autopilot_option_argv(opts))))
             if info.get('mode') == 'background':
                 print('  log: %s' % log_path)
+            if resume == 'ok':
+                print('  resume: on (after a restart, `herdr-peers autopilot resume` starts it again)')
             folder = os.path.join(store.dir, UNKNOWN_DIR)
             try:
                 kept = len([n for n in os.listdir(folder) if UNKNOWN_NAME_RE.fullmatch(n)])
@@ -4374,6 +4937,9 @@ def autopilot_status(store):
                           'before 1.5.0 does not pass the CLI\'s own ask flag, so upgrade it '
                           '(`ak update`), or give the profile an ask-mode default, then restart '
                           'autopilot')
+    if resume == 'bad':
+        print('  resume: the record %s is not one `start --resume` wrote; it is ignored '
+              '(`herdr-peers autopilot stop` removes it)' % os.path.join(store.dir, RESUME_FILE))
     for rec in [r for r in store.records() if r.get('role') == 'autopilot'][-10:]:
         print('%s %s %s %s %s' % (safe(rec.get('ts')), safe(rec.get('state')),
                                   safe(rec.get('target')), safe(rec.get('reason')),
@@ -4382,6 +4948,20 @@ def autopilot_status(store):
 
 
 def autopilot_stop(store):
+    # First, and whatever follows: a stop is the human's word that it stays off.
+    if clear_resume(store):
+        print('autopilot: resume turned off')
+    with ResumeLock(store, RESUME_LOCK_WAIT) as lock:
+        # A resume that read the record before it went is finishing its start:
+        # wait for it, so the daemon it brings up is the one stopped here.
+        if not lock.held:
+            raise Stop(EXIT_TIMEOUT, 'a resume has been under way for %ds; resume is off, but '
+                       'run `herdr-peers autopilot stop` again to stop what it starts'
+                       % RESUME_LOCK_WAIT)
+        return autopilot_stop_running(store)
+
+
+def autopilot_stop_running(store):
     pid = autopilot_pid(store)
     if not pid:
         print('autopilot: not running')
@@ -4496,6 +5076,20 @@ def require_agentkit(flag):
                    % (flag, need, brain_module.AK_INTERFACE))
 
 
+def require_sessions(flag):
+    """Stop unless `ak ps --json` answers with a valid sessions-v1 document (an
+    empty session list is one): `flag` decides from that report alone, so a
+    daemon without it would only ever show nothing."""
+    fleet_report = load_fleet_report()
+    ak = shutil.which('ak')
+    data = fleet_report.run_bounded([os.path.realpath(ak)] + list(fleet_report.AK_PS_ARGV),
+                                    fleet_report.AK_TIMEOUT, fleet_report.MAX_AK_BYTES) if ak else None
+    if data is None or fleet_report.read_sessions(data) is None:
+        raise Stop(EXIT_USAGE, '%s needs a coding-agents-kit whose `ak ps --json` answers with '
+                   '%s (the session report the handoff decision reads): upgrade it with '
+                   '`ak update`, or start without %s' % (flag, fleet_report.SESSIONS_SCHEMA, flag))
+
+
 def autopilot_start(args, store, opts):
     """Spawn this very helper as a detached `autopilot run --detached`."""
     if autopilot_lock_held(store):
@@ -4503,7 +5097,8 @@ def autopilot_start(args, store, opts):
                    '(`herdr-peers autopilot status`, `herdr-peers autopilot stop`)')
     log_path, _ = autopilot_files(store)
     fd = open_autopilot_log(store)
-    os.write(fd, ('%s autopilot start requested\n' % now_iso()).encode('utf-8'))
+    os.write(fd, ('%s autopilot %s requested\n' % (
+        now_iso(), 'resume' if getattr(args, 'resumed', False) else 'start')).encode('utf-8'))
     env = dict(os.environ)
     if env.get('HERDR_PEERS_LOG'):  # the daemon runs from the state directory
         env['HERDR_PEERS_LOG'] = os.path.abspath(env['HERDR_PEERS_LOG'])
@@ -4535,6 +5130,62 @@ def autopilot_start(args, store, opts):
                        '`herdr-peers autopilot status` and %s'
                        % (child.pid, AUTOPILOT_START_WAIT, log_path))
         time.sleep(0.1)
+
+
+RESUME_TAKES_NONE = ('once', 'dry_run', 'passes', 'interval', 'exclude', 'no_nudge', 'catch_up',
+                     'scope', 'appoint', 'revive', 'handoff', 'adopt', 'loop', 'notify', 'brain', 'brain_kinds',
+                     'brain_model', 'notify_env', 'resume', 'detached')
+
+
+def autopilot_resume(args, store):
+    """`autopilot resume`: start the daemon again exactly as the human last
+    started it with `start --resume`, when it is not running. It decides
+    nothing: no record, a running daemon or another resume under way all end
+    quietly (exit 0), so a shell startup line may run it in every pane."""
+    if any(getattr(args, name, None) for name in RESUME_TAKES_NONE):
+        raise Stop(EXIT_USAGE, 'autopilot resume takes no options: it uses the ones recorded by '
+                   '`autopilot start --resume`')
+    state, record = read_resume(store)
+    if state == 'none':
+        print('autopilot: nothing to resume (`herdr-peers autopilot start --resume` records it)')
+        return EXIT_OK
+    if state == 'bad':
+        raise Stop(EXIT_POLICY, 'the resume record %s is not one `start --resume` wrote; nothing '
+                   'was started (`herdr-peers autopilot stop` removes it)'
+                   % os.path.join(store.dir, RESUME_FILE))
+    if env_int('HERDR_PEERS_DEPTH', 0) > 0:
+        # A delegate's pane (launched to answer one ask) is not where the human resumes.
+        print('autopilot: not resumed from a delegate\'s pane')
+        return EXIT_OK
+    if autopilot_lock_held(store):
+        print('autopilot: already running')
+        return EXIT_OK
+    with ResumeLock(store, 0) as lock:
+        if not lock.held:
+            print('autopilot: another resume, a start or a stop is under way')
+            return EXIT_OK
+        # Under the lock: a `stop` or a `start` since the first look is the last word.
+        state, again_record = read_resume(store)
+        if state != 'ok' or again_record != record:
+            print('autopilot: nothing to resume (the record changed)')
+            return EXIT_OK
+        if autopilot_lock_held(store):  # the resume that held the lock a moment ago started it
+            print('autopilot: already running')
+            return EXIT_OK
+        # The helper settings of the start, not those of the pane that resumes.
+        for name in [n for n in os.environ if n.startswith('HERDR_PEERS_')]:
+            del os.environ[name]
+        os.environ.update(record['env'])
+        try:
+            again = build_parser().parse_args(
+                ['autopilot', 'start'] + autopilot_option_argv(record['options']))
+        except SystemExit:
+            raise Stop(EXIT_POLICY, 'the recorded options are not accepted any more; start again '
+                       'with `herdr-peers autopilot start --resume`')
+        again.resumed = True  # the record stays as the human wrote it: not rewritten, not cleared
+        print('autopilot: resuming what was started with --resume on %s' % safe(record['since']))
+        sys.stdout.flush()
+        return cmd_autopilot(again)
 
 
 BRAIN_ANSWERS = 'brain-answers.ndjson'
@@ -4638,6 +5289,11 @@ def cmd_autopilot(args):
         return autopilot_status(store)
     if verb == 'stop':
         return autopilot_stop(store)
+    if verb == 'resume':
+        return autopilot_resume(args, store)
+    if args.resume and verb != 'start':
+        raise Stop(EXIT_USAGE, '--resume is for `autopilot start`: it records the background '
+                   'autopilot to start again after a restart')
     if verb == 'logs':
         if args.lines is not None and args.lines < 0:
             raise Stop(EXIT_USAGE, '--lines is at least 0')
@@ -4675,6 +5331,15 @@ def cmd_autopilot(args):
         raise Stop(EXIT_USAGE, '--appoint needs --loop: it acts on the plans the loop watches')
     if args.revive and not args.loop:
         raise Stop(EXIT_USAGE, '--revive needs --loop: it acts on the plans the loop watches')
+    if args.handoff and not args.loop:
+        raise Stop(EXIT_USAGE, '--handoff needs --loop: it acts on the usage the loop\'s reports carry')
+    if args.adopt and not args.loop:
+        raise Stop(EXIT_USAGE, '--adopt needs --loop: it acts on the pending plans the loop\'s reports carry')
+    if args.adopt and interval > autopilot.ADOPT_MAX_INTERVAL:
+        # The evidence that a checkout has had no agent is two looks at most 15 minutes
+        # apart: with passes further apart it would never hold, and --adopt would launch
+        # nothing without saying so.
+        raise Stop(EXIT_USAGE, '--adopt needs --interval of at most %d seconds' % autopilot.ADOPT_MAX_INTERVAL)
     if interval < autopilot.MIN_INTERVAL and passes is None:
         raise Stop(EXIT_USAGE, '--interval is at least %d seconds' % autopilot.MIN_INTERVAL)
     exclude = set()
@@ -4725,7 +5390,16 @@ def cmd_autopilot(args):
         # Fail-closed like --brain: every revive is launched through `ak pick`, and a
         # daemon without it would only spend each plan's revive caps on failures.
         require_agentkit('--revive')
-    elif not args.brain and not args.detached and not shutil.which('ak'):
+    if args.handoff:
+        # Fail-closed too: the launch goes through `ak pick`, and the decision reads
+        # `ak ps --json` — without a valid answer the daemon refuses to start.
+        require_agentkit('--handoff')
+        require_sessions('--handoff')
+    if args.adopt:
+        # Fail-closed like --revive: an orphan plan gets its agent through `ak pick`, and a
+        # daemon without it would only spend each plan's caps on launches that cannot work.
+        require_agentkit('--adopt')
+    if not (args.revive or args.handoff or args.adopt or args.brain) and not args.detached and not shutil.which('ak'):
         # Optional, so only a hint, once (the detached daemon does not repeat it).
         warn('autopilot: coding-agents-kit (`ak`) is not installed. Autopilot works without '
              'it; with it the daemon can launch agents on the account with the most quota '
@@ -4742,12 +5416,30 @@ def cmd_autopilot(args):
             'exclude': sorted(exclude), 'scope': args.scope or None,
             'loop': bool(args.loop), 'notify': args.notify, 'notify_env': keep,
             'appoint': bool(args.appoint), 'revive': bool(args.revive),
+            'handoff': bool(args.handoff), 'adopt': bool(args.adopt),
             'brain': bool(args.brain), 'brain_kinds': brain_kinds, 'brain_model': brain_models_raw}
     if verb == 'start':
-        return autopilot_start(args, store, opts)
+        if getattr(args, 'resumed', False):  # under the resume's own lock; its record stays
+            return autopilot_start(args, store, opts)
+        with ResumeLock(store, RESUME_LOCK_WAIT) as lock:
+            if not lock.held:
+                raise Stop(EXIT_TIMEOUT, 'a resume has been under way for %ds; try again'
+                           % RESUME_LOCK_WAIT)
+            code = autopilot_start(args, store, opts)
+            # The last start is the human's word: with --resume it comes back after a
+            # restart, without it an earlier record is forgotten.
+            if args.resume:
+                write_resume(store, opts)
+                print('  resume: on — after a restart, `herdr-peers autopilot resume` (from any '
+                      'Herdr pane) starts it again with these options; `autopilot stop` turns '
+                      'it off')
+            elif clear_resume(store):
+                print('  resume: off (the earlier --resume record is forgotten)')
+            return code
     io = AutopilotIO(store, me.get('pane_id'), me.get('terminal_id'), scope_from(args),
                      notify=notify, notify_keep=keep)
     io.skip_own = not args.detached
+    io.remember_repos = not args.dry_run
     lock_path, pid_path = autopilot_paths(store)
     _, opts_path = autopilot_files(store)
     # A bounded dry run sends nothing and keeps no state: it may run beside
@@ -4791,7 +5483,8 @@ def cmd_autopilot(args):
     loop = autopilot.Autopilot(io, dry_run=args.dry_run, nudge=not args.no_nudge,
                                catch_up=args.catch_up, exclude=exclude, confirm=confirm,
                                loop=args.loop, grace=grace, appoint=args.appoint,
-                               appoint_grace=appoint_grace, brain=brain_opts, revive=args.revive)
+                               appoint_grace=appoint_grace, brain=brain_opts, revive=args.revive,
+                               handoff=args.handoff, adopt=args.adopt)
     previous = signal.signal(signal.SIGTERM, halt)
     try:
         if passes is None:
@@ -5043,14 +5736,19 @@ def build_parser():
                         'accept the recommended option, continue an agent that stopped to ask '
                         '(started by a human only)')
     ap.add_argument('autopilot_verb', nargs='?',
-                    choices=['run', 'start', 'on', 'stop', 'off', 'status', 'logs', 'answer'],
+                    choices=['run', 'start', 'on', 'stop', 'off', 'status', 'logs', 'answer',
+                             'resume'],
                     help='run in this pane (default); start (on) in the background; stop (off) '
                     'the running autopilot; status: whether it runs, how, and its last actions; '
-                    'logs: the background log')
+                    'logs: the background log; resume: start it again as last started with '
+                    '`start --resume`, if it is not running')
     ap.add_argument('--lines', type=int, help='logs: how many last lines (default 50)')
     ap.add_argument('-f', '--follow', action='store_true',
                     help='logs: keep printing new lines until Ctrl-C')
     ap.add_argument('--detached', action='store_true', help=argparse.SUPPRESS)
+    ap.add_argument('--resume', action='store_true',
+                    help='with start: record these options so that `autopilot resume` starts the '
+                    'daemon again after a reboot or a Herdr restart; `stop` forgets them')
     ap.add_argument('--once', action='store_true', help='one pass, then exit')
     ap.add_argument('--dry-run', action='store_true',
                     help='decide and record, send nothing')
@@ -5074,6 +5772,21 @@ def build_parser():
                     'succession or lanes can take over, launch one fresh agent (ak, ask mode) to '
                     'take it (lead takeover --reason revive); a stalled plan\'s live lead is asked '
                     'to hand over. Your starting the daemon with it is the grant; capped')
+    ap.add_argument('--handoff', action='store_true',
+                    help='with --loop: when an agent on this machine runs on an account close to its '
+                    'usage limit (ak ps --json: low or critical, fresh, twice in a row, a reset more '
+                    'than 30 minutes away), launch one fresh agent on another account (ak, ask mode), '
+                    'ask the old one once to write a handoff file and stop, and tell the new one to '
+                    'carry on from it. Your starting the daemon with it is the grant; capped')
+    ap.add_argument('--adopt', action='store_true',
+                    help='with --loop: take up the pending plans nobody is carrying — plans that are not '
+                    'finished and that no lead record names. The one idle agent of such a plan\'s checkout '
+                    'is asked once to claim its lead and continue it (the plan must have begun, be approved '
+                    'as it is now, not be tracked by git, not be blocked, and have changed in the last 24 '
+                    'hours); a plan on this machine with no agent left for 15 minutes, or whose agents are '
+                    'all at a usage limit resetting more than 30 minutes away, gets one fresh agent (ak, '
+                    'ask mode, the plan\'s repository) told to claim and resume it. Your starting the '
+                    'daemon with it is the grant; capped; without it pending plans are only shown')
     ap.add_argument('--loop', action='store_true',
                     help='also keep every open plan running: ask the idle lead of a plan that '
                     'is not finished to continue it, on every enabled machine')

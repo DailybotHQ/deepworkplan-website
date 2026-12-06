@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Wydanie skilla v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Wydanie skilla v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Wydanie skilla v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Wydanie skilla v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Wydanie skilla v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (normatywny, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering w czytniku specyfikacji"
@@ -75,6 +83,14 @@ Wydanie 8.0.0 wdraża standard DWP 8.0.0. Nowe plany powstają na `plan-contract
 - **Ustrukturyzowane blokery.** Bloker to zdarzenie `blocker` z `journal-event/v8`, tworzone i rozwiązywane wyłącznie przez helper ledger. Zawiera zadanie, przyczynę, jedną linię `needs`, wymaganą klasę C1–C7 i opcjonalny resolver. `resolver: lead` jest odrzucany dla C1, C2, C5 i C6; pętla prosi lidera o rozwiązanie tylko blokera oznaczonego przez sam plan jako `resolver: lead`. `state.json` staje się `plan-snapshot/v8` z aktywnym blokerem i wyprowadzonym stanem `blocked`; `PROGRESS.md` zaczyna się czterowierszowym nagłówkiem: cel, bieżące zadanie, następne działanie i potrzeby.
 - **Kolejka planów.** `.dwp/queue.json` (`dwp-queue-v1`) może zapisywać wyłącznie `shared/queue.py` pakietu lub człowiek; po zatwierdzeniu `create` dodaje plan, a daemon Herdr tylko odczytuje kolejkę. Mieści maksymalnie 64 plany i uruchamia po jednym na repozytorium, chyba że plan ustawi `parallel: true`. Uszkodzona kolejka nie przerywa cyklu życia.
 
+## Wydanie 8.1.0: pętle hosta
+
+Wydanie 8.1.0 jest addytywne. Plan wykonuje się teraz do końca wewnątrz własnej pętli jednego agenta: w Claude Code `/loop`, w Codex `/goal` lub w dowolnym headless CLI przez `shared/loop.sh` (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Każda tura wykonuje krok następnej akcji (`dwp-next-action/v1`), który wskazuje dokładnie jedną akcję i kończy się `loop: continue` lub `loop: stop`; reguła utknięcia zapisuje bloker zamiast kręcić się w koło. Demon czyta plany przez `dwp-plan-status/v1`, a `plan-contract/v8` zyskuje opcjonalne `tasks[].routing`, `autonomy.appointment` i `autonomy.successor_kinds`. Zmierzono: plan z dwoma zadaniami doszedł do końca przez `loop.sh` z `claude -p` w 34 s i z `codex exec` w 2 min 25 s; sesji interaktywnych `/loop` i `/goal` nie mierzono. Deskryptory addonów przypinają herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 i Dailybot v3.25.1.
+
+## Wydanie 8.1.1: poprawki pętli bez nadzoru
+
+Wydanie 8.1.1 to poprawka wynikająca z niezależnego audytu powierzchni pętli. Plan v8 nie odczytuje się już jako ukończony, dopóki jego strzeżone zamknięcie jeszcze nie nastąpiło; `plan_status` i `next_action` korzystają z jednego wspólnego sprawdzenia ukończenia. Utknięcie jest teraz mierzone odciskiem postępu, udostępnianym jako addytywne pole `progress` w `dwp-next-action/v1`, więc odmowy i nieudane przebiegi bramek nie wyglądają już jak postęp. Poza Herdr każdy przebieg `loop.sh` otrzymuje tożsamość sesji, dzięki czemu następny przebieg może przyjąć przekazanie, a budżet bezczynności pętli przyjmuje domyślnie wartość `autonomy.stall_budget` planu. Przebiegi headless do końca zweryfikowano z `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` i `agy -p` w Antigravity; przebiegu z CLI Geminia nie deklaruje się, ponieważ konto testowe nie mogło się zalogować. Tworzenie agentów nie zapisuje już warstwy abstrakcyjnej jako `model:` agenta, a verify ostrzega w przypadku agenta, który ją ma. Deskryptor AI Diff Reviewer przechodzi do v3.4.1. Wydanie 8.1.2 zmienia jedynie deskryptor Dailybot, który przechodzi do v3.25.2 z niezmienionym interfejsem i 18 możliwościami. Wydanie 8.1.3 sprawia, że krok następnej akcji wskazuje w potrzebach ukończenia niezmiennik, którego nigdy nie oceniono lub oceniono przed rozpoczęciem zadania, oraz określa, że sprawdzenie gotowości w harmonogramie jedynie porządkuje zadania, a punktami zatrzymania są authorize i complete; bez zmian interfejsu.
+
 Ostatnim wydaniem v7 było **7.12.2**.
 
-Zainstalowane wydanie skilla: **8.0.6**.
+Zainstalowane wydanie skilla: **8.1.3**.

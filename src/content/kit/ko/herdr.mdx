@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev)는 코딩 에이전트를 페인(pane)에 배치합니다. 여러분의 머신뿐 아니라 SSH로 연결되는 머신에서도 가능합니다. 이 애드온은 Deep Work Plan이 그 에이전트들을 **피어**로 사용할 수 있게 합니다. 계획은 범위가 정해진 작업을 다른 페인의 에이전트에 넘기고, 승인된 정확히 하나의 응답을 받고, 그 교환의 기록을 남길 수 있습니다.
 
-이것은 **DWP v8**(pack `v8.0.6`)의 선택형 애드온입니다. 방법론은 이것 없이도 똑같이 동작합니다. 애드온이 없거나 비활성화되어 있으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다.
+이것은 **DWP v8**(pack `v8.1.3`)의 선택형 애드온입니다. 방법론은 이것 없이도 똑같이 동작합니다. 애드온이 없거나 비활성화되어 있으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다.
 
 Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하니스, Loop engineering, 측정된 효율입니다. 애드온과 통합 기능은 하니스와 루프를 확장할 수 있지만, 방법론은 단독으로도 작동합니다.
 
@@ -20,11 +20,11 @@ Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하
 
 ## 무엇을 통합하는가
 
-이 애드온은 얇은 통합 계층입니다. 실제 작업은 [**herdr-peers**](https://github.com/DailybotHQ/herdr-peers)가 수행합니다. 이는 **`v2.2.2`** 태그에 고정된 독립형 MIT skill이며, Deep Work Plan 없이도 유용합니다. Herdr 자체가 열어 둔 부분을 정의합니다. 누가 응답할 수 있는지, 응답이 머신을 넘어 어떻게 돌아오는지, 두 에이전트가 서로에게 끝없이 응답하는 일을 어떻게 피하는지, 그리고 "내가 물었고, 그것이 답했다"는 기록이 어디에 남는지입니다.
+이 애드온은 얇은 통합 계층입니다. 실제 작업은 [**herdr-peers**](https://github.com/DailybotHQ/herdr-peers)가 수행합니다. 이는 **`v2.4.2`** 태그에 고정된 독립형 MIT skill이며, Deep Work Plan 없이도 유용합니다. Herdr 자체가 열어 둔 부분을 정의합니다. 누가 응답할 수 있는지, 응답이 머신을 넘어 어떻게 돌아오는지, 두 에이전트가 서로에게 끝없이 응답하는 일을 어떻게 피하는지, 그리고 "내가 물었고, 그것이 답했다"는 기록이 어디에 남는지입니다.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/herdr-peers`, 태그 `v2.2.2`, 프로토콜 2 |
+| 제품 | `DailybotHQ/herdr-peers`, 태그 `v2.4.2`, 프로토콜 2 |
 | 레지스트리 키 | `.dwp/config.json`의 `herdr` |
 | 전송 방식 | 대화형: Herdr 페인 안의 피어 |
 | 제공 | `subagents`, `cancel_children` |
@@ -37,8 +37,8 @@ Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하
 herdr-peers와, 그것이 의존하는 Herdr 공식 skill을 설치합니다. 에이전트가 응답해야 하는 모든 머신에도 이 skill이 필요합니다.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.2.2 --skill herdr-peers -g -y
-npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.3 --skill herdr -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
 요구 사항: Herdr 0.9.1 이상, `bash`, 그리고 `python3` 3.9 이상(표준 라이브러리만 사용). 온보딩이 이 애드온을 제안하고 여러분의 답을 애드온 레지스트리에 기록합니다. 동의 없이 활성화되는 일은 결코 없습니다.
@@ -64,7 +64,7 @@ herdr-peers는 발신자를 인증하지 않습니다. 스탬프의 `from=` 필�
 
 ## 컨테이너와 호스트
 
-devcontainer-kit `v1.4.4` 기반의 [devcontainer](/kit/devcontainer) 애드온을 사용하면, 모든 dck 컨테이너가 herdr-peers를 포함하고 `dck up` 시점에 메시에 합류합니다. 그 에이전트는 호스트, 다른 컨테이너, 호스트의 다른 루프백 컨테이너에 있는 에이전트에게 질문하고 응답을 받을 수 있습니다. `dck setup`은 호스트에 검증된 herdr-peers를 설치하므로 호스트 에이전트도 응답합니다. 호스트 리스너와 다른 컨테이너의 접근을 허용하는 추가 키는 키트의 호스트 프로필에서 사용자가 결정하는 사항이며, 이 애드온은 이를 결코 설정하지 않습니다. herdr-peers (`v0.2.3`)부터 각 머신은 자체 상태(`$XDG_STATE_HOME/herdr-peers/<server>/`)를 유지하므로 호스트와 컨테이너가 공유하는 체크아웃에서도 서로의 기록이 더 이상 섞이지 않으며, devcontainer-kit (`v0.3.3`)부터는 컨테이너가 `HERDR_PEERS_SELF`를 스스로 export하므로 컨테이너 안의 Codex 에이전트가 수작업 없이 다른 머신에 접근합니다.
+devcontainer-kit `v1.5.0` 기반의 [devcontainer](/kit/devcontainer) 애드온을 사용하면, 모든 dck 컨테이너가 herdr-peers를 포함하고 `dck up` 시점에 메시에 합류합니다. 그 에이전트는 호스트, 다른 컨테이너, 호스트의 다른 루프백 컨테이너에 있는 에이전트에게 질문하고 응답을 받을 수 있습니다. `dck setup`은 호스트에 검증된 herdr-peers를 설치하므로 호스트 에이전트도 응답합니다. 호스트 리스너와 다른 컨테이너의 접근을 허용하는 추가 키는 키트의 호스트 프로필에서 사용자가 결정하는 사항이며, 이 애드온은 이를 결코 설정하지 않습니다. herdr-peers (`v0.2.3`)부터 각 머신은 자체 상태(`$XDG_STATE_HOME/herdr-peers/<server>/`)를 유지하므로 호스트와 컨테이너가 공유하는 체크아웃에서도 서로의 기록이 더 이상 섞이지 않으며, devcontainer-kit (`v0.3.3`)부터는 컨테이너가 `HERDR_PEERS_SELF`를 스스로 export하므로 컨테이너 안의 Codex 에이전트가 수작업 없이 다른 머신에 접근합니다.
 
 ## Herdr 또는 agentkit
 
@@ -139,6 +139,10 @@ v2.1.0은 프로토콜 2를 유지합니다. `fleet ui`에 모든 그룹의 `Att
 v2.2.0은 프로토콜 2를 유지하고 **revive**(`autopilot --loop --revive`)를 추가합니다. 사람이 이 옵션으로 daemon을 시작하는 것이 곧 허가입니다. 이 머신의 계획에서 lead가 사라졌거나 재설정까지 30분 넘게 남은 사용 한도에 걸려 있고, 어떤 후계자나 lane도 넘겨받을 수 없으면 그 계획은 새 agent 하나를 받습니다. `ak pick`이 고른 할당량이 남은 계정이며, ask 모드로 실행되고 계획의 체크아웃에서 시작하는 작업 공간에서 동작합니다. daemon은 이 agent에게 일회용 티켓을 주며, 이 티켓이 있어야만 `lead takeover --reason revive`가 허용됩니다. 새 lead는 이어서 `lead verify`를 실행하고 계획을 재개합니다. lead가 아직 살아 있는 정체된 계획은 결코 넘겨받지 않습니다. 대신 그 lead에게 새 agent로 `lead handover`하도록 한 번만 요청합니다. 상한은 계획당 6시간에 한 번, 계획당 총 두 번, fleet 전체에서 시간당 두 번이며 daemon을 다시 시작해도 유지됩니다. 이전 pane은 닫지 않으며 키도 입력하지 않습니다. revive할 때마다 `--notify`로 `plan_revived` 이벤트를 하나 보내고, `fleet ui`는 해당 lead를 revive된 것으로 표시합니다. 2.0 또는 2.1 수신자는 revive 기록을 거부합니다(fail closed). daemon은 인식하지 못한 화면의 정제된 사본도 보관합니다. 비밀 정보와 키 블록은 제거되며, 테스트 케이스로 추가할 수 있습니다. 보관 중인 개수는 `autopilot status`에 표시됩니다.
 
 v2.2.1은 프로토콜 2를 유지하며 메시지 형식은 바뀌지 않습니다. coding-agents-kit이 없거나 1.3.0보다 오래된 경우 `autopilot --loop --revive`는 이제 시작을 거부합니다(`--brain`과 같은 페일 클로즈 검사). 실패한 실행에 revive 한도를 쓰지 않습니다. daemon은 brain과 되살린 agent를 `ak`(`ak pick`, ask 모드)로만 실행하며 CLI를 직접 실행하지 않습니다.
+
+v2.3.0은 프로토콜 2를 유지합니다. `herdr-peers autopilot start … --resume`은 사람이 시작한 내용(해당 옵션과 helper의 설정)을 비공개 파일에 기록하고, `herdr-peers autopilot resume`은 autopilot이 실행 중이 아닐 때 같은 autopilot을 다시 시작합니다. 따라서 셸 시작 파일 한 줄로 재부팅이나 Herdr 재시작 뒤에 되살릴 수 있습니다. `resume`은 옵션을 받지 않고 기록을 다시 쓰지 않습니다. `autopilot stop`이나 `--resume` 없는 나중 `start`는 기록을 지웁니다. herdr-peers는 로그인 항목을 설치하지 않습니다. 공식 Herdr skill의 고정 버전은 `v0.9.5`로 옮겨갑니다.
+
+v2.4.0은 프로토콜 2를 유지하며, 새 필드는 모두 추가입니다. `ak ps --json`이 `sessions-v1`를 응답하는 coding-agents-kit 1.6.0 이상에서는 `ak`로 시작된 각 agent가 맵에 자신의 계정을 싣습니다. `herdr-peers fleet`이 이를 출력하고, `fleet ui`는 남은 사용량 비율을 보여 주고 low와 critical 판독값을 표시하며, 새로 critical이 된 항목을 Attention 아래에 나열합니다. 프로필 이름은 자신의 머신을 결코 떠나지 않으며, kit이 없으면 계정은 무제한이 아니라 알 수 없음으로 표시됩니다. `herdr-peers plans --json`에는 최근 14일 안에 바뀌었지만 lead 기록이 지명하지 않는, 열려 있거나 차단된 계획의 `pending` 목록이 추가되고, `fleet`과 `fleet ui`가 이를 보여 줍니다. 검색은 읽기 전용이며 범위가 한정됩니다. 각각 사람의 허가에 해당하는 시작 옵션 두 개가 루프를 확장합니다. `--handoff`는 계정이 한도에 가까운 agent의 작업을, 내용이 프롬프트나 기록, 로그에 결코 들어가지 않는 검사된 인계 파일을 통해 다른 계정의 새 agent 하나에게 넘깁니다. `--adopt`는 승인되어 시작된 pending 계획에서 유일하게 유휴 상태인 agent에게 lead claim을 요청하거나, 고아가 된 계획을 위해 `ak pick`으로 새 agent 하나를 실행합니다. 두 옵션은 revive와 함께 상한을 공유하며, peer 메시지로는 인계, 입양, 실행을 요청할 수 없습니다. 릴리스 v2.4.1과 v2.4.2는 배포된 동작을 바꾸지 않습니다. 저장소 자체의 도구를 이번 릴리스 웨이브의 팩과 리뷰어 릴리스로 옮길 뿐입니다.
 
 ## 참고
 

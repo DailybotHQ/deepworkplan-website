@@ -10,7 +10,7 @@ order: 8
 
 Cada agente de código de terminal tiene sus propias opciones para continuar una sesión, su propia forma de mantener separada una segunda cuenta, su propio modo sin interfaz y su propio interruptor para omitir las solicitudes de permiso. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** pone una sola superficie de comandos sobre todos ellos: `ak <kind> [@profile]`.
 
-Este addon integra el kit en **DWP v8** (pack `v8.0.6`) como transporte de delegación **sin interfaz** (headless). Es opcional: sin él, cada tarea se ejecuta en la sesión actual, exactamente como antes. El kit en sí es un producto MIT que funciona sin Deep Work Plan.
+Este addon integra el kit en **DWP v8** (pack `v8.1.3`) como transporte de delegación **sin interfaz** (headless). Es opcional: sin él, cada tarea se ejecuta en la sesión actual, exactamente como antes. El kit en sí es un producto MIT que funciona sin Deep Work Plan.
 
 Deep Work Plan se apoya en cuatro pilares: primero la especificación, el repositorio es el harness, loop engineering y eficiencia medida. Los addons y las integraciones pueden ampliar el harness y el bucle; la metodología funciona por sí sola.
 
@@ -43,7 +43,7 @@ ak setup verify            # comprobaciones ordenadas, cada una con su comando d
 
 ## Varios agentes, varias cuentas
 
-El skill `agentkit-orchestrate` (`ak --skill orchestrate`) enseña a un agente a repartir el trabajo entre varios agentes, cuentas y proveedores: un `ak usage` antes del lote, `ak pick --count N` para elegir las cuentas, un delegado por cuenta, la puerta de validación del propio repositorio sobre cada resultado y conmutación a la siguiente cuenta cuando una llega a un límite. El kit observa, calcula y ejecuta; nunca planifica. El líder — tú, o un agente al que se lo pediste — decide, usando solo tus propias cuentas y dentro de los términos de cada proveedor.
+El skill `agentkit-orchestrate` (`ak --skill orchestrate`) enseña a un agente a repartir el trabajo entre varios agentes, cuentas y proveedores. Desde el kit 1.6.0 usa dos comandos en lugar de un ciclo manual: `ak run <kind> --pick --failover N` ejecuta un delegado sin interfaz en la cuenta que nombra `ak pick` y pasa a otra cuenta (o, con `--fallback`, a otro tipo) solo cuando el intento nunca llegó a arrancar o una lectura de uso reciente muestra la cuenta agotada; `ak fanout run --tasks FILE` ejecuta N tareas como N carriles, cada una en su propio worktree de git sobre una rama nueva, e imprime un único resultado `fanout-v1`. La puerta de validación del propio repositorio sigue comprobando cada resultado. `ak fanout` nunca hace merge, push ni rebase, y `ak fanout clean` conserva el trabajo sin commit y los commits sin merge salvo que se le indique lo contrario. El kit observa, calcula y ejecuta; nunca planifica. El líder — tú, o un agente al que se lo pediste — decide, usando solo tus propias cuentas y dentro de los términos de cada proveedor.
 
 Para carriles largos e interactivos, cada carril se ejecuta en un panel de [Herdr](/kit/herdr) con su propia cuenta. El capítulo de la metodología [Ejecutar muchos agentes](/methodology/06-orchestration) describe el modelo completo: un líder y sus carriles, cuentas elegidas por margen, coordinación con herdr-peers y una rama y una publicación por repositorio; [Autonomía del enjambre](/es/methodology/07-swarm-autonomy) añade las comprobaciones de capacidad, el traspaso y la sucesión del líder.
 
@@ -67,15 +67,15 @@ El trabajo se mueve solo entre las cuentas que declaraste para el plan, dentro d
 ## Instalación
 
 ```bash
-git clone --branch v1.5.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Requisitos: `bash` en macOS o Linux, y `python3` 3.9 o posterior; nada más. Windows usa `install.ps1`. Fija `v1.5.2`: `v0.2.0` y `v0.2.1` no tienen soporte. Verifica una versión con su asset `SHA256SUMS`.
+Requisitos: `bash` en macOS o Linux, y `python3` 3.9 o posterior; nada más. Windows usa `install.ps1`. Fija `v1.6.1`: `v0.2.0` y `v0.2.1` no tienen soporte. Verifica una versión con su asset `SHA256SUMS`.
 
 | Elemento | Valor |
 |---|---|
-| Producto | `DailybotHQ/coding-agents-kit`, tag `v1.5.2`, interfaz 1 |
+| Producto | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, interfaz 1 |
 | Clave de registro | `agentkit` en `.dwp/config.json` |
 | Transporte | sin interfaz: un `ak run` por delegado en un worktree de git dedicado |
 | Proporciona | `subagents`, `cancel_children`, `model_routing` |
@@ -98,6 +98,20 @@ Cuando está activo `--ask` o `AGENTKIT_PERMISSIONS=ask`, `ak` ahora fuerza el m
 ## Desde coding-agents-kit 1.5.1 (interfaz 1)
 
 Es una versión de parche; la forma de `ak doctor --json` no cambia. `ak install` y `ak update` ahora instalan las CLI de npm con `--include=optional`, así que Codex conserva su binario nativo de cada plataforma. Una CLI instalada debe arrancar (`--version` termina con 0, probado sin variables de claves); si no, `ak` la reinstala una vez y luego informa la instalación como fallida con el error de la propia CLI. `ak doctor` señala una CLI que se resuelve pero no arranca y nombra la reparación.
+
+## Desde coding-agents-kit 1.6.0 (interfaz 1)
+
+Todos los cambios son aditivos; sin las opciones nuevas, el sobre de `ak run`, el argv que recibe cada CLI y los códigos de salida no cambian.
+
+- **`ak run --pick`** elige su propia cuenta, con `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` para un lease por intento y `--exclude @profile`. Solo sigue adelante cuando `--cwd` es un árbol de trabajo de git exactamente como estaba; un fallo normal o un tiempo de espera agotado nunca se reintenta.
+- **`ak fanout run|ls|clean`** ejecuta N tareas como N carriles en paralelo, cada una en su propio worktree, e imprime un único resultado `fanout-v1`.
+- **`ak ps [--all] [--json]`** lista las sesiones interactivas en ejecución y la cuenta que usa cada una (`sessions-v1`), sin consultar a ningún proveedor; herdr-peers 2.4.0 lo lee para mostrar cuentas y uso en su mapa de flota.
+- **Un pool de cuentas declarado**: `--only @a,@b` o `AGENTKIT_POOL` mantiene cada elección, incluida la conmutación por error, dentro de esos perfiles.
+- **Una política de modelos** en `~/.config/agentkit/models.toml` fija un modelo predeterminado por tipo o CLI, un modelo por clase de tarea (`--class reasoning|execution`), una lista de denegación y una versión mínima. Rechaza con el código de salida 2 y nunca sustituye otro modelo; sin el archivo no cambia nada.
+- `ak usage` sigue mostrando la última lectura conocida de una cuenta que no puede leer ahora, atenuada y con fecha, y nunca la usa para elegir una cuenta.
+- Nuevos esquemas `sessions-v1`, `fanout-v1` y `run-envelope-v1`; claves opcionales `last_known` en `usage-v1` y `class` en `pick-v2`.
+
+El kit v1.6.1 es una versión de mantenimiento sin cambios en tiempo de ejecución.
 
 ## Autonomía por defecto, con una exclusión que siempre prevalece
 

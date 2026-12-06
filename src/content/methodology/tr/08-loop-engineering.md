@@ -197,6 +197,18 @@ Döngü tam olarak planın yetkisinin bittiği yerde durur. Ajan protokolünün 
 
 Oturum açmalar ve kimlik bilgileri her zaman insan eylemi olarak kalır. Daemon’u insan başlatır, atamaya veya revive’a açıkça izin verir ve kayıtlı yetkinin karşılayamadığı ihtiyaçları çözer. Diğer her şeyde insandan her adımı gözetmesi istenmez; insan bilgilendirilir.
 
+## Host döngüleri: tek bir ajanın döngüsü içinde bir plan
+
+Planı hareket halinde tutmanın tek yolu daemon değildir. Paket 8.1.0’dan itibaren bir plan, tek bir ajanın kendi döngüsünün içinde de sonuna kadar çalışır:
+
+- **Claude Code `/loop`** (kendi hızında) adım `loop: stop` yanıtını verdiğinde biter.
+- **Codex `/goal`** yalnızca `done` ile karşılanır.
+- **Başsız herhangi bir CLI** `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>` üzerinden çalışır: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` veya `ak run <kind> --pick --`. Betik hiçbir izin bayrağı eklemez; çıkış kodu neden durduğunu söyler (0 tamamlandı, 3 engellendi, 4 takıldı, 5 yineleme sınırı, 6 bilinmiyor).
+
+Her tur aynı döngü istemini gönderir ve her tur planın sonraki eylem adımını çalıştırır; bu adım tam olarak tek bir eylem adlandırır ve `loop: continue` veya `loop: stop` ile biter. Döngü, ajanın tahminine değil, planın kendi kararına göre durur ve takılma kuralı, boşuna dönmek yerine bir engel kaydeder. `done` geldiğinde ajan planın tamamlanmasını bir kez çalıştırır (makbuz, dışa aktarma, Final Review).
+
+Ölçülen: iki görevli bir plan, `loop.sh` üzerinden `claude -p` ile 34 s, `codex exec` ile 2 min 25 s sürede, makbuz, dışa aktarma ve Final Review dâhil olmak üzere sonuna kadar çalıştı. Paket 8.1.1, her biri kendi tamamlanmasıyla birlikte, sonuna kadar ulaşan üç çalıştırma daha ekler: `cursor-agent -p` ile 62 s, `ak run claude --pick` ile 87 s ve Antigravity’nin `agy -p` komutu ile 132 s. Bir Gemini CLI çalıştırması sonuna kadar varamadı: test hesabı oturum açamadı ve `loop.sh`, tasarlandığı gibi durup bir engel kaydetti. Etkileşimli `/loop` ve `/goal` oturumları ölçülmemiştir.
+
 ## Eklenti olmadan çalışmak
 
 Bunların hiçbiri zorunlu değildir. Herdr olmadan veya eklenti devre dışıyken paket, döngü yokmuş gibi davranır: bir plan bir oturumda yürütülür, ilk açık görevinden `resume` ile sürdürülür veya insanın koordine ettiği bir devirle başka bir ajana verilir. Plan sözleşmesi, yapılandırılmış engeller ve `PROGRESS.md` başlığı aynı şekilde çalışır; böylece bir insan veya başka bir ajan, döngünün okuyacağı durumun aynısını okur.

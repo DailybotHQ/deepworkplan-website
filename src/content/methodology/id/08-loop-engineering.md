@@ -197,6 +197,18 @@ Loop berhenti tepat di tempat wewenang rencana berhenti. Kelas eskalasi protokol
 
 Login dan kredensial selalu tetap menjadi tindakan manusia. Manusia memulai daemon, memberikan penunjukan atau revive secara eksplisit, dan menyelesaikan kebutuhan yang tidak dapat dipenuhi wewenang tercatat. Untuk hal lainnya, manusia diberi notifikasi alih-alih diminta mengawasi setiap langkah.
 
+## Loop host: rencana di dalam loop satu agen
+
+Daemon bukan satu-satunya cara menjaga rencana tetap bergerak. Sejak paket 8.1.0, rencana juga dapat berjalan hingga selesai di dalam loop milik satu agen:
+
+- **Claude Code `/loop`** (berirama sendiri) berakhir ketika langkah tersebut menjawab `loop: stop`.
+- **Codex `/goal`** baru terpenuhi pada `done`.
+- **CLI headless apa pun** berjalan melalui `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, atau `ak run <kind> --pick --`. Skrip ini tidak menambahkan flag izin; kode keluarnya menyatakan alasan berhenti (0 selesai, 3 terblokir, 4 macet, 5 batas iterasi, 6 tidak diketahui).
+
+Setiap giliran mengirim prompt loop yang sama, dan setiap giliran menjalankan langkah tindakan berikutnya milik rencana, yang menyebut tepat satu tindakan dan diakhiri dengan `loop: continue` atau `loop: stop`. Loop berhenti berdasarkan putusan rencana itu sendiri, tidak pernah berdasarkan tebakan agen, dan aturan stall mencatat hambatan alih-alih berputar tanpa henti. Pada `done`, agen menjalankan penyelesaian rencana satu kali (receipt, ekspor, Final Review).
+
+Yang diukur: rencana dua tugas berjalan hingga selesai melalui `loop.sh` dengan `claude -p` dalam 34 detik dan dengan `codex exec` dalam 2 menit 25 detik, termasuk receipt, ekspor, dan Final Review. Paket 8.1.1 menambahkan tiga run lagi hingga selesai, masing-masing dengan penyelesaiannya: `cursor-agent -p` dalam 62 detik, `ak run claude --pick` dalam 87 detik, dan `agy -p` milik Antigravity dalam 132 detik. Satu run Gemini CLI tidak mencapai selesai: akun uji tidak dapat masuk, dan `loop.sh` berhenti serta mencatat hambatan, sesuai rancangan. Sesi interaktif `/loop` dan `/goal` belum diukur.
+
 ## Bekerja tanpa addon
 
 Semua ini tidak wajib. Tanpa Herdr, atau dengan addon dinonaktifkan, pack berperilaku seolah loop tidak ada: rencana dieksekusi dalam satu sesi, dilanjutkan dengan `resume` dari tugas terbuka pertamanya, atau diserahkan ke agent lain melalui serah terima yang dikoordinasikan manusia. Kontrak rencana, hambatan terstruktur, dan header `PROGRESS.md` bekerja dengan cara yang sama, sehingga manusia atau agent lain membaca status yang sama yang akan dibaca loop.

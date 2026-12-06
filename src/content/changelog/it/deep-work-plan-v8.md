@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Release dello skill v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Release dello skill v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Release dello skill v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Release dello skill v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Release dello skill v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (normativo, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering nel lettore della specifica"
@@ -75,6 +83,14 @@ La release 8.0.0 implementa lo standard DWP 8.0.0. I nuovi piani sono creati con
 - **Bloccanti strutturati.** Un blocco è un evento `blocker` di `journal-event/v8`, creato e risolto solo tramite l’helper del ledger, con attività, motivo, una riga `needs`, classe obbligatoria da C1 a C7 e resolver facoltativo. `resolver: lead` è rifiutato per C1, C2, C5 e C6; il ciclo chiede al responsabile di risolvere solo un blocco che il piano stesso ha contrassegnato con `resolver: lead`. `state.json` diventa `plan-snapshot/v8`, con blocco attivo e stato `blocked` derivato; `PROGRESS.md` inizia con un’intestazione di quattro righe: obiettivo, attività corrente, prossima azione e necessità.
 - **La coda dei piani.** `.dwp/queue.json` (`dwp-queue-v1`) viene scritta solo da `shared/queue.py` del pacchetto o da una persona; all’approvazione `create` aggiunge un piano e il daemon Herdr legge soltanto la coda. Contiene al massimo 64 piani ed esegue un piano per repository alla volta, salvo `parallel: true`. Una coda danneggiata non interrompe il ciclo di vita.
 
+## Release 8.1.0: cicli dell’host
+
+La release 8.1.0 è additiva. Un piano ora arriva al completamento dentro il ciclo proprio di un singolo agente: Claude Code `/loop`, Codex `/goal` oppure qualsiasi CLI headless tramite `shared/loop.sh` (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Ogni turno esegue il passo di prossima azione (`dwp-next-action/v1`), che nomina esattamente una sola azione e termina con `loop: continue` o `loop: stop`; la regola di stallo registra un blocco invece di girare a vuoto. Un daemon legge i piani tramite `dwp-plan-status/v1`, e `plan-contract/v8` guadagna `tasks[].routing`, `autonomy.appointment` e `autonomy.successor_kinds` facoltativi. Misurato: un piano di due attività è arrivato al completamento tramite `loop.sh` con `claude -p` in 34 s e con `codex exec` in 2 min 25 s; le sessioni interattive `/loop` e `/goal` non sono state misurate. I descrittori addon fissano herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 e Dailybot v3.25.1.
+
+## Release 8.1.1: correzioni dei cicli non presidiati
+
+La release 8.1.1 è una patch nata da un audit indipendente delle superfici del ciclo. Un piano v8 non risulta più completato finché la sua chiusura protetta è ancora dovuta; `plan_status` e `next_action` condividono un unico controllo di completamento. Uno stallo ora viene misurato con un’impronta dei progressi, esposta come campo additivo `progress` di `dwp-next-action/v1`, così rifiuti ed esecuzioni di gate fallite non sembrano più progressi. Fuori da Herdr ogni esecuzione di `loop.sh` riceve un’identità di sessione, così l’esecuzione successiva può accettare un passaggio di consegne, e il budget di inattività del ciclo ha come predefinito l’`autonomy.stall_budget` del piano. Le esecuzioni headless fino al completamento sono state verificate con `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` e `agy -p` di Antigravity; un’esecuzione con la CLI Gemini non viene rivendicata, perché l’account di test non è riuscito ad accedere. La creazione degli agenti non scrive più il livello di modello astratto come `model:` di un agente, e verify avvisa di un agente che lo fa. Il descrittore di AI Diff Reviewer passa alla v3.4.1. La release 8.1.2 cambia solo il descrittore di Dailybot, che passa alla v3.25.2 con la stessa interfaccia e 18 capacità. La release 8.1.3 fa sì che il passo di prossima azione nomini, nei requisiti di un completamento, un invariante mai valutato o valutato prima dell’inizio dell’attività, e chiarisce che il controllo di prontezza dello scheduler si limita a ordinare le attività, mentre authorize e complete sono i punti di arresto; nessuna modifica di interfaccia.
+
 L’ultima versione v7 è stata la **7.12.2**.
 
-Release dello skill installato: **8.0.6**.
+Release dello skill installato: **8.1.3**.

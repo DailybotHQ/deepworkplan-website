@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer-Addon
 
-Geben Sie dem Repository einen reproduzierbaren, isolierten Entwicklungscontainer — einen, den Menschen, Editoren und Coding-Agenten gleichermaßen nutzen können. In **DWP v8** (Paket `v8.0.6`) integriert dieses Addon **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, ein MIT-Produkt, das ohne Deep Work Plan funktioniert. Es ist optional: Ein Repository ist auch ohne es vollständig konform.
+Geben Sie dem Repository einen reproduzierbaren, isolierten Entwicklungscontainer — einen, den Menschen, Editoren und Coding-Agenten gleichermaßen nutzen können. In **DWP v8** (Paket `v8.1.3`) integriert dieses Addon **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, ein MIT-Produkt, das ohne Deep Work Plan funktioniert. Es ist optional: Ein Repository ist auch ohne es vollständig konform.
 
 Deep Work Plan hat vier Säulen: Spec-first, das Repository ist das Harness, Loop engineering und gemessene Effizienz. Addons und Integrationen können Harness und Loop erweitern; die Methodik funktioniert auch ohne sie.
 
@@ -23,20 +23,20 @@ Deep Work Plan hat vier Säulen: Spec-first, das Repository ist das Harness, Loo
 ## Installation
 
 ```bash
-git clone --branch v1.4.4 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Voraussetzungen: `bash` 3.2 oder neuer und `python3` 3.11 oder neuer auf einem Linux- oder macOS-Host sowie Docker mit Compose v2 für die Container-Befehle. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets. Fixieren Sie `v1.4.4`: `v0.2.0` wird nicht unterstützt.
+Voraussetzungen: `bash` 3.2 oder neuer und `python3` 3.11 oder neuer auf einem Linux- oder macOS-Host sowie Docker mit Compose v2 für die Container-Befehle. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets. Fixieren Sie `v1.5.0`: `v0.2.0` wird nicht unterstützt.
 
 | Element | Wert |
 |---|---|
-| Produkt | `DailybotHQ/devcontainer-kit`, Tag `v1.4.4`, Schnittstelle 2 |
+| Produkt | `DailybotHQ/devcontainer-kit`, Tag `v1.5.0`, Schnittstelle 2 |
 | Registry-Schlüssel | `devcontainer` in `.dwp/config.json` |
 | Konfiguration pro Repository | `.devcontainer/dck.toml` |
 | Erkennung | `dck doctor --json` |
 
-**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.4.4` enthält Herdr 0.9.5, herdr-peers 2.2.1, coding-agents-kit 1.5.1 und DeepWorkPlan Vim 1.1.0.
+**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.5.0` enthält Herdr 0.9.5, herdr-peers 2.4.1, coding-agents-kit 1.6.1 und DeepWorkPlan Vim 1.1.2.
 
 ## Layer
 
@@ -139,6 +139,10 @@ Release 1.4.3 ist ein Patch: Das Image wechselt zu Herdr 0.9.5, das jetzt von `h
 ## Ab devcontainer-kit 1.4.4 (Schnittstelle 2)
 
 Release 1.4.4 ist ein Patch: Die Schicht `agents` wechselt zu coding-agents-kit 1.5.1, dessen `ak install` und `ak update` die native Plattform-Binärdatei per npm installierter CLIs (zuerst Codex) behalten und eine Installation als fehlgeschlagen werten, deren CLI nicht startet; die Schicht `dailybot` wechselt zur Dailybot CLI 3.29.2, deren Wheel gegen den SHA-256 von PyPI geprüft wird. Schnittstelle 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0 und die eigene Oberfläche von dck bleiben unverändert.
+
+## Ab devcontainer-kit 1.5.0 (Schnittstelle 2)
+
+Release 1.5.0 behält Schnittstelle 2 und die eigene Oberfläche von dck bei und hebt die Versionen an, die das Image enthält, jede gegen den Digest ihres Releases geprüft: herdr-peers 2.4.1 (Protokoll 2; Konto und Nutzung pro Agent auf der Flottenkarte, ausstehende Pläne sowie die Opt-in-Autopilot-Optionen `--handoff` und `--adopt`), coding-agents-kit 1.6.1 in der Schicht `agents` (`ak ps`, `ak run --pick --failover`, `ak fanout`, ein deklarierter Kontenpool und eine Modellrichtlinie, alles additiv), DeepWorkPlan Vim 1.1.2 und die Dailybot CLI 3.29.6. Herdr bleibt bei 0.9.5. Führen Sie `dck init` und `dck rebuild` aus, damit das Image die neuen fixierten Versionen enthält.
 
 ## Sicherheitsvorgaben
 

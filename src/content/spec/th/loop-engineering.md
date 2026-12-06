@@ -21,7 +21,7 @@ section: วิศวกรรมลูป
 Daemon เตือนเฉพาะ lead เมื่อแผนเปิด, lead ว่าง/เสร็จห้านาที, ไม่มี lane ทำงานหรือรอคำตอบ, pane อยู่ในขอบเขตและไม่ถูกยกเว้น และไม่มีหน้าต่างโต้ตอบ/ล็อกอิน/จำกัดการใช้/ร่างข้อความ ข้อความคงที่ขอให้ทำจนจบตาม gate และอำนาจที่บันทึก ไม่เพิ่มอำนาจ สามครั้งโดย state ไม่คืบหน้าจะบันทึก `plan_stalled`; แผนถูกบล็อกเพียงรายงาน หาก lead หาย daemon ขอผู้สืบทอดคนแรกใช้ `herdr-peers lead takeover --plan <id>`; daemon ไม่เขียนบันทึกหรือเลือก pane นอกบัญชี ขีดจำกัดการใช้ไม่พิสูจน์การหายไป Protocol 2 อนุญาตแต่งตั้งเมื่อมนุษย์บันทึก `lead claim --allow-appointment` และเริ่ม daemon ด้วย `--appoint` เท่านั้น ก่อน merge/tag/release ให้ lead รัน `herdr-peers lead verify --plan <id>`
 
 #### Brain เหตุการณ์และ fleet
-`--brain` เลือกได้เฉพาะรายการการกระทำแบบปิด daemon เป็นผู้กระทำเพียงรายเดียวและไม่ใช้ข้อความอิสระ ต้องเปิดใน `autonomy` วงจรบันทึกเหตุการณ์; `--notify` ส่ง `plan-event-v1` ไป notifier และ Dailybot ส่งเหตุการณ์ที่รองรับให้ทีม การแจ้งไม่ใช่การอนุมัติ แผนที่ fleet และ `herdr-peers fleet ui` อ่านอย่างเดียว ดู [autopilot](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/autopilot.md) และ [protocol](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/protocol.md)
+`--brain` เลือกได้เฉพาะรายการการกระทำแบบปิด daemon เป็นผู้กระทำเพียงรายเดียวและไม่ใช้ข้อความอิสระ ต้องเปิดใน `autonomy` วงจรบันทึกเหตุการณ์; `--notify` ส่ง `plan-event-v1` ไป notifier และ Dailybot ส่งเหตุการณ์ที่รองรับให้ทีม การแจ้งไม่ใช่การอนุมัติ แผนที่ fleet และ `herdr-peers fleet ui` อ่านอย่างเดียว ดู [autopilot](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/autopilot.md) และ [protocol](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/protocol.md)
 
 ## 2. บล็อก `autonomy`
 วัตถุปิด; ชื่อ/ชนิดมาตรฐานอยู่ใน [schema plan-contract/v8](https://deepworkplan.com/schema/plan-contract/v8.json) หากไม่มีบล็อกใช้ค่าเริ่มต้น
@@ -33,8 +33,14 @@ Daemon เตือนเฉพาะ lead เมื่อแผนเปิด,
 | `notify` | รายการเป้าหมายที่ไม่ว่าง | ไม่มีเป้าหมาย แต่บันทึกเหตุการณ์ |
 | `brain` | boolean | `false` |
 | `queue` | `prompt-lead`, `launch`, `none` | `none` |
+| `appointment` | `allowed`, `forbidden` | `forbidden` — แต่งตั้ง lead ไม่ได้ |
+| `successor_kinds` | ชนิดเอเจนต์ที่ไม่ซ้ำกัน 1–16 ชนิด | ชนิดใดก็ได้ |
 
-รูปแบบ pane: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; machine ID ห้ามขึ้นต้น `-`. ฟิลด์จำกัดผู้รับและการทำงาน ไม่เปลี่ยนเกณฑ์หรือ gate
+รูปแบบ pane: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; machine ID ห้ามขึ้นต้น `-`. ฟิลด์จำกัดผู้รับและการทำงาน ไม่เปลี่ยนเกณฑ์หรือ gate หากไม่มีบล็อกจะใช้ค่าเริ่มต้นทุกค่า: มนุษย์เป็นผู้แก้ปัญหา lead เป็น pane เดียวที่เตือนได้ ไม่แจ้งเตือนใคร ไม่มี brain ทำงาน แผนไม่อยู่ในคิว ไม่มี lane ใดได้รับแต่งตั้งเป็น lead และเอเจนต์ชนิดใดก็สืบทอดได้
+
+### 2.1. นโยบายการนำ ไม่ใช่การสืบทอด
+
+สัญญาระบุเฉพาะ **นโยบาย** การนำ: แต่งตั้ง lead ได้หรือไม่ (`appointment`) และ lead ผู้สืบทอดรันเอเจนต์ชนิดใดได้บ้าง (`successor_kinds`; บัญชีที่ใช้ได้คือ `scheduling.pool`) สัญญา MUST NOT มี pane หรือรายการผู้สืบทอด: ใครเป็น lead ตอนนี้และใครสืบทอดเป็นข้อเท็จจริงขณะรันที่เก็บในบันทึก lead ของ herdr-peers `appointment: allowed` ไม่ให้สิ่งใดด้วยตัวเอง การแต่งตั้งยังต้องมีการอนุญาตที่บันทึกไว้ของมนุษย์บน lead claim และ daemon ที่มนุษย์เริ่มด้วย `--appoint` (§1.1) daemon อ่านทั้งสองฟิลด์ผ่านรายงานสถานะแผน ([สถานะแผน](/th/spec/plan-state#พื้นผิวสำหรับอ่านสถานะของแผน))
 
 ## 3. ตัวบล็อกแบบมีโครงสร้าง
 
@@ -72,6 +78,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. สิ่งที่วงจรทำได้
 
 วงจร รวม brain ขอ lead แก้ได้เฉพาะตัวบล็อกที่ระบุ `resolver: "lead"` อื่นต้องรอมนุษย์ แผน v6/v7 ไม่บันทึก `blocker` คง `plan-snapshot/v6` (`blocker` เป็น `null` เสมอ); ตัวบล็อกเป็นเรื่องของมนุษย์
+
+### 3.4. กฎการหยุดชะงัก (ฝั่งเอเจนต์)
+
+lead หรือ lane ที่ได้รับพรอมต์ให้ทำต่อ — จากลูปของตัวเอง จาก lead หรือจาก daemon — MUST NOT วนซ้ำไปเรื่อย ๆ ทุกพรอมต์รันขั้นตอนการกระทำถัดไปด้วย `--nudge` ([สถานะแผน](/th/spec/plan-state#ขั้นตอนการกระทำถัดไป)) ซึ่งนับพรอมต์ต่อเนื่องที่ `journal_seq` เดียวกัน ความคืบหน้าใด ๆ ใน journal จะรีเซ็ตตัวนับ เมื่อตัวนับถึง `autonomy.stall_budget` ของสัญญา (หากไม่มี: 3) ขั้นตอนจะตอบ `stalled` และเอเจนต์ MUST บันทึกตัวบล็อกผ่าน ledger (§3.1: class, resolver, `needs` หนึ่งบรรทัด) แล้วหยุด จากนั้นแผนจะอ่านเป็น `blocked_human` หรือ `blocked_lead` และ daemon จะหยุดเตือน ไม่มีสถานะ stalled แยกต่างหาก: ตัวบล็อกคือบันทึก เมื่อเอเจนต์บันทึกตัวบล็อกไม่ได้ เพดานพรอมต์ของ daemon เองยังคงเป็นด่านสุดท้าย
+
+ลูปโฮสต์ก็เป็นพรอมต์ให้ทำต่อเช่นกัน การทำงานแต่ละครั้งของ `/loop` ใน Claude Code แต่ละรอบของ `/goal` ใน Codex และการรันเอเจนต์แต่ละครั้งที่ `shared/loop.sh` เริ่ม จะรันขั้นตอนนี้ด้วย `--nudge` ลูปโฮสต์จบเมื่อขั้นตอนตอบ `loop: stop` ดังนั้นลูปโฮสต์จึงหยุดตามบันทึกเดียวกับที่ daemon อ่าน
+
 ## 4. คิวแผน
 `.dwp/queue.json` ใช้ `dwp-queue-v1`; มีเพียง pack เขียน `create` เพิ่มเมื่ออนุมัติ มนุษย์/lead จัดลำดับ `execute` ใส่ `started` เมื่อรับ lead พร้อมที่อยู่ จบแล้ว `done`; `create`/`refine` ทำ `skipped` พร้อมบันทึกสั้นได้ มี `after` เป็น dependency ทางเลือก หากไม่มี `parallel: true` จะทำทีละแผน daemon อ่านอย่างจำกัด; คิวผิดถือว่าว่าง `prompt-lead` ส่งข้อความคงที่ “Plan P is next in this repository's queue and approved; execute it to its end, respecting its gates.” daemon ไม่เขียนคิวหรือทำ `launch` หากสัญญาที่เผยแพร่ไม่อนุญาต
 

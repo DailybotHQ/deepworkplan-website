@@ -197,6 +197,18 @@ La boucle s’arrête exactement là où s’arrête l’autorité du plan. Les 
 
 Les connexions et les identifiants restent toujours des actions humaines. L’humain lance le daemon, accorde explicitement la nomination ou le revive, et satisfait les besoins que l’autorité enregistrée ne peut pas couvrir. Pour tout le reste, l’humain est informé au lieu d’avoir à surveiller chaque étape.
 
+## Boucles de l’hôte : un plan dans la boucle d’un seul agent
+
+Le daemon n’est pas le seul moyen de faire avancer un plan. Depuis le pack 8.1.0, un plan s’exécute aussi jusqu’au bout dans la boucle propre d’un seul agent :
+
+- **`/loop` de Claude Code** (à son propre rythme) se termine quand l’étape répond `loop: stop`.
+- **`/goal` de Codex** n’est atteint que sur `done`.
+- **Toute CLI headless** s’exécute via `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>` : `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, ou `ak run <kind> --pick --`. Le script n’ajoute aucun indicateur de permission ; son code de sortie indique pourquoi il s’est arrêté (0 terminé, 3 bloqué, 4 enlisé, 5 plafond d’itérations, 6 inconnu).
+
+Chaque tour envoie le même prompt de boucle, et chaque tour exécute l’étape de prochaine action du plan, qui nomme exactement une action et se termine par `loop: continue` ou `loop: stop`. La boucle s’arrête sur le verdict du plan lui-même, jamais sur une supposition de l’agent, et la règle d’enlisement consigne un blocage au lieu de tourner à vide. Sur `done`, l’agent exécute une seule fois la clôture du plan (reçu, export, Final Review).
+
+Ce qui a été mesuré : un plan de deux tâches est allé jusqu’au bout via `loop.sh` avec `claude -p` en 34 s et avec `codex exec` en 2 min 25 s, reçu, export et Final Review inclus. Le pack 8.1.1 ajoute trois autres exécutions menées à leur terme, chacune avec sa clôture : `cursor-agent -p` en 62 s, `ak run claude --pick` en 87 s et `agy -p` d’Antigravity en 132 s. Une exécution avec la CLI Gemini n’est pas allée jusqu’au bout : le compte de test n’a pas pu se connecter, et `loop.sh` s’est arrêté et a consigné un blocage, comme prévu. Les sessions interactives `/loop` et `/goal` n’ont pas été mesurées.
+
 ## Travailler sans l’addon
 
 Rien de tout cela n’est obligatoire. Sans Herdr, ou avec l’addon désactivé, le pack se comporte comme si la boucle n’existait pas : un plan est exécuté dans une session, repris avec `resume` depuis sa première tâche ouverte, ou confié à un autre agent par une passation coordonnée par un humain. Le contrat de plan, les blocages structurés et l’en-tête de `PROGRESS.md` fonctionnent de la même manière, de sorte qu’un humain ou un autre agent lit le même état que la boucle aurait lu.

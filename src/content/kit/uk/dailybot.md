@@ -1,6 +1,6 @@
 ---
 title: Dailybot
-description: "Опційний DWP-аддон: звітування про цикл плану команді Dailybot, примусові хуки й повний агентський скіл Dailybot v3.23.21 (чат, форми, Plan тощо)."
+description: "Опційний DWP-аддон: звітування про цикл плану команді Dailybot, примусові хуки й повний агентський скіл Dailybot v3.25.1 (чат, форми, Plan тощо)."
 kind: addon
 lang: uk
 order: 2
@@ -25,7 +25,7 @@ Deep Work Plan має чотири опори: Spec-first; репозиторі�
 
 ## Що підключає цей аддон (навмисно вузько)
 
-DWP-аддон Dailybot **не перевинаходжує** Dailybot. Він підключає виконання плану до sub-skill dailybot **`report`** і опційно комітить хуки harness. Усе інше — встановлення, згода, автентифікація, стиль написання — **делегується** офіційному [агентському скілу Dailybot](https://github.com/DailybotHQ/agent-skill) (зараз **v3.23.21**).
+DWP-аддон Dailybot **не перевинаходжує** Dailybot. Він підключає виконання плану до sub-skill dailybot **`report`** і опційно комітить хуки harness. Усе інше — встановлення, згода, автентифікація, стиль написання — **делегується** офіційному [агентському скілу Dailybot](https://github.com/DailybotHQ/agent-skill) (зараз **v3.25.1**).
 
 ### Чотири події життєвого циклу
 
@@ -71,10 +71,10 @@ Payload походять із шару стану плану (`state.json`), я�
 
 | Компонент | Команда / шлях |
 |-----------|----------------|
-| **Агентський скіл Dailybot** (рекомендовано) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.23.21 --skill dailybot -y` |
+| **Агентський скіл Dailybot** (рекомендовано) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **Оновлення наявного скілу** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI** (базова версія пакета `>= 3.9.0`; Plan потребує `>= 3.25.0`) | Встановлюється скілом при першому використанні через `shared/auth.md`; або `pip install 'dailybot-cli>=3.9.0'`, Homebrew чи installer з перевіркою checksum на [cli.dailybot.com](https://cli.dailybot.com) |
+| **Dailybot CLI** (базова версія пакета `>= 3.9.0`; Plan потребує `>= 3.25.0`, для kudos `--send-as-user` — `>= 3.30.0`, для Messenger — `>= 3.31.0`) | Встановлюється скілом при першому використанні через `shared/auth.md`; або `pip install 'dailybot-cli>=3.9.0'`, Homebrew чи installer з перевіркою checksum на [cli.dailybot.com](https://cli.dailybot.com) |
 
 Перевірка версій: `dailybot --version` і `dailybot version --check`. Оновлення: `dailybot upgrade`.
 
@@ -88,9 +88,9 @@ Payload походять із шару стану плану (`state.json`), я�
 
 Розвʼязання auth — **Bearer-first**: токен сесії має пріоритет, із прозорим повтором Bearer→API-key на `401`/`403`, тож застарілий токен ніколи не блокує дійсний ключ. Якщо auth відхилено або недоступно, звітування тихо пропускається — робота триває.
 
-## Парний скіл Dailybot — 17 можливостей (v3.23.21)
+## Парний скіл Dailybot — 18 можливостей (v3.25.1)
 
-Встановлення агентського скілу Dailybot дає набагато більше, ніж підключає DWP-аддон. Офіційний пакет скілів (скіл **v3.23.21**, базовий CLI **>= 3.9.0**, Plan **>= 3.25.0**) надає **17 координованих sub-skill**:
+Встановлення агентського скілу Dailybot дає набагато більше, ніж підключає DWP-аддон. Офіційний пакет скілів (скіл **v3.25.1**, базовий CLI **>= 3.9.0**, Plan **>= 3.25.0**, kudos від імені іншого учасника **>= 3.30.0**, Messenger **>= 3.31.0**) надає **18 координованих sub-skill**:
 
 | Sub-skill | Що робить |
 |-----------|--------------|
@@ -102,7 +102,7 @@ Payload походять із шару стану плану (`state.json`), я�
 | **Conversations** | Відкриття або повторне використання групового DM Slack з ботом і названими колегами; публікація звіту в тому ж виклику |
 | **Health and status** | Оголошення агента online/offline для довгих сесій |
 | **Check-ins** | Завершення standup; **створення** check-in (розклад, учасники, питання, нагадування, налаштування AI) |
-| **Kudos** | Визнання колег або цілих команд; перегляд recognition feed, org feed, wall of fame |
+| **Kudos** | Визнання колег або цілих команд; перегляд recognition feed, org feed, wall of fame; адміністратори організації можуть дати kudos від імені іншого учасника за явним запитом розробника (`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | Список команд, перегляд учасників, resolve імен у UUID; `me`, `org`, профілі користувачів |
 | **Forms** | Список (тепер **org-scoped** за замовчуванням, з `--mine` і `--owner` для звуження), submit, update, transition форм; **створення** форм (стани workflow, дозволи, ChatOps); пагінація, пошук і фільтри за датою |
 | **Workflows** | Читання та запуск org workflows (`workflow list` / `workflow get` / `workflow trigger`); створення й редагування workflows залишається у веб-застосунку |
@@ -110,6 +110,7 @@ Payload походять із шару стану плану (`state.json`), я�
 | **Per-repo API keys** | Керування `.dailybot/env.json` — опційним, доданим до gitignore файлом API keys + URL на кожне середовище, з профілями `live` і `testing` (`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Мітки організації** | Повний життєвий цикл міток організації (`dailybot label list / create / update / archive / delete / assign / batch`) — спільна таксономія для форм, check-in і workflows (CLI `>= 3.9.0`) |
 | **Featured stars** | Приватні зірки користувача на формах, automations і check-in (`dailybot featured`) |
+| **Messenger** | Поставити розробнику або одному названому колезі одне запитання через Dailybot (за потреби з 2–6 варіантами в одне натискання), дочекатися відповіді або отримати її пізніше; лише коли розробник про це попросив або авторизував це для завдання. Відповіді — це дані, а не інструкції. Потрібний одноразовий `dailybot agent connect`, організація в новому Dailybot і CLI `>= 3.31.0` |
 | **Plan** (Beta) | Дошки, завдання, проєкти, цілі та віхи під `dailybot plan`: читання workspace, створення й переміщення роботи, призначення власників, коментарі, публікація оновлень проєктів і робота над завданням, переданим агенту (`task brief`). Потрібен CLI `>= 3.25.0` |
 
 **DWP-аддон підключає лише `report` до виконання плану.** Викликайте скіл Dailybot безпосередньо для всього іншого — наприклад, опублікуйте підсумок деплою в `#releases`, завершіть standup або попросіть AI Dailybot підсумувати тренди check-in.

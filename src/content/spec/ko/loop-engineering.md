@@ -29,7 +29,7 @@ lead가 사라지면 daemon은 승계 목록에서 처음으로 연결 가능한
 
 선택 사항인 `--brain`은 daemon 규칙으로 판단할 수 없는 경우에 전용 판단 에이전트를 시작합니다. brain은 닫힌 동작 목록에서만 선택합니다. daemon만 실제 행위자이며 허용된 선택을 검증해 실행합니다. 자유 형식 brain 텍스트를 실행하지 않습니다. 계획의 `autonomy` 블록도 brain을 허용해야 합니다.
 
-루프는 정체, 차단, lead 손실, 완료 및 대기열 결과 등의 계획 이벤트를 기록합니다. 선택적 `--notify` 통합을 사용하면 daemon이 설정된 알림기로 `plan-event-v1` 객체를 보냅니다. 팩의 Dailybot 알림기는 지원되는 이벤트를 팀 업데이트로 바꿉니다. 알림은 승인이나 계획 기록 변경이 아닙니다. 플릿 맵과 `herdr-peers fleet ui`는 여러 머신의 에이전트와 계획을 표시합니다. UI는 읽기 전용이며 계획 상태를 바꾸거나 에이전트를 프롬프트하지 않습니다. 자세한 내용은 [herdr-peers v2.2.2 autopilot](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/autopilot.md) 및 [프로토콜](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/protocol.md)을 참조하세요.
+루프는 정체, 차단, lead 손실, 완료 및 대기열 결과 등의 계획 이벤트를 기록합니다. 선택적 `--notify` 통합을 사용하면 daemon이 설정된 알림기로 `plan-event-v1` 객체를 보냅니다. 팩의 Dailybot 알림기는 지원되는 이벤트를 팀 업데이트로 바꿉니다. 알림은 승인이나 계획 기록 변경이 아닙니다. 플릿 맵과 `herdr-peers fleet ui`는 여러 머신의 에이전트와 계획을 표시합니다. UI는 읽기 전용이며 계획 상태를 바꾸거나 에이전트를 프롬프트하지 않습니다. 자세한 내용은 [herdr-peers v2.4.2 autopilot](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/autopilot.md) 및 [프로토콜](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/protocol.md)을 참조하세요.
 
 ## 2. `autonomy` 블록 (plan-contract/v8)
 
@@ -42,8 +42,16 @@ lead가 사라지면 daemon은 승계 목록에서 처음으로 연결 가능한
 | `notify` | 비어 있지 않은 대상 목록 | 대상 없음; 이벤트는 계속 기록 |
 | `brain` | 불리언 | `false`; brain이 계획에 작용할 수 없음 |
 | `queue` | `prompt-lead`, `launch`, `none` | `none`; 계획은 대기열에 없음 |
+| `appointment` | `allowed` \| `forbidden` | `forbidden`; lead를 임명할 수 없음 |
+| `successor_kinds` | 서로 다른 에이전트 종류 1–16개 | 모든 종류 |
 
 pane 주소는 Herdr의 정확한 형식을 사용합니다: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`. 머신 ID는 `-`로 시작할 수 없습니다. 설정은 프롬프트 대상, 이벤트 수신자, brain 허용 여부와 대기열 참여를 제한합니다. 승인 기준이나 게이트는 바꾸지 않습니다.
+
+블록이 없으면 모든 기본값이 적용됩니다: 사람이 resolver이고, lead만 프롬프트할 수 있는 pane이며, 아무것도 통지되지 않고, brain은 작용하지 않으며, 계획은 대기열에 들어가지 않고, 어느 lane도 lead로 임명되지 않으며, 모든 에이전트 종류가 lead를 승계할 수 있습니다.
+
+### 2.1. 승계가 아닌 리더십 정책
+
+계약은 리더십 **정책**만 기록합니다: lead를 임명할 수 있는지(`appointment`)와 후임 lead가 어떤 에이전트 종류로 실행될 수 있는지(`successor_kinds`; 사용할 수 있는 계정은 `scheduling.pool`)입니다. 계약이 pane이나 승계 목록을 담아서는 안 됩니다(MUST NOT). 지금 누가 lead인지와 누가 승계하는지는 herdr-peers lead 기록에 보관되는 런타임 사실입니다. `appointment: allowed`는 그 자체로는 아무것도 허가하지 않습니다. 임명에는 여전히 lead claim에 기록된 사람의 허가와 사람이 `--appoint`로 시작한 daemon이 필요합니다(§1.1). daemon은 계획 상태 보고서를 통해 두 필드를 모두 읽습니다([계획 상태](/ko/spec/plan-state#계획-상태-읽기-표면)).
 
 ## 3. 구조화된 차단
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. 루프가 할 수 있는 일
 
 brain을 포함한 루프는 `resolver: "lead"`로 표시된 차단만 lead에게 요청할 수 있습니다. 나머지는 사람을 기다립니다. v6/v7 계획은 `blocker` 이벤트 없이 `plan-snapshot/v6`을 유지하고(`blocker`는 `null`), 차단은 사람이 처리합니다。
+
+### 3.4. 정체 규칙(에이전트 측)
+
+계속 진행 프롬프트를 받는 lead나 lane은 — 자신의 루프, 자신의 lead 또는 daemon이 보낸 것이든 — 제자리에서 맴돌아서는 안 됩니다(MUST NOT). 각 프롬프트는 `--nudge`를 붙여 다음 행동 단계를 실행합니다([계획 상태](/ko/spec/plan-state#다음-행동-단계)). 이 단계는 같은 `journal_seq`에서 연속으로 받은 프롬프트를 세며, 저널이 조금이라도 진전되면 개수를 초기화합니다. 개수가 계약의 `autonomy.stall_budget`(없으면 3)에 닿으면 단계는 `stalled`로 답하고, 에이전트는 ledger를 통해 차단을 기록하고(§3.1: class, resolver, 한 줄의 `needs`) 멈춰야 합니다(MUST). 그러면 계획은 `blocked_human` 또는 `blocked_lead`로 읽히고, daemon은 그 계획에 프롬프트를 보내는 것을 멈춥니다. 별도의 stalled 상태는 없습니다. 차단이 곧 기록입니다. 에이전트가 차단을 기록할 수 없으면 daemon 자체의 프롬프트 상한이 마지막 안전선으로 남습니다.
+
+호스트 루프도 계속 진행 프롬프트입니다. Claude Code의 `/loop`가 발동할 때마다, Codex의 `/goal`이 한 턴 돌 때마다, `shared/loop.sh`가 에이전트 실행을 시작할 때마다 `--nudge`를 붙여 이 단계를 실행합니다. 호스트 루프는 단계의 `loop: stop`에서 끝나므로, daemon이 읽는 것과 같은 기록에서 멈춥니다.
+
 ## 4. 계획 대기열
 
 대기열은 `dwp-queue-v1` 스키마를 사용하는 `.dwp/queue.json`입니다. 팩만 씁니다. 승인 시 `create`가 추가하고, 사람 또는 lead가 계획 흐름에서 순서를 바꾸며, `execute`는 lead(주소 포함)를 확보할 때 `started`를 표시하고, 완료 시 `done`으로 표시합니다. `create` 또는 `refine`은 한 줄 메모와 함께 `skipped`로 표시할 수 있습니다. 항목에는 계획, 이미 대기열에 있는 계획을 가리키는 선택적 `after`, 상태, lead 및 시작 모드가 있습니다. `parallel: true`가 명시되지 않으면 저장소는 한 번에 하나의 계획만 실행합니다.

@@ -197,6 +197,18 @@ El bucle se detiene exactamente donde se detiene la autoridad del plan. Las clas
 
 Los inicios de sesión y las credenciales siguen siendo siempre acciones humanas. La persona inicia el daemon, concede el nombramiento o la reactivación de forma explícita y resuelve las necesidades que la autoridad registrada no puede cubrir. Para todo lo demás, se notifica a la persona en lugar de pedirle que vigile cada paso.
 
+## Bucles del host: un plan dentro del bucle de un solo agente
+
+El daemon no es la única forma de mantener un plan en marcha. Desde el paquete 8.1.0, un plan también se ejecuta hasta terminar dentro del bucle de un único agente:
+
+- **Claude Code `/loop`** (a ritmo propio) termina cuando el paso responde `loop: stop`.
+- **Codex `/goal`** solo se cumple con `done`.
+- **Cualquier CLI sin interfaz (headless)** se ejecuta a través de `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` o `ak run <kind> --pick --`. El script no añade ninguna opción de permisos; su código de salida indica por qué se detuvo (0, terminado; 3, bloqueado; 4, estancado; 5, tope de iteraciones; 6, desconocido).
+
+Cada turno envía el mismo aviso de bucle y cada turno ejecuta el paso de siguiente acción del plan, que nombra exactamente una acción y termina con `loop: continue` o `loop: stop`. El bucle se detiene por el veredicto del propio plan, nunca por la suposición del agente, y la regla de estancamiento registra un bloqueo en lugar de girar en vano. Con `done`, el agente ejecuta una sola vez el cierre del plan (recibo, exportación y Final Review).
+
+Qué se midió: un plan de dos tareas llegó hasta el final a través de `loop.sh` con `claude -p` en 34 s y con `codex exec` en 2 min 25 s, recibo, exportación y Final Review incluidos. El paquete 8.1.1 añade tres ejecuciones más hasta el final, cada una con su cierre: `cursor-agent -p` en 62 s, `ak run claude --pick` en 87 s y `agy -p` de Antigravity en 132 s. Una ejecución de la CLI de Gemini no llegó a `done`: la cuenta de prueba no pudo iniciar sesión, y `loop.sh` se detuvo y registró un bloqueo, tal como está diseñado. Las sesiones interactivas de `/loop` y `/goal` no se han medido.
+
 ## Trabajar sin el complemento
 
 Nada de esto es obligatorio. Sin Herdr, o con el complemento deshabilitado, el paquete se comporta como si el bucle no existiera: un plan se ejecuta en una sesión, se reanuda con `resume` desde su primera tarea abierta o se entrega a otro agente mediante un relevo coordinado por una persona. El contrato del plan, los bloqueos estructurados y la cabecera de `PROGRESS.md` funcionan igual, de modo que una persona u otro agente lee el mismo estado que habría leído el bucle.

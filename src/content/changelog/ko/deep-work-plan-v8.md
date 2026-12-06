@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill 릴리스 v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill 릴리스 v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Skill 릴리스 v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill 릴리스 v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Skill 릴리스 v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (v8 규범)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "사양 리더의 Loop engineering"
@@ -75,6 +83,14 @@ Deep Work Plan v8은 spec-first 개발, 에이전트 harness로서의 저장소,
 - **구조화 blocker.** blocker는 `journal-event/v8`의 `blocker` 이벤트이며 ledger helper를 통해서만 생성 및 해결됩니다. 작업, 이유, 한 줄의 `needs`, 필수 C1–C7 분류, 선택 resolver를 포함합니다. C1, C2, C5, C6에는 `resolver: lead`를 허용하지 않습니다. 루프는 계획이 직접 `resolver: lead`로 표시한 blocker만 리드에게 해결을 요청합니다. `state.json`은 활성 blocker와 파생된 `blocked` 상태를 담는 `plan-snapshot/v8`이 됩니다. `PROGRESS.md`는 목표, 현재 작업, 다음 행동, 필요 사항의 네 줄 헤더로 시작합니다.
 - **계획 큐.** `.dwp/queue.json`(`dwp-queue-v1`)은 패키지의 `shared/queue.py` 또는 사람만 씁니다. 승인 시 `create`가 계획을 추가하고 Herdr daemon은 큐를 읽기만 합니다. 큐에는 최대 64개 계획을 담고, 계획이 `parallel: true`를 설정하지 않으면 저장소마다 한 번에 하나씩 실행합니다. 손상된 큐도 수명 주기를 중단시키지 않습니다.
 
+## 릴리스 8.1.0: 호스트 루프
+
+릴리스 8.1.0은 추가 변경입니다. 이제 계획은 agent 하나의 자체 루프 안에서 완료까지 실행됩니다: Claude Code `/loop`, Codex `/goal`, 또는 `shared/loop.sh`를 통한 어떤 헤드리스 CLI든(`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). 매 턴 다음 행동 단계(`dwp-next-action/v1`)를 실행하며, 이 단계는 정확히 하나의 행동을 지정하고 `loop: continue` 또는 `loop: stop`으로 끝납니다. 정체 규칙은 제자리에서 맴도는 대신 blocker를 기록합니다. daemon은 `dwp-plan-status/v1`을 통해 계획을 읽고, `plan-contract/v8`에는 선택적 `tasks[].routing`, `autonomy.appointment`, `autonomy.successor_kinds`가 추가됩니다. 측정된 것: 작업 두 개짜리 계획이 `loop.sh`를 통해 `claude -p`로는 34 s에, `codex exec`으로는 2 min 25 s에 완료까지 실행되었습니다. 대화형 `/loop`와 `/goal` 세션은 측정되지 않았습니다. addon 설명자는 herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0, Dailybot v3.25.1을 고정합니다.
+
+## 릴리스 8.1.1: 무인 루프 수정
+
+릴리스 8.1.1은 루프 표면에 대한 독립 감사에서 나온 패치입니다. v8 계획은 보호된 마무리가 남아 있는 동안 더 이상 완료로 읽히지 않습니다. `plan_status`와 `next_action`은 완료 검사 하나를 공유합니다. 정체는 이제 진전 지문으로 측정되며, 이 지문은 `dwp-next-action/v1`의 추가 필드인 `progress`로 노출되므로, 거부와 실패한 gate 실행이 더 이상 진전처럼 보이지 않습니다. Herdr 밖에서는 `loop.sh` 실행마다 세션 식별자를 부여받아 다음 실행이 인계를 수락할 수 있고, 루프의 유휴 예산은 계획의 `autonomy.stall_budget`을 기본값으로 합니다. 완료까지 도달한 헤드리스 실행은 `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick`, Antigravity의 `agy -p`로 검증되었습니다. Gemini CLI 실행은 테스트 계정이 로그인할 수 없었기 때문에 주장되지 않습니다. agent 작성은 더 이상 추상 티어를 agent의 `model:`로 기록하지 않으며, verify는 그렇게 하는 agent에 대해 경고합니다. AI Diff Reviewer 설명자는 v3.4.1로 옮겨갑니다. 릴리스 8.1.2는 Dailybot 설명자만 바꾸며, 이 설명자는 같은 인터페이스와 18개 기능을 유지한 채 v3.25.2로 옮겨갑니다. 릴리스 8.1.3은 다음 행동 단계가 완료의 needs에서 한 번도 평가되지 않았거나 작업이 시작되기 전에 평가된 불변 조건을 지목하게 하고, 스케줄러의 준비 검사는 작업의 순위만 매기며 멈추는 지점은 authorize와 complete라고 명시합니다. 인터페이스 변경은 없습니다.
+
 v7의 마지막 릴리스는 **7.12.2**였습니다.
 
-설치된 skill 릴리스: **8.0.6**.
+설치된 skill 릴리스: **8.1.3**.

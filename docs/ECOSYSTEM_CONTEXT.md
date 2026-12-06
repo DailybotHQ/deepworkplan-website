@@ -19,19 +19,24 @@ reads `repositories/` (pinned by `tests/unit/lib/hub-isolation.test.ts`).
 ## Posture
 
 > **Dated snapshot:** This table records the pins in the checked-out source when it
-> was last updated (2026-11-19). Use
+> was last updated (2026-12-06). Use
 > `src/lib/ecosystem-pins.ts` and `/init.md` for the committed installation
 > state. This page is not a substitute for those pin surfaces.
 
 Versions are the release each surface pins today; the site may only claim a
 released tag (`tests/unit/lib/install-surface-pins.test.ts` guards the
-deepworkplan-skill pins). The pins last moved on 2026-11-19 with DWP 8.0.0: pack `v8.0.6`
-(DWP standard 8.0.0 — new plans default to `plan-contract/v8`, with the
+deepworkplan-skill pins). The pins last moved on 2026-12-06 with the ecosystem release wave: pack `v8.1.3`
+(DWP standard 8.0.0; 8.1.0 adds host loops — the read-only plan status
+surface `dwp-plan-status/v1` and the `dwp-next-action/v1` step — and
+8.1.1 closes the gaps an unattended loop could hit (guarded completion,
+a progress fingerprint for stalls, handoffs outside Herdr), 8.1.2
+moves the Dailybot descriptor to 3.25.2, and 8.1.3 makes next-action name
+unevaluated or stale invariants; new plans default to `plan-contract/v8`, with the
 `autonomy` block, structured blockers in `journal-event/v8` and
 `plan-snapshot/v8`, and the `dwp-queue-v1` plan queue written by
 `shared/queue.py`; v7, v6 and v5 plans keep their recorded generation; the
 7.x line ended at 7.12.2),
-herdr-peers `v2.2.2` (1.1.0 adds native debates, 1.2.x adds autopilot, an
+herdr-peers `v2.4.2` (1.1.0 adds native debates, 1.2.x adds autopilot, an
 optional daemon only a human starts; 1.3.0 adds the loop — `autopilot
 --loop` keeps every open plan running to its end on every machine — plus
 the fleet UI and the read-only `plans`/`fleet` verbs; 2.0.0 moves the
@@ -40,47 +45,56 @@ the autopilot brain, the plan queue; 2.0.2 accepts the trailing `--ask` of
 an ask-mode pick-v2 launch; 2.1.0 adds the fleet UI views, denies
 permissions the daemon cannot accept and reads the v8 blockers; 2.2.0 adds
 revive, `autopilot --loop --revive`; 2.2.1 refuses to start revive without
-coding-agents-kit 1.3.0 or later),
-coding-agents-kit `v1.5.2` (pick-v2: `ak pick --kinds` with per-kind model
+coding-agents-kit 1.3.0 or later; 2.3.0 adds `autopilot start --resume` and
+`autopilot resume`, so a human-started autopilot survives a restart, and
+moves the official Herdr skill pin to v0.9.5; 2.4.0 shows each agent's
+account and usage from `ak ps`, lists pending plans with no lead record in
+`plans --json`, `fleet` and `fleet ui`, and adds the opt-in start options
+`--handoff` and `--adopt`; 2.4.1 and 2.4.2 change no shipped behaviour),
+coding-agents-kit `v1.6.1` (pick-v2: `ak pick --kinds` with per-kind model
 override and `--json` launch contracts; `--model` as a head flag; `ak
 last`, and Herdr pane restore through `ak`; 1.4.0 adds `ak update`, the
 verified vendor updater, human-invoked only; 1.5.0 adds reported-only token
 metering and forces each CLI's ask mode under the opt-out; 1.5.1 keeps npm
-CLIs' native platform binaries and fails an install whose CLI cannot start; interface 1
+CLIs' native platform binaries and fails an install whose CLI cannot start; 1.6.0 adds `ak run --pick`
+with `--failover`, `ak fanout run|ls|clean`, `ak ps` (`sessions-v1`), a
+declared account pool, a model policy with `--class`, and the
+`run-envelope-v1` schema; 1.6.1 changes no runtime; interface 1
 unchanged),
-deepworkplan-vim `v1.1.1`,
-ai-diff-reviewer `v3.3.16` and agent-skill `v3.23.21`, with the pack, the
-reviewer and the Dailybot skill vendored at those tags. The pack `v8.0.6`
-addon descriptors record herdr-peers 2.2.1, coding-agents-kit 1.5.1,
-devcontainer-kit 1.4.4 and deepworkplan-vim 1.1.0; the site pins the later
-patches herdr-peers `v2.2.2`, coding-agents-kit `v1.5.2` and deepworkplan-vim
-`v1.1.1` (repository syncs to pack 8.0.6, no protocol, runtime or editor change). devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
+deepworkplan-vim `v1.1.2`,
+ai-diff-reviewer `v3.4.0` and agent-skill `v3.25.1`, with the pack, the
+reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.3`
+addon descriptors record herdr-peers 2.4.0, coding-agents-kit 1.6.0,
+devcontainer-kit 1.4.4, deepworkplan-vim 1.1.1, Dailybot 3.25.2 and AI Diff
+Reviewer 3.4.1; the site pins the later
+patches herdr-peers `v2.4.2`, coding-agents-kit `v1.6.1` and deepworkplan-vim
+`v1.1.2` (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change). devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
 1.5.0 and deepworkplan-vim 1.1.0 into its image and dogfoods pack 8.0.1; `v1.4.1`
 moves the image to herdr-peers 2.2.0 and dogfoods pack 8.0.2; 1.4.2 moves
 the `node-24` image to Node 24.22.3 and keeps herdr-peers' state on the state
-volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` moves the agents layer to coding-agents-kit 1.5.1 and the Dailybot CLI to 3.29.2.
+volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` moves the agents layer to coding-agents-kit 1.5.1 and the Dailybot CLI to 3.29.2; `v1.5.0` (interface 2 unchanged) moves the image to herdr-peers 2.4.1, coding-agents-kit 1.6.1, deepworkplan-vim 1.1.2 and the Dailybot CLI 3.29.6, keeps Herdr 0.9.5, and dogfoods pack 8.1.2.
 
 | Repository | Role | Visibility | Released tag the site pins | Where the site makes the claim | Consumed by this repo as |
 |------------|------|------------|----------------------------|--------------------------------|--------------------------|
-| deepworkplan-skill | Pack (source of truth for the methodology, spec and kit) | Public | `v8.0.6` | `/init.md`, `/quickstart`, kit pages, spec reader | Vendored skill `.agents/skills/deepworkplan/` (repo-adapted, refreshed only by a reviewed change) |
-| ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.3.16` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
-| agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.23.21` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
+| deepworkplan-skill | Pack (source of truth for the methodology, spec and kit) | Public | `v8.1.3` | `/init.md`, `/quickstart`, kit pages, spec reader | Vendored skill `.agents/skills/deepworkplan/` (repo-adapted, refreshed only by a reviewed change) |
+| ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.4.0` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
+| agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.25.1` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
 | cli | Consumer: the Dailybot CLI | Public | auto-release on merge | — | Reference production consumer of the full DWP stack (pack, every addon, dck container); **also owned by the Dailybot hub** |
-| devcontainer-kit | Addon (devcontainer): a reproducible dev container per repository, wired to Herdr and the host's accounts | Public | `v1.4.4` | `/kit/devcontainer`, `/init.md` | Documented only |
-| coding-agents-kit | Addon (agentkit): one `ak` command for every coding agent — accounts, quota, `ak pick`, headless runs | Public | `v1.5.2` | `/kit/agentkit`, `/init.md` | Documented only |
-| deepworkplan-vim | Addon (vim): the terminal editor for plans — plan browser, lanes view, Markdown viewer | Public | `v1.1.1` (the product page, the kit plate, `/init.md` and the installer mirror) | `/init.md`, the kit plate and `/kit/vim` | Documented and served (installer mirror) |
-| herdr-peers | Addon (herdr): ask an agent in another Herdr pane, on any machine, and get one authorized reply | Public | `v2.2.2` | `/kit/herdr`, `/init.md` | Vendored skill `.agents/skills/herdr-peers/` (pinned; moves only with the site's pin) |
+| devcontainer-kit | Addon (devcontainer): a reproducible dev container per repository, wired to Herdr and the host's accounts | Public | `v1.5.0` | `/kit/devcontainer`, `/init.md` | Documented only |
+| coding-agents-kit | Addon (agentkit): one `ak` command for every coding agent — accounts, quota, `ak pick`, headless runs | Public | `v1.6.1` | `/kit/agentkit`, `/init.md` | Documented only |
+| deepworkplan-vim | Addon (vim): the terminal editor for plans — plan browser, lanes view, Markdown viewer | Public | `v1.1.2` (the product page, the kit plate, `/init.md` and the installer mirror) | `/init.md`, the kit plate and `/kit/vim` | Documented and served (installer mirror) |
+| herdr-peers | Addon (herdr): ask an agent in another Herdr pane, on any machine, and get one authorized reply | Public | `v2.4.2` | `/kit/herdr`, `/init.md` | Vendored skill `.agents/skills/herdr-peers/` (pinned; moves only with the site's pin) |
 
 ## Stable interfaces (1.0)
 
 The products move from 0.x to **1.0.0** once their public interface is stable:
 from then on an incompatible change ships only in a new major version, and
-additions arrive in minor versions. herdr-peers `v2.2.2` (CLI verbs, exit
+additions arrive in minor versions. herdr-peers `v2.4.2` (CLI verbs, exit
 codes, protocol 1, the `lanes-v1` and `lead-v1` contracts),
-coding-agents-kit `v1.5.2` (the `ak` command surface, interface 1, the JSON
-schemas), deepworkplan-vim `v1.1.1` (installer, addon surface, editor
-commands, `dwpvim.json`, keybindings) and devcontainer-kit `v1.4.4` (the `dck`
+coding-agents-kit `v1.6.1` (the `ak` command surface, interface 1, the JSON
+schemas), deepworkplan-vim `v1.1.2` (installer, addon surface, editor
+commands, `dwpvim.json`, keybindings) and devcontainer-kit `v1.5.0` (the `dck`
 verbs, flags and exit codes, the `dck.toml`, host-profile and doctor schemas,
 interface 2, the render contract) are released; each 1.0.0 changes no
 behavior from its last 0.x release beyond what its CHANGELOG lists. The pack,
@@ -117,7 +131,7 @@ something that already exists:
 
 An orchestrator plan in this hub sequences those steps; see
 [Cross-project standards](CROSS_PROJECT_STANDARDS.md#orchestrator-plans).
-With coding-agents-kit `v1.5.2` and herdr-peers `v2.2.2` its lanes hand work on
+With coding-agents-kit `v1.6.1` and herdr-peers `v2.4.2` its lanes hand work on
 before an account runs out and the leadership survives the lead
 ([Swarm autonomy](https://deepworkplan.com/methodology/07-swarm-autonomy)).
 

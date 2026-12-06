@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) puts coding agents in panes, on your machine and on machines it reaches over SSH. This addon lets a Deep Work Plan use those agents as **peers**: a plan can hand a bounded task to an agent in another pane, receive exactly one authorized reply, and keep a record of the exchange.
 
-It is an optional addon of **DWP v8** (pack `v8.0.6`). The methodology works the same without it: with the addon absent or disabled, every task runs in the current session, exactly as before.
+It is an optional addon of **DWP v8** (pack `v8.1.3`). The methodology works the same without it: with the addon absent or disabled, every task runs in the current session, exactly as before.
 
 Deep Work Plan has four pillars: spec-first plans, the repository as the harness, loop engineering, and measured efficiency. Addons and integrations can extend the harness and loop; the methodology works on its own.
 
@@ -20,11 +20,11 @@ Deep Work Plan has four pillars: spec-first plans, the repository as the harness
 
 ## What it integrates
 
-The addon is a thin integrator. The work is done by **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, a standalone MIT skill pinned at **`v2.2.2`** that is useful without Deep Work Plan. It defines what Herdr itself leaves open: who may answer, how the answer finds its way back across machines, how two agents avoid answering each other forever, and where the record of "I asked, it answered" lives.
+The addon is a thin integrator. The work is done by **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, a standalone MIT skill pinned at **`v2.4.2`** that is useful without Deep Work Plan. It defines what Herdr itself leaves open: who may answer, how the answer finds its way back across machines, how two agents avoid answering each other forever, and where the record of "I asked, it answered" lives.
 
 | Item | Value |
 |---|---|
-| Product | `DailybotHQ/herdr-peers`, tag `v2.2.2`, protocol 2 |
+| Product | `DailybotHQ/herdr-peers`, tag `v2.4.2`, protocol 2 |
 | Registry key | `herdr` in `.dwp/config.json` |
 | Transport | interactive: a peer in a Herdr pane |
 | Provides | `subagents`, `cancel_children` |
@@ -37,8 +37,8 @@ The addon is a thin integrator. The work is done by **[herdr-peers](https://gith
 Install herdr-peers and Herdr's official skill, which it depends on. Every machine whose agents should answer needs the skill too.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.2.2 --skill herdr-peers -g -y
-npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.3 --skill herdr -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
 Requirements: Herdr 0.9.1 or newer, `bash`, and `python3` 3.9 or newer (standard library only). Onboarding offers the addon and records your answer in the addon registry; it is never enabled without consent.
@@ -64,7 +64,7 @@ herdr-peers does not authenticate the sender: the `from=` field in a stamp is a 
 
 ## Containers and the host
 
-With the [devcontainer](/kit/devcontainer) addon on devcontainer-kit `v1.4.4`, every dck container ships herdr-peers and joins the mesh at `dck up`: its agents can ask agents on the host, in the other containers and in the host's other loopback containers, and get the reply back. `dck setup` installs a verified herdr-peers on the host, so host agents reply too. The host listener and the extra keys that let other containers in are your decisions in the kit's host profile; this addon never sets them. Since herdr-peers (`v0.2.3`), each machine keeps its own state (`$XDG_STATE_HOME/herdr-peers/<server>/`), so a checkout shared by the host and a container no longer mixes their records, and since devcontainer-kit (`v0.3.3`) the container exports `HERDR_PEERS_SELF` itself, so Codex agents inside reach other machines with no hand step.
+With the [devcontainer](/kit/devcontainer) addon on devcontainer-kit `v1.5.0`, every dck container ships herdr-peers and joins the mesh at `dck up`: its agents can ask agents on the host, in the other containers and in the host's other loopback containers, and get the reply back. `dck setup` installs a verified herdr-peers on the host, so host agents reply too. The host listener and the extra keys that let other containers in are your decisions in the kit's host profile; this addon never sets them. Since herdr-peers (`v0.2.3`), each machine keeps its own state (`$XDG_STATE_HOME/herdr-peers/<server>/`), so a checkout shared by the host and a container no longer mixes their records, and since devcontainer-kit (`v0.3.3`) the container exports `HERDR_PEERS_SELF` itself, so Codex agents inside reach other machines with no hand step.
 
 ## Herdr or agentkit
 
@@ -139,6 +139,10 @@ Release v2.1.0 keeps protocol 2. `fleet ui` adds `Attention`, `Active`, `Waiting
 Release v2.2.0 keeps protocol 2 and adds **revive** (`autopilot --loop --revive`); the human starting the daemon with it is the grant. A plan on this machine whose lead is gone, or at a usage limit that resets more than 30 minutes away, and whom no successor or lane can take over gets one fresh agent: an account with quota from `ak pick`, in ask mode, in a workspace that starts in the plan's checkout. The daemon gives it a one-time ticket that alone allows `lead takeover --reason revive`; the new lead then runs `lead verify` and resumes the plan. A stalled plan whose lead is still live is never taken over: that lead is asked once to `lead handover` to the fresh agent. Caps: one revive per plan per 6 hours, two per plan, and two an hour across the fleet, kept across daemon restarts. The old pane is never closed or keyed. Each revive sends one `plan_revived` event to `--notify`, and `fleet ui` marks the lead as revived. A 2.0 or 2.1 receiver refuses the revive record (fail closed). The daemon also keeps a sanitized copy of any screen it could not recognise, with secrets and key blocks removed, so it can be added as a test case; `autopilot status` shows how many it holds.
 
 Release v2.2.1 keeps protocol 2 with no wire change. `autopilot --loop --revive` now refuses to start when coding-agents-kit is missing or older than 1.3.0, the same fail-closed check as `--brain`, instead of spending the revive caps on failed launches; the daemon launches the brain and revived agents only through `ak` (`ak pick`, ask mode), never the bare CLI.
+
+Release v2.3.0 keeps protocol 2. `herdr-peers autopilot start … --resume` records the human's start (its options and the helper's settings) in a private file, and `herdr-peers autopilot resume` starts the same autopilot again when it is not running, so one line in a shell startup file brings it back after a reboot or a Herdr restart. `resume` takes no option and never rewrites the record; `autopilot stop`, or a later `start` without `--resume`, forgets it. herdr-peers installs no login item. The official Herdr skill pin moves to `v0.9.5`.
+
+Release v2.4.0 keeps protocol 2; every new field is additive. With coding-agents-kit 1.6.0 or later, whose `ak ps --json` answers `sessions-v1`, each agent started through `ak` carries its account on the map: `herdr-peers fleet` prints it and `fleet ui` shows the share of usage left, marks low and critical readings, and lists a fresh critical one under Attention. Profile names never leave their machine, and without the kit the account is unknown rather than unlimited. `herdr-peers plans --json` gains a `pending` list of open or blocked plans changed in the last 14 days that no lead record names, and `fleet` and `fleet ui` show them; the scan is read-only and bounded. Two new start options, each the human's grant, extend the loop: `--handoff` hands the work of an agent whose account is close to its limit to one fresh agent on another account, through a checked handoff file whose content never enters a prompt, record or log; `--adopt` asks the single idle agent of an approved, begun pending plan to claim its lead, or launches one fresh agent through `ak pick` for an orphaned plan. Both are capped together with revives, and no peer message can request a handoff, adoption or launch. Releases v2.4.1 and v2.4.2 change no shipped behaviour; they move the repository's own tooling to the wave's pack and reviewer releases.
 
 ## Notes
 

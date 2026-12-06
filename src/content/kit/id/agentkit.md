@@ -10,7 +10,7 @@ order: 8
 
 Setiap coding agent terminal memiliki flag sendiri untuk melanjutkan sesi, caranya sendiri untuk memisahkan akun kedua, mode headless-nya sendiri, dan sakelarnya sendiri untuk melewati prompt izin. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** menyatukan semuanya di bawah satu permukaan perintah: `ak <kind> [@profile]`.
 
-Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.0.6`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
+Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.1.3`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
 
 Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harness, loop engineering, dan efisiensi terukur. Addon dan integrasi dapat memperluas harness dan loop; metodologinya tetap berfungsi sendiri.
 
@@ -43,7 +43,7 @@ ak setup verify            # pemeriksaan berurutan, masing-masing dengan perinta
 
 ## Beberapa agen, beberapa akun
 
-Skill `agentkit-orchestrate` (`ak --skill orchestrate`) mengajarkan agen untuk menyebarkan pekerjaan ke beberapa agen, akun, dan vendor: satu `ak usage` sebelum batch, `ak pick --count N` untuk memilih akun, satu agen delegasi per akun, gate milik repositori itu sendiri pada setiap hasil, dan failover ke akun berikutnya ketika satu akun mencapai batas. Kit ini mengamati, menghitung, dan menjalankan; ia tidak pernah menjadwalkan. Lead — Anda, atau agen yang Anda minta — yang memutuskan, hanya menggunakan akun Anda sendiri dan dalam batas ketentuan setiap vendor.
+Skill `agentkit-orchestrate` (`ak --skill orchestrate`) mengajarkan agen untuk menyebarkan pekerjaan ke beberapa agen, akun, dan vendor. Sejak kit 1.6.0, skill ini memakai dua perintah alih-alih loop manual: `ak run <kind> --pick --failover N` menjalankan satu agen delegasi headless pada akun yang disebut `ak pick` dan berpindah ke akun lain (atau, dengan `--fallback`, ke kind lain) hanya ketika percobaan tidak pernah dimulai atau pembacaan penggunaan terbaru menunjukkan akun itu sudah habis; `ak fanout run --tasks FILE` menjalankan N tugas sebagai N lane, masing-masing di worktree git sendiri pada branch baru, dan mencetak satu hasil `fanout-v1`. Gate milik repositori itu sendiri tetap memeriksa setiap hasil. `ak fanout` tidak pernah melakukan merge, push, atau rebase, dan `ak fanout clean` mempertahankan pekerjaan yang belum di-commit dan commit yang belum di-merge kecuali diperintahkan lain. Kit ini mengamati, menghitung, dan menjalankan; ia tidak pernah menjadwalkan. Lead — Anda, atau agen yang Anda minta — yang memutuskan, hanya menggunakan akun Anda sendiri dan dalam batas ketentuan setiap vendor.
 
 Untuk lane interaktif yang panjang, setiap lane berjalan di panel [Herdr](/kit/herdr) pada akunnya sendiri. Bab metodologi [Menjalankan banyak agent](/methodology/06-orchestration) menjelaskan model lengkapnya: lead dan lane-nya, akun yang dipilih berdasarkan sisa kuota, koordinasi herdr-peers, serta satu branch dan satu rilis per repositori; [Otonomi swarm](/id/methodology/07-swarm-autonomy) menambahkan pemeriksaan kapasitas, handoff, dan suksesi lead.
 
@@ -67,15 +67,15 @@ Pekerjaan hanya berpindah di antara akun yang Anda deklarasikan untuk rencana, d
 ## Instalasi
 
 ```bash
-git clone --branch v1.5.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.5.2`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
+Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.6.1`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.5.2`, antarmuka 1 |
+| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, antarmuka 1 |
 | Kunci registri | `agentkit` di `.dwp/config.json` |
 | Transport | headless: satu `ak run` per agen delegasi di dalam worktree git khusus |
 | Menyediakan | `subagents`, `cancel_children`, `model_routing` |
@@ -98,6 +98,20 @@ Saat `--ask` atau `AGENTKIT_PERMISSIONS=ask` aktif, `ak` kini memaksakan mode as
 ## Mulai coding-agents-kit 1.5.1 (antarmuka 1)
 
 Ini rilis patch; bentuk `ak doctor --json` tidak berubah. `ak install` dan `ak update` kini memasang CLI npm dengan `--include=optional`, sehingga Codex tetap memiliki biner native untuk tiap platform. CLI yang terpasang harus bisa berjalan (`--version` keluar dengan 0, diuji tanpa variabel kunci); jika tidak, `ak` memasangnya ulang satu kali, lalu melaporkan pemasangan gagal beserta galat dari CLI itu sendiri. `ak doctor` menandai CLI yang ditemukan tetapi tidak berjalan dan menyebutkan cara perbaikannya.
+
+## Mulai coding-agents-kit 1.6.0 (antarmuka 1)
+
+Setiap perubahan bersifat aditif; tanpa flag baru, envelope `ak run`, argv yang diterima setiap CLI, dan kode keluarnya tidak berubah.
+
+- **`ak run --pick`** memilih akunnya sendiri, dengan `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` untuk lease per percobaan, dan `--exclude @profile`. Ia hanya berpindah ketika `--cwd` adalah work tree git yang dibiarkan persis seperti semula; kegagalan biasa atau timeout tidak pernah dicoba ulang.
+- **`ak fanout run|ls|clean`** menjalankan N tugas sebagai N lane paralel di worktree masing-masing dan mencetak satu hasil `fanout-v1`.
+- **`ak ps [--all] [--json]`** mendaftar sesi interaktif yang sedang berjalan beserta akun yang dipakai masing-masing (`sessions-v1`), tanpa menanyai vendor; herdr-peers 2.4.0 membacanya untuk menampilkan akun dan penggunaan di peta armadanya.
+- **Pool akun yang dideklarasikan**: `--only @a,@b` atau `AGENTKIT_POOL` menjaga setiap pilihan, termasuk failover, tetap di dalam profil tersebut.
+- **Kebijakan model** di `~/.config/agentkit/models.toml` menetapkan model default per kind atau CLI, model per kelas tugas (`--class reasoning|execution`), daftar tolak, dan batas versi minimum. Kebijakan ini menolak dengan kode keluar 2 dan tidak pernah mengganti dengan model lain; tanpa file itu tidak ada yang berubah.
+- `ak usage` tetap menampilkan pembacaan terakhir yang diketahui dari akun yang saat ini tidak dapat dibacanya, diredupkan dan diberi tanggal, dan tidak pernah memakainya untuk memilih akun.
+- Skema baru `sessions-v1`, `fanout-v1`, dan `run-envelope-v1`; kunci opsional `last_known` di `usage-v1` dan `class` di `pick-v2`.
+
+Kit v1.6.1 adalah rilis pemeliharaan tanpa perubahan runtime.
 
 ## Otonomi secara default, dengan opt-out yang selalu menang
 

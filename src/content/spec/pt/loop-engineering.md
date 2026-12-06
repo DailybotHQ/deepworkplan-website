@@ -29,7 +29,7 @@ Se o lead desaparecer, o daemon pede ao primeiro sucessor acessível listado que
 
 O `--brain` opcional inicia um agente de decisão dedicado aos casos que as regras do daemon não resolvem. Ele só pode escolher ações de uma lista fechada. O daemon continua sendo o único ator: valida uma escolha permitida e executa a ação; nunca executa texto livre do brain. O bloco `autonomy` do plano também precisa permitir o brain.
 
-O ciclo registra eventos do plano, como estagnação, bloqueios, perda do lead, conclusão e resultados da fila. Com a integração opcional `--notify`, o daemon envia um objeto `plan-event-v1` ao notificador configurado; o notificador Dailybot do pacote transforma eventos compatíveis em atualizações para a equipe. Uma notificação não aprova trabalho nem altera o registro do plano. O mapa da frota e `herdr-peers fleet ui` mostram agentes e planos em várias máquinas. A interface é somente leitura: não altera estado nem avisa agentes. O comportamento marcado está documentado em [autopilot do herdr-peers v2.2.2](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/autopilot.md) e no [protocolo](https://github.com/DailybotHQ/herdr-peers/blob/v2.2.2/skills/herdr-peers/protocol.md).
+O ciclo registra eventos do plano, como estagnação, bloqueios, perda do lead, conclusão e resultados da fila. Com a integração opcional `--notify`, o daemon envia um objeto `plan-event-v1` ao notificador configurado; o notificador Dailybot do pacote transforma eventos compatíveis em atualizações para a equipe. Uma notificação não aprova trabalho nem altera o registro do plano. O mapa da frota e `herdr-peers fleet ui` mostram agentes e planos em várias máquinas. A interface é somente leitura: não altera estado nem avisa agentes. O comportamento marcado está documentado em [autopilot do herdr-peers v2.4.2](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/autopilot.md) e no [protocolo](https://github.com/DailybotHQ/herdr-peers/blob/v2.4.2/skills/herdr-peers/protocol.md).
 
 ## 2. O bloco `autonomy` (plan-contract/v8)
 
@@ -42,8 +42,16 @@ O objeto opcional de nível superior `autonomy` é fechado: chaves desconhecidas
 | `notify` | Lista não vazia de destinos | Nenhum destino; o ciclo ainda registra eventos |
 | `brain` | Booleano | `false`; nenhum brain pode agir neste plano |
 | `queue` | `prompt-lead`, `launch` ou `none` | `none`; o plano não está na fila |
+| `appointment` | `allowed` \| `forbidden` | `forbidden`; nenhum lead pode ser nomeado |
+| `successor_kinds` | 1–16 tipos distintos de agente | Qualquer tipo |
 
 Um endereço de painel usa o formato exato de Herdr: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`. O ID da máquina não pode começar com `-`. Esses valores limitam quem pode receber avisos e eventos, se um brain pode agir e como o plano participa de uma fila. Eles não alteram critérios de aceitação nem gates.
+
+Um bloco ausente significa todos os padrões: a pessoa é o resolver, o lead é o único painel que pode receber avisos, ninguém é notificado, nenhum brain age, o plano não está na fila, nenhuma lane é nomeada lead e qualquer tipo de agente pode sucedê-lo.
+
+### 2.1. Política de liderança, não sucessão
+
+O contrato declara apenas a **política** de liderança: se um lead pode ser nomeado (`appointment`) e com quais tipos de agente um lead sucessor pode rodar (`successor_kinds`; as contas que ele pode usar são `scheduling.pool`). Ele NÃO DEVE conter painéis nem uma lista de sucessão: quem lidera agora e quem sucede são fatos de runtime guardados no registro de lead do herdr-peers. `appointment: allowed` não concede nada por si só; a nomeação ainda exige a concessão registrada da pessoa na reivindicação de lead e um daemon iniciado por uma pessoa com `--appoint` (§1.1). Um daemon lê os dois campos por meio do relatório de status do plano ([Estado do plano](/pt/spec/plan-state#a-superfície-de-leitura-do-status-do-plano)).
 
 ## 3. Bloqueios estruturados
 
@@ -81,6 +89,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. O que o ciclo pode fazer
 
 O ciclo, inclusive brain, só pede ao lead que resolva bloqueio marcado `resolver: "lead"`; os demais aguardam a pessoa. v6/v7 não registram `blocker` e mantêm `plan-snapshot/v6` com `blocker` nulo; seus bloqueios cabem à pessoa.
+
+### 3.4. A regra de estagnação (lado do agente)
+
+Um lead ou uma lane que recebe avisos de continuação — os do próprio ciclo, os do seu lead ou os de um daemon — NÃO DEVE girar em falso. Cada aviso executa a etapa de próxima ação com `--nudge` ([Estado do plano](/pt/spec/plan-state#a-etapa-de-próxima-ação)), que conta avisos consecutivos no mesmo `journal_seq`; qualquer progresso do journal zera a contagem. Quando a contagem atinge o `autonomy.stall_budget` do contrato (ausente: 3), a etapa responde `stalled`, e o agente DEVE registrar um bloqueio por meio do ledger (§3.1: classe, resolver, `needs` em uma linha) e parar. O plano passa então a ser lido como `blocked_human` ou `blocked_lead`, e um daemon para de avisá-lo. Não existe um estado estagnado separado: o bloqueio é o registro. Quando o agente não consegue registrar um, o limite próprio de avisos do daemon continua sendo a rede de segurança.
+
+Os ciclos do host também são avisos de continuação. Cada disparo do `/loop` do Claude Code, cada turno do `/goal` do Codex e cada execução de agente iniciada por `shared/loop.sh` roda a etapa com `--nudge`; o ciclo do host termina no `loop: stop` da etapa, de modo que um ciclo do host para no mesmo registro que um daemon lê.
+
 ## 4. A fila de planos
 
 A fila é `.dwp/queue.json`, schema `dwp-queue-v1`. Só o pacote escreve: `create` acrescenta um plano quando aprovado; a pessoa ou o lead reordenam pelo fluxo do plano; `execute` marca `started` ao reivindicar o lead (com seu endereço); a finalização marca `done`; `create` ou `refine` podem marcar `skipped` com uma nota de uma linha. Cada item contém plano, dependência `after` opcional que nomeia um plano já enfileirado, estado, lead e modo de início. Um repositório executa um plano por vez, a menos que a fila defina explicitamente `parallel: true`.

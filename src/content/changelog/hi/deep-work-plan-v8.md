@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill रिलीज़ v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill रिलीज़ v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Skill रिलीज़ v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill रिलीज़ v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Skill रिलीज़ v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (v8 का मानक दस्तावेज़)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "विशिष्टता रीडर में Loop engineering"
@@ -75,6 +83,14 @@ Deep Work Plan v8 चार विचारों को जोड़ता ह�
 - **संरचित blockers.** Blocker `journal-event/v8` का `blocker` event है, जिसे केवल ledger helper से बनाया और हल किया जाता है। इसमें task, कारण, एक पंक्ति `needs`, आवश्यक C1–C7 class और वैकल्पिक resolver शामिल हैं। C1, C2, C5 और C6 के लिए `resolver: lead` अस्वीकृत है; loop केवल उसी blocker पर lead से समाधान माँगता है जिसे योजना ने स्वयं `resolver: lead` चिह्नित किया हो। `state.json` सक्रिय blocker और व्युत्पन्न `blocked` स्थिति वाला `plan-snapshot/v8` बन जाता है; `PROGRESS.md` चार-पंक्ति header से शुरू होता है: लक्ष्य, वर्तमान task, अगली कार्रवाई और ज़रूरतें।
 - **योजना कतार।** `.dwp/queue.json` (`dwp-queue-v1`) केवल पैक का `shared/queue.py` या मानव लिख सकता है; अनुमोदन पर `create` योजना जोड़ता है और Herdr daemon केवल पढ़ता है। कतार में अधिकतम 64 योजनाएँ होती हैं और हर रिपॉज़िटरी में एक समय में एक योजना चलती है, जब तक योजना `parallel: true` न सेट करे। खराब कतार जीवनचक्र को बाधित नहीं करती।
 
+## रिलीज़ 8.1.0: host loops
+
+रिलीज़ 8.1.0 केवल जोड़ती है। अब कोई योजना एक ही एजेंट के अपने loop के भीतर पूरी होने तक चलती है: Claude Code `/loop`, Codex `/goal`, या `shared/loop.sh` के माध्यम से कोई भी headless CLI (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`)। हर turn अगली-कार्रवाई चरण (`dwp-next-action/v1`) चलाता है, जो ठीक एक कार्रवाई बताता है और `loop: continue` या `loop: stop` पर समाप्त होता है; ठहराव नियम चक्कर लगाते रहने के बजाय एक blocker दर्ज करता है। Daemon योजनाओं को `dwp-plan-status/v1` से पढ़ता है, और `plan-contract/v8` में वैकल्पिक `tasks[].routing`, `autonomy.appointment` और `autonomy.successor_kinds` जुड़ते हैं। मापा गया: दो tasks वाली एक योजना `loop.sh` के माध्यम से `claude -p` के साथ 34 s में और `codex exec` के साथ 2 min 25 s में पूरी हुई; इंटरैक्टिव `/loop` और `/goal` सत्र मापे नहीं गए। Addon descriptors herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 और Dailybot v3.25.1 pin करते हैं।
+
+## रिलीज़ 8.1.1: बिना निगरानी वाले loop के सुधार
+
+रिलीज़ 8.1.1 loop सतहों के एक स्वतंत्र ऑडिट से निकला patch है। अब कोई v8 योजना तब पूर्ण नहीं दिखती जब उसका guarded closure अभी बाकी हो; `plan_status` और `next_action` एक ही पूर्णता जाँच साझा करते हैं। ठहराव अब एक progress fingerprint से मापा जाता है, जो `dwp-next-action/v1` के अतिरिक्त `progress` field के रूप में उपलब्ध है, इसलिए अस्वीकृतियाँ और विफल gate runs अब प्रगति जैसे नहीं दिखते। Herdr के बाहर हर `loop.sh` run को एक session पहचान मिलती है, ताकि अगला run handoff स्वीकार कर सके, और loop का निष्क्रिय बजट default रूप से योजना के `autonomy.stall_budget` पर रहता है। पूरी होने तक चले headless runs `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` और Antigravity के `agy -p` के साथ सत्यापित किए गए; Gemini CLI run का दावा नहीं किया जाता, क्योंकि परीक्षण खाता sign in नहीं कर सका। Agent authoring अब abstract tier को एजेंट के `model:` के रूप में नहीं लिखता, और verify ऐसा करने वाले एजेंट पर चेतावनी देता है। AI Diff Reviewer descriptor v3.4.1 पर जाता है। रिलीज़ 8.1.2 केवल Dailybot descriptor बदलती है, जो उसी interface और 18 क्षमताओं के साथ v3.25.2 पर जाता है। रिलीज़ 8.1.3 अगली-कार्रवाई चरण से, किसी पूर्णता की ज़रूरतों में, ऐसा invariant बताने को कहती है जिसका कभी मूल्यांकन नहीं हुआ या task शुरू होने से पहले हुआ था, और स्पष्ट करती है कि scheduler की ready जाँच केवल tasks को क्रम देती है, जबकि authorize और complete ही रुकने के बिंदु हैं; कोई interface परिवर्तन नहीं।
+
 v7 की अंतिम रिलीज़ **7.12.2** थी।
 
-इंस्टॉल किए गए skill की रिलीज़: **8.0.6**.
+इंस्टॉल किए गए skill की रिलीज़: **8.1.3**.

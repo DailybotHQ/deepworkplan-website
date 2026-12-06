@@ -197,6 +197,18 @@ Vòng lặp dừng đúng nơi quyền hạn của kế hoạch dừng. Các l�
 
 Đăng nhập và thông tin xác thực luôn là việc của con người. Con người khởi động daemon, cấp quyền chỉ định hoặc revive một cách tường minh, và giải quyết những nhu cầu mà quyền hạn đã ghi không đáp ứng được. Với mọi thứ khác, con người được thông báo thay vì phải trông chừng từng bước.
 
+## Vòng lặp của host: kế hoạch bên trong vòng lặp của một agent
+
+Daemon không phải cách duy nhất để giữ cho kế hoạch tiến triển. Từ gói 8.1.0, một kế hoạch cũng chạy đến khi xong ngay trong vòng lặp riêng của một agent:
+
+- **Claude Code `/loop`** (tự điều nhịp) kết thúc khi bước trả lời `loop: stop`.
+- **Codex `/goal`** chỉ đạt khi có `done`.
+- **Mọi CLI headless** chạy qua `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` hoặc `ak run <kind> --pick --`. Script không thêm cờ cấp quyền nào; mã thoát của nó cho biết lý do dừng (0 xong, 3 bị chặn, 4 đình trệ, 5 chạm giới hạn số vòng, 6 không xác định).
+
+Mỗi lượt gửi cùng một lời nhắc vòng lặp, và mỗi lượt chạy bước hành động tiếp theo của kế hoạch, bước này nêu đúng một hành động và kết thúc bằng `loop: continue` hoặc `loop: stop`. Vòng lặp dừng theo phán quyết của chính kế hoạch, không bao giờ theo phỏng đoán của agent, và quy tắc đình trệ ghi lại một trở ngại thay vì quay vòng vô ích. Khi có `done`, agent chạy phần hoàn tất của kế hoạch một lần (biên nhận, xuất, Final Review).
+
+Những gì đã được đo: một kế hoạch hai task chạy đến khi xong qua `loop.sh` với `claude -p` trong 34 giây và với `codex exec` trong 2 phút 25 giây, bao gồm biên nhận, xuất và Final Review. Gói 8.1.1 bổ sung ba lần chạy đến khi xong, mỗi lần kèm phần hoàn tất: `cursor-agent -p` trong 62 giây, `ak run claude --pick` trong 87 giây và `agy -p` của Antigravity trong 132 giây. Một lần chạy Gemini CLI không đến được trạng thái xong: tài khoản thử nghiệm không đăng nhập được, và `loop.sh` đã dừng và ghi lại một trở ngại, đúng như thiết kế. Các phiên tương tác `/loop` và `/goal` chưa được đo.
+
 ## Làm việc không có addon
 
 Không điều nào ở đây là bắt buộc. Không có Herdr, hoặc khi addon bị tắt, gói skill hoạt động như thể vòng lặp không tồn tại: một kế hoạch được thực thi trong một phiên, tiếp tục bằng `resume` từ task đang mở đầu tiên, hoặc được giao cho agent khác qua bàn giao do con người điều phối. Hợp đồng kế hoạch, các trở ngại có cấu trúc và phần tiêu đề của `PROGRESS.md` hoạt động theo cùng cách, nên con người hoặc agent khác đọc cùng trạng thái mà vòng lặp lẽ ra đã đọc.

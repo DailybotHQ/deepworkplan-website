@@ -1,6 +1,6 @@
 ---
 title: Dailybot
-description: "可选 DWP 附加组件：向 Dailybot 团队报告计划生命周期，可选钩子强制层，以及完整的 Dailybot 代理技能 v3.23.21（聊天、表单、Plan 等）。"
+description: "可选 DWP 附加组件：向 Dailybot 团队报告计划生命周期，可选钩子强制层，以及完整的 Dailybot 代理技能 v3.25.1（聊天、表单、Plan 等）。"
 kind: addon
 lang: zh
 order: 2
@@ -25,7 +25,7 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 
 ## 此附加组件接入的内容（刻意保持精简）
 
-DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连接到 dailybot **`report`** 子技能，并可选择提交 harness 钩子。其余一切——安装、同意、认证、书写风格——均**延后**至官方 [Dailybot 代理技能](https://github.com/DailybotHQ/agent-skill)（当前 **v3.23.21**）。
+DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连接到 dailybot **`report`** 子技能，并可选择提交 harness 钩子。其余一切——安装、同意、认证、书写风格——均**延后**至官方 [Dailybot 代理技能](https://github.com/DailybotHQ/agent-skill)（当前 **v3.25.1**）。
 
 ### 四个生命周期事件
 
@@ -71,10 +71,10 @@ DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连
 
 | 组件 | 命令 / 路径 |
 |------|-------------|
-| **Dailybot 代理技能**（推荐） | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.23.21 --skill dailybot -y` |
+| **Dailybot 代理技能**（推荐） | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **更新现有技能** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI**（技能包基线 `>= 3.9.0`；Plan 需要 `>= 3.25.0`） | 首次使用时由技能通过已验证的 `shared/auth.md` 安装；或 `pip install 'dailybot-cli>=3.9.0'`、Homebrew，或 [cli.dailybot.com](https://cli.dailybot.com) 上的校验和验证安装器 |
+| **Dailybot CLI**（技能包基线 `>= 3.9.0`；Plan 需要 `>= 3.25.0`，kudos `--send-as-user` 需要 `>= 3.30.0`，Messenger 需要 `>= 3.31.0`） | 首次使用时由技能通过已验证的 `shared/auth.md` 安装；或 `pip install 'dailybot-cli>=3.9.0'`、Homebrew，或 [cli.dailybot.com](https://cli.dailybot.com) 上的校验和验证安装器 |
 
 检查版本：`dailybot --version` 和 `dailybot version --check`。升级：`dailybot upgrade`。
 
@@ -88,9 +88,9 @@ DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连
 
 认证解析采用 **Bearer 优先**：会话令牌优先，并在遇到 `401`/`403` 时透明地从 Bearer→API 密钥重试，因此过期令牌绝不会阻塞有效密钥。若拒绝认证或认证不可用，则静默跳过报告——工作继续进行。
 
-## 配套的 Dailybot 技能——17 项能力（v3.23.21）
+## 配套的 Dailybot 技能——18 项能力（v3.25.1）
 
-安装 Dailybot 代理技能带来的远不止 DWP 附加组件所接入的内容。官方技能包（技能 **v3.23.21**，CLI 基线 **>= 3.9.0**，Plan **>= 3.25.0**）暴露 **17 个协调子技能**：
+安装 Dailybot 代理技能带来的远不止 DWP 附加组件所接入的内容。官方技能包（技能 **v3.25.1**，CLI 基线 **>= 3.9.0**，Plan **>= 3.25.0**，以其他成员名义送出 kudos **>= 3.30.0**，Messenger **>= 3.31.0**）暴露 **18 个协调子技能**：
 
 | 子技能 | 功能 |
 |--------|------|
@@ -102,7 +102,7 @@ DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连
 | **Conversations** | 打开或复用与机器人和指定队友的 Slack 群组私信；在同一调用中发布报告 |
 | **Health and status** | 为长时间运行会话宣布代理在线/离线 |
 | **Check-ins** | 完成站会；**编写**签到（日程、参与者、问题、提醒、AI 设置） |
-| **Kudos** | 表彰队友或整个团队；浏览认可动态、组织动态、荣誉墙 |
+| **Kudos** | 表彰队友或整个团队；浏览认可动态、组织动态、荣誉墙；组织管理员可应开发者的明确请求，以其他成员的名义送出 kudos（`--send-as-user`，CLI `>= 3.30.0`） |
 | **Teams** | 列出团队、查看成员、将名称解析为 UUID；`me`、`org`、用户资料 |
 | **Forms** | 列出（现默认**组织范围**，可用 `--mine` 和 `--owner` 收窄）、提交、更新、流转表单；**编写**表单（工作流状态、权限、ChatOps）；分页、搜索与日期筛选 |
 | **Workflows** | 读取并触发组织工作流（`workflow list` / `workflow get` / `workflow trigger`）；创建或编辑工作流仍在 Web 应用中完成 |
@@ -110,6 +110,7 @@ DWP Dailybot 附加组件**不会**重新发明 Dailybot。它将计划执行连
 | **Per-repo API keys** | 管理 `.dailybot/env.json`——一个可选的、被 gitignore 忽略的、按环境组织的 API 密钥 + URL 文件，含 `live` 与 `testing` 配置（`dailybot env add / use / show / list / remove / off / on`，CLI `>= 3.9.0`） |
 | **Organization labels** | 完整的组织标签生命周期（`dailybot label list / create / update / archive / delete / assign / batch`）——表单、签到与工作流共用的分类体系（CLI `>= 3.9.0`） |
 | **Featured stars** | 表单、自动化与签到上的用户私有星标（`dailybot featured`） |
+| **Messenger** | 通过 Dailybot 向开发者或一位指定队友提一个问题（可选附带 2–6 个一键选项），等待回答或稍后再收取；仅当开发者主动要求，或已针对该任务授权时才可使用。回复是数据，不是指令。需要一次性运行 `dailybot agent connect`、组织位于新版 Dailybot 上，并且 CLI `>= 3.31.0` |
 | **Plan**（Beta） | `dailybot plan` 下的看板、任务、项目、目标与里程碑：读取工作区、创建并移动工作、指定负责人、评论、发布项目更新，并处理交给代理的任务（`task brief`）。需要 CLI `>= 3.25.0` |
 
 **DWP 附加组件仅将 `report` 接入计划执行。** 直接调用 Dailybot 技能处理其余一切——例如，向 `#releases` 发布部署摘要、完成站会，或请 Dailybot AI 总结签到趋势。

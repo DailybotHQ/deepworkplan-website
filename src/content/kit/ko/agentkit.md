@@ -10,7 +10,7 @@ order: 8
 
 터미널 코딩 에이전트는 저마다 세션을 이어 가는 고유한 플래그, 두 번째 계정을 분리하는 고유한 방식, 고유한 헤드리스 모드, 그리고 권한 프롬프트를 건너뛰는 고유한 스위치를 갖고 있습니다. [**coding-agents-kit**](https://github.com/DailybotHQ/coding-agents-kit)는 그 모두 위에 하나의 명령 체계를 얹습니다: `ak <kind> [@profile]`.
 
-이 애드온은 이 키트를 **DWP v8**(팩 `v8.0.6`)에 **헤드리스** 위임 전송 방식으로 통합합니다. 선택형이며, 이것이 없으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다. 키트 자체는 Deep Work Plan 없이도 동작하는 MIT 제품입니다.
+이 애드온은 이 키트를 **DWP v8**(팩 `v8.1.3`)에 **헤드리스** 위임 전송 방식으로 통합합니다. 선택형이며, 이것이 없으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다. 키트 자체는 Deep Work Plan 없이도 동작하는 MIT 제품입니다.
 
 Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하니스, Loop engineering, 측정된 효율입니다. 애드온과 통합 기능은 하니스와 루프를 확장할 수 있지만, 방법론은 단독으로도 작동합니다.
 
@@ -43,7 +43,7 @@ ak setup verify            # 순서대로 진행되는 점검, 각각 복구 명
 
 ## 여러 에이전트, 여러 계정
 
-`agentkit-orchestrate` 스킬(`ak --skill orchestrate`)은 에이전트에게 작업을 여러 에이전트, 계정, 벤더에 나누는 방법을 가르칩니다. 배치 전에 `ak usage`를 한 번 실행하고, `ak pick --count N`으로 계정을 고르고, 계정마다 하나의 위임 대상을 두고, 모든 결과에 리포지토리 자체의 게이트를 실행하며, 한 계정이 한도에 걸리면 다음 계정으로 넘어갑니다. 키트는 관찰하고, 계산하고, 실행할 뿐 스케줄링하지 않습니다. 결정은 리드(여러분, 또는 여러분이 요청한 에이전트)가 내리며, 자신의 계정만 사용하고 각 벤더의 약관을 지킵니다.
+`agentkit-orchestrate` 스킬(`ak --skill orchestrate`)은 에이전트에게 작업을 여러 에이전트, 계정, 벤더에 나누는 방법을 가르칩니다. 키트 1.6.0부터는 수동 루프 대신 두 명령을 사용합니다. `ak run <kind> --pick --failover N`은 `ak pick`이 지정한 계정으로 헤드리스 위임 대상 하나를 실행하고, 시도가 아예 시작되지 않았거나 새로 읽은 사용량에서 계정이 소진된 것으로 나타날 때만 다른 계정(`--fallback`이면 다른 종류)으로 옮겨 갑니다. `ak fanout run --tasks FILE`은 작업 N개를 레인 N개로 실행하며, 각 레인은 새 브랜치의 자체 git worktree에서 작동하고, `fanout-v1` 결과 하나를 출력합니다. 리포지토리 자체의 게이트는 여전히 모든 결과를 검사합니다. `ak fanout`은 merge, push, rebase를 결코 하지 않으며, `ak fanout clean`은 따로 지시하지 않는 한 커밋하지 않은 작업과 머지하지 않은 커밋을 보존합니다. 키트는 관찰하고, 계산하고, 실행할 뿐 스케줄링하지 않습니다. 결정은 리드(여러분, 또는 여러분이 요청한 에이전트)가 내리며, 자신의 계정만 사용하고 각 벤더의 약관을 지킵니다.
 
 길고 상호작용이 필요한 레인은 각각 [Herdr](/kit/herdr) 페인에서 자신의 계정으로 실행됩니다. 방법론 장 [여러 에이전트 운영하기](/methodology/06-orchestration)는 전체 모델을 설명합니다. 리드와 레인, 여유량으로 고른 계정, herdr-peers 조율, 그리고 리포지토리마다 하나의 브랜치와 하나의 릴리스입니다. [스웜 자율](/ko/methodology/07-swarm-autonomy)은 여기에 용량 확인, 핸드오프, 리드 승계를 더합니다.
 
@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 다른 소유자에게 리스
 ## 설치
 
 ```bash
-git clone --branch v1.5.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.5.2`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
+요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.6.1`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.5.2`, 인터페이스 1 |
+| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.6.1`, 인터페이스 1 |
 | 레지스트리 키 | `.dwp/config.json`의 `agentkit` |
 | 전송 방식 | 헤드리스: 위임 대상마다 전용 git worktree에서 `ak run` 한 번 |
 | 제공 | `subagents`, `cancel_children`, `model_routing` |
@@ -98,6 +98,20 @@ ak doctor
 ## coding-agents-kit 1.5.1부터 (인터페이스 1)
 
 패치 릴리스이며 `ak doctor --json` 형식은 바뀌지 않습니다. `ak install`과 `ak update`는 이제 npm CLI를 `--include=optional`로 설치하므로 Codex가 플랫폼별 네이티브 바이너리를 유지합니다. 설치된 CLI는 실행되어야 합니다(`--version`이 0으로 종료되며, 키 변수 없이 확인합니다). 그렇지 않으면 `ak`가 한 번 다시 설치하고, 그래도 실행되지 않으면 CLI 자체의 오류와 함께 설치 실패로 보고합니다. `ak doctor`는 찾을 수는 있지만 실행되지 않는 CLI를 문제로 표시하고 복구 방법을 알려 줍니다.
+
+## coding-agents-kit 1.6.0부터 (인터페이스 1)
+
+모든 변경은 추가이며, 새 플래그를 쓰지 않으면 `ak run` 엔벨로프, 각 CLI가 받는 argv, 종료 코드는 그대로입니다.
+
+- `ak run --pick`은 자체 계정을 직접 고르며, `--failover N`(0–3), `--fallback KIND,…`, 시도마다 리스를 두는 `--owner ADDR`, `--exclude @profile`과 함께 씁니다. `--cwd`가 처음 그대로 남아 있는 git work tree일 때만 다음으로 넘어가며, 단순 실패나 타임아웃은 결코 재시도하지 않습니다.
+- `ak fanout run|ls|clean`은 작업 N개를 각자의 worktree에서 병렬 레인 N개로 실행하고 `fanout-v1` 결과 하나를 출력합니다.
+- `ak ps [--all] [--json]`은 실행 중인 대화형 세션과 각 세션이 사용하는 계정(`sessions-v1`)을 나열하며 벤더에 조회하지 않습니다. herdr-peers 2.4.0은 이를 읽어 플릿 맵에 계정과 사용량을 표시합니다.
+- **선언된 계정 풀**: `--only @a,@b` 또는 `AGENTKIT_POOL`은 장애 조치를 포함한 모든 선택을 그 프로필 안으로 제한합니다.
+- **모델 정책**: `~/.config/agentkit/models.toml`은 종류별 또는 CLI별 기본 모델, 작업 클래스별 모델(`--class reasoning|execution`), 거부 목록, 버전 하한을 정합니다. 종료 코드 2로 거부하며 다른 모델을 결코 대체하지 않습니다. 파일이 없으면 아무것도 바뀌지 않습니다.
+- `ak usage`는 지금은 읽을 수 없는 계정의 마지막으로 알려진 판독값을 계속 표시하되 흐리게 날짜와 함께 보여 주며, 계정을 고르는 데 결코 사용하지 않습니다.
+- 새 스키마 `sessions-v1`, `fanout-v1`, `run-envelope-v1`; `usage-v1`의 선택 키 `last_known`과 `pick-v2`의 선택 키 `class`.
+
+키트 v1.6.1은 런타임 변경이 없는 유지보수 릴리스입니다.
 
 ## 기본은 자율 실행, 옵트아웃이 항상 우선한다
 

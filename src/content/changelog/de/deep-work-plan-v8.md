@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill-Release v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill-Release v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Skill-Release v8.1.1"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill-Release v8.1.2"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Skill-Release v8.1.3"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (normativ, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering im Spezifikationsreader"
@@ -75,6 +83,14 @@ Release 8.0.0 implementiert den DWP-Standard 8.0.0. Neue Pläne werden mit `plan
 - **Strukturierte Blocker.** Ein Blocker ist ein `blocker`-Ereignis von `journal-event/v8`, das nur über den Ledger-Helper erstellt und aufgelöst wird. Es enthält eine Aufgabe, einen Grund, eine Zeile `needs`, eine erforderliche Klasse C1 bis C7 und optional einen Resolver. `resolver: lead` wird für C1, C2, C5 und C6 abgelehnt; der Ablauf bittet die Leitung nur bei einem Blocker um Lösung, den der Plan selbst mit `resolver: lead` markiert hat. `state.json` wird zu `plan-snapshot/v8`, mit aktivem Blocker und abgeleitetem Status `blocked`; `PROGRESS.md` beginnt mit einem vierzeiligen Kopf: Ziel, aktuelle Aufgabe, nächste Aktion und Bedarf.
 - **Die Planwarteschlange.** `.dwp/queue.json` (`dwp-queue-v1`) wird nur von `shared/queue.py` des Pakets oder einem Menschen geschrieben. Bei Freigabe hängt `create` einen Plan an; der Herdr-Daemon liest die Warteschlange nur. Sie fasst höchstens 64 Pläne und führt pro Repository jeweils einen Plan aus, sofern dieser nicht `parallel: true` setzt. Eine beschädigte Warteschlange unterbricht den Lebenszyklus nicht.
 
+## Release 8.1.0: Host-Loops
+
+Release 8.1.0 ist additiv. Ein Plan läuft nun innerhalb des eigenen Loops eines einzelnen Agenten bis zum Abschluss: über Claude Code `/loop`, Codex `/goal` oder eine beliebige Headless-CLI durch `shared/loop.sh` (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Jede Runde führt den Schritt für die nächste Aktion aus (`dwp-next-action/v1`), der genau eine Aktion nennt und mit `loop: continue` oder `loop: stop` endet; die Festhängen-Regel hält einen Blocker fest, statt sich zu drehen. Ein Daemon liest Pläne über `dwp-plan-status/v1`, und `plan-contract/v8` erhält die optionalen Felder `tasks[].routing`, `autonomy.appointment` und `autonomy.successor_kinds`. Gemessen: Ein Plan mit zwei Aufgaben lief über `loop.sh` mit `claude -p` in 34 s und mit `codex exec` in 2 min 25 s bis zum Abschluss; interaktive `/loop`- und `/goal`-Sitzungen wurden nicht gemessen. Die Addon-Deskriptoren pinnen herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 und Dailybot v3.25.1.
+
+## Release 8.1.1: Korrekturen für unbeaufsichtigte Loops
+
+Release 8.1.1 ist ein Patch aus einem unabhängigen Audit der Loop-Oberflächen. Ein v8-Plan liest sich nicht mehr als abgeschlossen, solange seine abgesicherte Schließung noch aussteht; `plan_status` und `next_action` teilen sich eine Abschlussprüfung. Ein Festhängen wird nun anhand eines Fortschritts-Fingerabdrucks gemessen, der als additives Feld `progress` von `dwp-next-action/v1` offengelegt wird, sodass Weigerungen und fehlgeschlagene Gate-Läufe nicht mehr als Fortschritt aussehen. Außerhalb von Herdr erhält jeder `loop.sh`-Lauf eine Sitzungsidentität, sodass der nächste Lauf eine Übergabe annehmen kann, und das Leerlauf-Budget des Loops steht standardmäßig auf dem `autonomy.stall_budget` des Plans. Läufe bis zum Abschluss wurden headless mit `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` und Antigravitys `agy -p` verifiziert; ein Lauf der Gemini-CLI wird nicht behauptet, weil sich das Testkonto nicht anmelden konnte. Die Agentenerstellung schreibt die abstrakte Stufe nicht mehr als `model:` eines Agenten, und verify warnt bei einem Agenten, der sie trägt. Der Deskriptor des AI Diff Reviewer wechselt zu v3.4.1. Release 8.1.2 ändert nur den Deskriptor von Dailybot, der mit unveränderter Schnittstelle und 18 Fähigkeiten auf v3.25.2 wechselt. Release 8.1.3 lässt den Schritt für die nächste Aktion in den Needs eines Abschlusses eine Invariante nennen, die nie ausgewertet oder vor dem Start der Aufgabe ausgewertet wurde, und stellt klar, dass die Bereitschaftsprüfung des Schedulers Aufgaben nur ordnet, während authorize und complete die Haltepunkte sind; keine Schnittstellenänderung.
+
 Die letzte v7-Version war **7.12.2**.
 
-Installierte Skill-Version: **8.0.6**.
+Installierte Skill-Version: **8.1.3**.

@@ -8,7 +8,7 @@ order: 1
 
 # Addon Devcontainer
 
-Berikan repositori sebuah dev container yang reproducible dan terisolasi — yang dapat digunakan oleh orang, editor, dan coding agent. Dalam **DWP v8** (paket `v8.0.6`), addon ini mengintegrasikan **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, produk MIT yang bekerja tanpa Deep Work Plan. Addon ini opsional: sebuah repositori sepenuhnya konform tanpanya.
+Berikan repositori sebuah dev container yang reproducible dan terisolasi — yang dapat digunakan oleh orang, editor, dan coding agent. Dalam **DWP v8** (paket `v8.1.3`), addon ini mengintegrasikan **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, produk MIT yang bekerja tanpa Deep Work Plan. Addon ini opsional: sebuah repositori sepenuhnya konform tanpanya.
 
 Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harness, loop engineering, dan efisiensi terukur. Addon dan integrasi dapat memperluas harness dan loop; metodologinya tetap berfungsi sendiri.
 
@@ -23,20 +23,20 @@ Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harne
 ## Instalasi
 
 ```bash
-git clone --branch v1.4.4 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Persyaratan: `bash` 3.2 atau lebih baru dan `python3` 3.11 atau lebih baru di host Linux atau macOS, serta Docker dengan Compose v2 untuk perintah container. Verifikasi rilis dengan aset `SHA256SUMS`-nya. Patok `v1.4.4`: `v0.2.0` tidak didukung.
+Persyaratan: `bash` 3.2 atau lebih baru dan `python3` 3.11 atau lebih baru di host Linux atau macOS, serta Docker dengan Compose v2 untuk perintah container. Verifikasi rilis dengan aset `SHA256SUMS`-nya. Patok `v1.5.0`: `v0.2.0` tidak didukung.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/devcontainer-kit`, tag `v1.4.4`, antarmuka 2 |
+| Produk | `DailybotHQ/devcontainer-kit`, tag `v1.5.0`, antarmuka 2 |
 | Kunci registri | `devcontainer` di `.dwp/config.json` |
 | Konfigurasi per repositori | `.devcontainer/dck.toml` |
 | Deteksi | `dck doctor --json` |
 
-**Stabil sejak `v1.0.0`.** Antarmuka publiknya mengikuti semantic versioning dan hanya berubah secara tidak kompatibel pada versi mayor baru (dan, untuk file, nomor antarmuka baru): verb `dck` beserta flag dan kode keluar yang terdokumentasi (`0` ok, `1` gagal, `2` penggunaan, `3` konfigurasi, `4` lingkungan, `5` ditolak), skema `dck.toml`, profil host, dan `dck doctor --json` (antarmuka 2), serta kontrak render — file yang ditulis dan dimiliki oleh `dck init`, penanda `dck:managed` dan blok pengguna yang dipertahankannya, dan environment yang dibaca oleh entrypoint. Tidak ada yang rusak saat beralih dari `v0.3.7`: jalankan `dck init` dan `dck rebuild` agar image membawa pin saat ini. Image `v1.4.4` memuat Herdr 0.9.5, herdr-peers 2.2.1, coding-agents-kit 1.5.1, dan DeepWorkPlan Vim 1.1.0.
+**Stabil sejak `v1.0.0`.** Antarmuka publiknya mengikuti semantic versioning dan hanya berubah secara tidak kompatibel pada versi mayor baru (dan, untuk file, nomor antarmuka baru): verb `dck` beserta flag dan kode keluar yang terdokumentasi (`0` ok, `1` gagal, `2` penggunaan, `3` konfigurasi, `4` lingkungan, `5` ditolak), skema `dck.toml`, profil host, dan `dck doctor --json` (antarmuka 2), serta kontrak render — file yang ditulis dan dimiliki oleh `dck init`, penanda `dck:managed` dan blok pengguna yang dipertahankannya, dan environment yang dibaca oleh entrypoint. Tidak ada yang rusak saat beralih dari `v0.3.7`: jalankan `dck init` dan `dck rebuild` agar image membawa pin saat ini. Image `v1.5.0` memuat Herdr 0.9.5, herdr-peers 2.4.1, coding-agents-kit 1.6.1, dan DeepWorkPlan Vim 1.1.2.
 
 ## Lapisan
 
@@ -139,6 +139,10 @@ Rilis 1.4.3 adalah patch: image beralih ke Herdr 0.9.5, yang kini diunduh dari `
 ## Mulai devcontainer-kit 1.4.4 (antarmuka 2)
 
 Rilis 1.4.4 adalah patch: lapisan `agents` beralih ke coding-agents-kit 1.5.1, yang `ak install` dan `ak update`-nya mempertahankan biner native platform pada CLI yang dipasang lewat npm (Codex lebih dulu) dan menganggap gagal pemasangan yang CLI-nya tidak bisa berjalan, dan lapisan `dailybot` beralih ke Dailybot CLI 3.29.2, dengan wheel yang diperiksa terhadap SHA-256 dari PyPI. Antarmuka 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0, dan permukaan dck sendiri tidak berubah.
+
+## Mulai devcontainer-kit 1.5.0 (antarmuka 2)
+
+Rilis 1.5.0 mempertahankan antarmuka 2 dan permukaan dck sendiri, serta menaikkan versi yang dimuat image, masing-masing diperiksa terhadap digest rilisnya: herdr-peers 2.4.1 (protokol 2; akun dan penggunaan per agen di peta armada, rencana pending, serta autopilot opt-in `--handoff` dan `--adopt`), coding-agents-kit 1.6.1 di lapisan `agents` (`ak ps`, `ak run --pick --failover`, `ak fanout`, pool akun yang dideklarasikan, dan kebijakan model, semuanya aditif), DeepWorkPlan Vim 1.1.2, dan Dailybot CLI 3.29.6. Herdr tetap di 0.9.5. Jalankan `dck init` dan `dck rebuild` agar image membawa pin baru.
 
 ## Default keamanan
 

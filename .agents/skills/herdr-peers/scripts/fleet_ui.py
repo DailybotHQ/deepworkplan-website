@@ -49,6 +49,10 @@ FILTERS = (FOCUS,) + FACETS
 FACET_LABEL = {'attention': 'Attention', 'active': 'Active', 'waiting': 'Waiting', 'done': 'Done', 'all': 'All'}
 FACET_SHORT = {'attention': 'A', 'active': 'Ac', 'waiting': 'W', 'done': 'D', 'all': 'All'}
 STALE_PLAN_AFTER = 24 * 3600   # an open plan whose state has not moved for this long needs attention
+ACCOUNT_OLD_AFTER = 600        # seconds: a usage reading older than this is old (shown so, triggers nothing)
+ACCOUNT_CELLS = 24             # the widest the account column of an agent row gets
+OLD_MARK = '◷'
+VERDICT_TAG = {'ok': '', 'low': 'LOW', 'critical': 'CRIT', 'unknown': '?'}
 # Why a plan is unreadable, as its machine's report says (2.1.0 maps).
 UNREADABLE_WHY = {'missing': 'no state.json where its lead record points',
                   'parse': 'its state.json does not parse (or is too large)',
@@ -224,11 +228,48 @@ class FileSource(object):
 
 # ====================================================================== model
 
+def _plain_number(value, whole=False):
+    return isinstance(value, int if whole else (int, float)) and not isinstance(value, bool) \
+        and value == value and value >= 0
+
+
+class Account(object):
+    """The account an agent runs on and the kit's cached reading of its usage,
+    as the map carries it: every text cleaned, every number checked. The
+    profile is empty on a copy of the map kept away from the daemon's machine."""
+    __slots__ = ('kind', 'profile', 'provider', 'posture', 'verdict', 'headroom', 'resets', 'age',
+                 'fresh', 'old', 'cell', 'tone')
+
+    def __init__(self, row, lag=0):
+        self.kind = clean(row.get('kind'), 32)
+        self.profile = clean(row.get('profile'), 66)
+        self.provider = clean(row.get('provider'), 32)
+        self.posture = row.get('posture') if row.get('posture') in ('ask', 'auto') else ''
+        verdict = row.get('verdict')
+        self.verdict = verdict if isinstance(verdict, str) and verdict in VERDICT_TAG else None
+        headroom = row.get('headroom_pct')
+        self.headroom = int(headroom) if self.verdict and _plain_number(headroom) and headroom <= 100 else None
+        self.resets = parse_ts(row.get('resets_at')) if self.verdict else None
+        age = row.get('age_s')
+        self.age = age if self.verdict and _plain_number(age, whole=True) else None
+        # A reading is as old as the kit said plus the age of the map that carries it.
+        self.fresh = self.age is not None and self.age + max(0, lag or 0) <= ACCOUNT_OLD_AFTER
+        self.old = self.verdict is not None and not self.fresh
+        # Without a profile name (a copy kept on another machine) the cell is just the share;
+        # when there is no share either, it says what the `?` is about.
+        who = fit(self.profile, 12) or ('usage' if self.verdict in (None, 'unknown') else '')
+        parts = [who, VERDICT_TAG.get(self.verdict, '?' if not self.profile else ''),
+                 '%d%%' % self.headroom if self.headroom is not None else '', OLD_MARK if self.old else '']
+        self.cell = ' '.join(p for p in parts if p)
+        self.tone = 'dim' if self.old or not self.verdict else {'critical': 'bad', 'low': 'warn'}.get(
+            self.verdict, 'normal')
+
+
 class Agent(object):
     __slots__ = ('key', 'machine', 'label', 'pane', 'kind', 'state', 'raw_state', 'mark',
-                 'title', 'cwd', 'repo', 'branch', 'roles', 'since', 'search')
+                 'title', 'cwd', 'repo', 'branch', 'roles', 'since', 'search', 'account')
 
-    def __init__(self, machine, label, row):
+    def __init__(self, machine, label, row, lag=0):
         self.machine, self.label = machine, label
         self.pane = clean(row.get('pane'), 40)
         self.key = '%s:%s' % (machine, self.pane)
@@ -244,20 +285,32 @@ class Agent(object):
             if isinstance(item, dict) and item.get('role') in ROLE_MARK:
                 self.roles.append((clean(item.get('plan'), 128), item['role']))
         self.since = parse_ts(row.get('state_since'))
+        self.account = Account(row['account'], lag) if isinstance(row.get('account'), dict) else None
         self.search = ' '.join([self.key, self.label, self.kind, self.raw_state, self.title,
                                 self.repo or self.cwd, self.branch]
-                               + [p for p, _ in self.roles]).lower()
+                               + [p for p, _ in self.roles]
+                               + ([self.account.profile] if self.account else [])).lower()
 
 
 class Plan(object):
     __slots__ = ('key', 'machine', 'label', 'plan', 'cls', 'lead', 'epoch', 'situation',
                  'done', 'total', 'current', 'repo', 'blocker_class', 'detail', 'members', 'search',
-                 'moved', 'why', 'revived')
+                 'moved', 'why', 'revived', 'pending', 'began', 'approved', 'tracked', 'panes')
 
-    def __init__(self, machine, label, row):
+    def __init__(self, machine, label, row, pending=False):
         self.machine, self.label = machine, label
         self.plan = clean(row.get('plan'), 128)
         self.key = '%s/%s' % (machine, self.plan)
+        # A pending plan: not finished, and no lead record names it (2.4.0 maps). Two
+        # repositories can hold a plan of the same name, so its key carries its repository.
+        self.pending = bool(pending)
+        self.began = row.get('began') is True
+        self.approved = row.get('approved') if row.get('approved') in (True, False) else None
+        self.tracked = row.get('tracked') is True
+        self.panes = [clean(x, 80) for x in row.get('panes') or [] if isinstance(x, str)][:32] \
+            if isinstance(row.get('panes'), list) else []
+        if self.pending:
+            self.key = '%s/%s@%s' % (machine, self.plan, clean(row.get('repo_root'), 400))
         self.cls = clean(row.get('class'), 20) or 'unreadable'
         self.lead = clean(row.get('lead'), 120) or None
         self.epoch = row.get('epoch') if isinstance(row.get('epoch'), int) else None
@@ -278,8 +331,15 @@ class Plan(object):
 
     @property
     def needs_you(self):
+        if self.pending:
+            return False   # a pending plan's view is its own (plan_facet): the daemon judged nothing
         return self.cls == 'blocked' or self.situation in ('plan_blocked', 'plan_stalled', 'plan_no_lead',
                                                            'plan_lead_moved')
+
+    @property
+    def worked(self):
+        """True while an agent of its group is working."""
+        return any(a.state == 'working' for _, a in self.members)
 
     @property
     def rank(self):
@@ -294,8 +354,10 @@ class Plan(object):
 class Index(object):
     """Everything the views need, built once per map change: O(agents + plans)."""
 
-    def __init__(self, fleet):
+    def __init__(self, fleet, lag=0):
         self.agents, self.plans, self.machines = [], [], []
+        self.pending = []      # the plans no lead record names (never counted with the led ones)
+        self.lag = lag    # the map's own age when this index was built (seconds)
         self.queue_pos = {}    # machine/plan -> (position, length, state) in its repository's queue
         self.generated_at = parse_ts((fleet or {}).get('generated_at'))
         self.daemon = (fleet or {}).get('daemon') if isinstance((fleet or {}).get('daemon'), dict) else {}
@@ -313,7 +375,7 @@ class Index(object):
             default = clean(labels.get(mirror), 80) if mirror else ''
             label = clean(m.get('label'), 80) or (
                 (default or 'daemon host') if machine == 'local' else machine[:12])
-            agents = [Agent(machine, label, a) for a in m.get('agents') or [] if isinstance(a, dict)]
+            agents = [Agent(machine, label, a, lag) for a in m.get('agents') or [] if isinstance(a, dict)]
             plans = [Plan(machine, label, p) for p in m.get('plans') or [] if isinstance(p, dict)]
             queues = []
             for q in m.get('queues') or []:
@@ -340,6 +402,13 @@ class Index(object):
             self.plans.extend(plans)
             for a in agents:
                 by_key[a.key] = a
+            here = dict((a.pane, a) for a in agents)
+            for p in m.get('pending') or []:
+                if not isinstance(p, dict):
+                    continue
+                plan = Plan(machine, label, p, pending=True)
+                plan.members = [('', here[x]) for x in plan.panes if x in here]   # the agents of its checkout
+                self.pending.append(plan)
             local = dict(('%s/%s' % (machine, p.plan), p) for p in plans)
             for a in agents:
                 for plan_id, role in a.roles:
@@ -351,6 +420,8 @@ class Index(object):
             plan.members.sort(key=lambda m: (order.get(m[0], 3), m[1].key))
         self.by_key = by_key
         self.plan_by_key = dict((p.key, p) for p in self.plans)
+        self.all_plans = dict((p.key, p) for p in self.pending)   # what a plan target opens
+        self.all_plans.update(self.plan_by_key)
 
     def counts(self):
         out = dict((s, 0) for s in STATE_ORDER)
@@ -397,7 +468,7 @@ def wanted(facet):
 
 def stale_for(plan, now, stale_after=STALE_PLAN_AFTER):
     """Seconds an open plan's state has not moved, when past the threshold; else None."""
-    if plan.cls != 'open' or plan.moved is None or now is None:
+    if plan.cls != 'open' or plan.moved is None or now is None or plan.pending:
         return None
     still = now - plan.moved
     return still if still > stale_after else None
@@ -407,7 +478,14 @@ def plan_facet(plan, now=None, queue_state=None, stale_after=STALE_PLAN_AFTER):
     """attention: blocked, stalled, no lead, a moved lead, or open with no movement
     past the threshold — something the developer can act on now; active: open and
     moving; waiting: queued, not started; done: completed; unreadable: the map
-    cannot say (shown only under All)."""
+    cannot say (shown only under All). A pending plan (no lead record): active while
+    an agent of its checkout works; attention when it began, its state changed within
+    the threshold and nobody works on it; waiting otherwise."""
+    if plan.pending:
+        if plan.worked:
+            return 'active'
+        recent = plan.moved is not None and now is not None and now - plan.moved <= stale_after
+        return 'attention' if plan.began and recent else 'waiting'
     if plan.cls == 'completed':
         return 'done'
     if plan.cls == 'unreadable':
@@ -437,8 +515,12 @@ FACET_ORDER = {'attention': 0, 'active': 1, 'waiting': 2, 'done': 3, 'unreadable
 
 
 def agent_facet(agent):
-    """attention: waiting at a question or approval, or a state the map could not read;
+    """attention: waiting at a question or approval, a state the map could not read,
+    or an account whose fresh reading is `critical` (an old reading triggers nothing);
     active: working; waiting: free (idle or done). An agent is never done."""
+    account = agent.account
+    if account is not None and account.fresh and account.verdict == 'critical':
+        return 'attention'
     return {'working': 'active', 'idle': 'waiting'}.get(agent.state, 'attention')
 
 
@@ -477,11 +559,19 @@ def _plan_units(index, needle, now):
                 and not any(_matches(a.search, needle) for _, a in plan.members):
             continue
         units.append((f, 'plan', plan))
+    listed = set()
+    for plan in index.pending:
+        listed.add((plan.machine, plan.repo, plan.plan))
+        if needle and not _matches(plan.search, needle) \
+                and not any(_matches(a.search, needle) for _, a in plan.members):
+            continue
+        units.append((plan_facet(plan, now), 'plan', plan))
     for m in index.machines:
         for q in m.get('queues') or []:
             for n, it in enumerate(q['items']):
                 key = '%s/%s' % (m['machine'], it['plan'])
-                if it['state'] != 'queued' or key in index.plan_by_key:
+                if it['state'] != 'queued' or key in index.plan_by_key \
+                        or (m['machine'], q['repo'], it['plan']) in listed:   # its pending row says more
                     continue
                 if needle and not _matches(('%s %s %s' % (it['plan'], q['repo'], m['label'])).lower(), needle):
                     continue
@@ -539,7 +629,8 @@ def build_view(index, grouping='plan', needle='', facet=FOCUS, now=None):
                 in_plan.add(a.key)
             tone = 'bad' if f == 'attention' else ('dim' if plan.cls in ('completed', 'unreadable') else 'normal')
             group = Group(plan.key, 'plan', plan.plan, plan.label, plan, members, tone)
-            group.queue_pos = index.queue_pos.get(plan.key)
+            group.queue_pos = index.queue_pos.get('%s/%s' % (plan.machine, plan.plan)) if plan.pending \
+                else index.queue_pos.get(plan.key)
             group.facet = f
             group.stale = stale_for(plan, now)
             (unreadable if f == 'unreadable' else groups).append(group)
@@ -698,8 +789,19 @@ def fit_line(line, width):
     return Line(out, line.target)
 
 
-def agent_cells(a, now, width, role=''):
-    """The row of one agent."""
+def account_column(agents):
+    """Cells the account column takes in a list of agent rows: the widest
+    cell among them, capped; 0 when none of them has an account, so a map
+    without accounts draws exactly as it always did."""
+    widest = 0
+    for a in agents:
+        if a.account is not None:
+            widest = max(widest, width_of(a.account.cell))
+    return min(widest, ACCOUNT_CELLS)
+
+
+def agent_cells(a, now, width, role='', acct=0):
+    """The row of one agent. `acct` is the width of the account column (0: none)."""
     line = Line(target=('agent', a.key))
     line.add('  ')
     line.add(ROLE_MARK.get(role, ' ') + ' ', 'accent' if role == 'lead' else 'dim')
@@ -708,6 +810,12 @@ def agent_cells(a, now, width, role=''):
     line.add(pad(a.raw_state + (' ' + duration(now - a.since) if a.since else ''), 13), a.state)
     line.add(pad(a.pane, 9), 'dim')
     rest = width - 36
+    if acct:
+        # Usage comes before the repository: on a narrow terminal it is what stays.
+        line.add(pad(a.account.cell if a.account else '', acct) + ' ', a.account.tone if a.account else 'dim')
+        rest -= acct + 1
+        if 0 < rest <= 20:
+            line.add(os.path.basename(a.repo) if a.repo else (a.cwd or '-'), 'repo')
     if rest > 20:
         where = os.path.basename(a.repo) if a.repo else (a.cwd or '-')
         if a.branch:
@@ -724,6 +832,9 @@ def group_header(g, width):
         p = g.plan
         badge = SITUATIONS.get(p.situation) or ('BLOCKED' if p.cls == 'blocked' else p.cls.upper())
         tone = 'bad' if p.needs_you else ('ok' if p.cls == 'open' else 'dim')
+        if p.pending:
+            badge = 'PENDING'
+            tone = 'bad' if g.tone == 'bad' else ('ok' if g.facet == 'active' else 'dim')
         line.add('▌', tone).add(' %s ' % badge, tone + '_badge').add(' ')
         if p.revived:
             line.add('↻ revived ', 'accent')
@@ -763,10 +874,23 @@ def group_header(g, width):
     return line
 
 
+def pending_phrase(plan, now):
+    """What the map knows about a plan no lead record names, in one line."""
+    words = ['no lead record', 'began' if plan.began else 'not begun']
+    if plan.approved is not None:
+        words.append('approved' if plan.approved else 'not approved as it is now')
+    if plan.tracked:
+        words.append('tracked by git')
+    if plan.moved is not None and now is not None and now >= plan.moved:
+        words.append('state changed %s ago' % span(now - plan.moved))
+    return ' · '.join(words)
+
+
 def render_list(groups, now, width):
     """Every line of the main list: group headers, the current task of a
     plan, and its agents. Pure; built once per change, drawn by window."""
     lines = []
+    acct = account_column(a for g in groups for _, a in g.members)
     for g in groups:
         lines.append(group_header(g, width))
         if g.kind == 'plan':
@@ -776,6 +900,8 @@ def render_list(groups, now, width):
                     '    ? unreadable: %s' % UNREADABLE_WHY.get(p.why, 'the report does not say why'), 'dim'))
             if getattr(g, 'stale', None):
                 lines.append(Line(target=('plan', g.key)).add('    ◷ no movement for %s' % span(g.stale), 'bad'))
+            if p.pending:
+                lines.append(Line(target=('plan', g.key)).add('    ∅ ' + pending_phrase(p, now), 'dim'))
             if p.current and p.cls != 'completed':
                 lines.append(Line(target=('plan', g.key)).add('    ▶ now: ', 'accent').add(p.current, 'title'))
             block = (p.detail or {}).get('blocker') if p.detail else None
@@ -783,7 +909,9 @@ def render_list(groups, now, width):
                 lines.append(Line(target=('plan', g.key)).add('    ■ needs: ', 'bad').add(
                     clean(block.get('needs') or block.get('reason'), 200), 'bad'))
             if not g.members:
-                lines.append(Line(target=('plan', g.key)).add('    nobody on the map works on this plan', 'dim'))
+                lines.append(Line(target=('plan', g.key)).add(
+                    '    no agent on the map is in its checkout' if p.pending
+                    else '    nobody on the map works on this plan', 'dim'))
         if g.kind == 'queue':
             machine, items = g.plan
             for it in items:
@@ -800,7 +928,7 @@ def render_list(groups, now, width):
                     line.add('  lead ' + it['lead'], 'dim')
                 lines.append(line)
         for role, a in g.members:
-            lines.append(agent_cells(a, now, width, role))
+            lines.append(agent_cells(a, now, width, role, acct))
         lines.append(Line())
     return [fit_line(l, width) for l in lines]
 
@@ -937,12 +1065,18 @@ def render_plan(plan, now, width):
     out = []
     head = Line().add(' ' + plan.plan + ' ', 'group_title')
     badge = SITUATIONS.get(plan.situation) or ('BLOCKED' if plan.cls == 'blocked' else plan.cls.upper())
+    if plan.pending:
+        badge = 'PENDING · ' + badge
     head.add(' %s ' % badge, ('bad' if plan.needs_you else 'ok') + '_badge')
     out.append(head)
     title = clean(d.get('title'), 200)
     if title:
         out.append(Line().add(' ' + title, 'title'))
-    out.append(Line().add(' %s · %s · epoch %s' % (plan.label, plan.repo or '-', plan.epoch or '-'), 'dim'))
+    if plan.pending:
+        out.append(Line().add(' %s · %s' % (plan.label, plan.repo or '-'), 'dim'))
+        out.append(Line().add(' ' + pending_phrase(plan, now), 'dim'))
+    else:
+        out.append(Line().add(' %s · %s · epoch %s' % (plan.label, plan.repo or '-', plan.epoch or '-'), 'dim'))
     out.append(Line())
     if plan.total:
         pct = int(100 * (plan.done or 0) / float(plan.total))
@@ -957,11 +1091,13 @@ def render_plan(plan, now, width):
         if block.get('needs'):
             out.append(Line().add('   needs  ', 'bad').add(clean(block.get('needs'), 200), 'bad'))
     out.append(Line())
-    out.append(Line().add(' Group (%d)' % len(plan.members), 'section'))
+    out.append(Line().add(' %s (%d)' % ('Checkout' if plan.pending else 'Group', len(plan.members)), 'section'))
     if not plan.members:
-        out.append(Line().add('   nobody on the map works on this plan', 'dim'))
+        out.append(Line().add('   no agent on the map is in its checkout' if plan.pending
+                              else '   nobody on the map works on this plan', 'dim'))
+    acct = account_column(a for _, a in plan.members)
     for role, a in plan.members:
-        out.append(agent_cells(a, now, width, role))
+        out.append(agent_cells(a, now, width, role, acct))
     summary = d.get('summary') if isinstance(d.get('summary'), list) else []
     if summary:
         out.append(Line())
@@ -986,6 +1122,35 @@ def render_plan(plan, now, width):
     return [fit_line(l, width) for l in out]
 
 
+def account_lines(account, now):
+    """The agent view's account block: who pays for this agent and how much
+    of its usage is left. Nothing when the map names no account (unknown)."""
+    if account is None:
+        return []
+    out = [Line(), Line().add(' Account', 'section')]
+
+    def row(key, value, style='normal'):
+        out.append(Line().add('   %-9s' % key, 'dim').add(value, style))
+    row('Kind', account.kind or '-')
+    row('Profile', account.profile or '(kept on its own machine)', 'normal' if account.profile else 'dim')
+    row('Provider', account.provider or "the CLI's own login")
+    row('Mode', {'ask': 'asks before acting', 'auto': 'autonomous'}.get(account.posture, '-'))
+    if account.verdict is None:
+        row('Usage', 'no reading', 'dim')
+        return out
+    row('Verdict', account.verdict + (' (old reading)' if account.old else ''), account.tone)
+    row('Left', '%d%%' % account.headroom if account.headroom is not None else 'unknown')
+    if account.resets is None:
+        row('Resets', 'unknown', 'dim')
+    else:
+        left = account.resets - now
+        row('Resets', time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(account.resets))
+            + (' (in %s)' % span(left) if left > 0 else ' (passed)'))
+    row('Read', (span(account.age) + ' ago' if account.age is not None else 'unknown')
+        + (' — old: shown, not acted on' if account.old else ''), 'dim' if account.old else 'normal')
+    return out
+
+
 def render_agent(a, index, now, width, screen=None, screen_note=None):
     """The agent view: who it is, where it works, its plans, its live screen."""
     out = [Line().add(' %s %s ' % (a.mark, a.key), a.state + '_badge').add('  ' + a.kind, 'kind'),
@@ -996,6 +1161,7 @@ def render_agent(a, index, now, width, screen=None, screen_note=None):
             ('Directory', a.cwd or '-')]
     for key, value in rows:
         out.append(Line().add(' %-11s' % key, 'section').add(value, 'normal'))
+    out.extend(account_lines(a.account, now))
     if a.roles:
         out.append(Line())
         out.append(Line().add(' Plans', 'section'))
@@ -1033,7 +1199,7 @@ HELP = [
     'p  group by plan: each plan with its lead (★), lanes (·) and successors (↳);',
     '   plans that need you first; agents working outside plans; agents doing nothing.',
     'r  group by repository     m  group by machine     u  each repository\'s plan queue',
-    '/  filter (pane, plan, repository, branch, title, machine)   esc clears it',
+    '/  filter (pane, plan, repository, branch, title, machine, profile)   esc clears it',
     '←→ [ ]  cycle the view   1-5  Attention, Active, Waiting, Done, All (per grouping, kept)',
     '   Attention: needs you (blocked, stalled, no lead, no movement for 24 h, unreachable).',
     '   Active: moving. Waiting: queued or free. Done: finished. The default is Attention + Active.',
@@ -1042,6 +1208,8 @@ HELP = [
     '',
     '● working   ◆ waiting at a question or approval   ○ idle   ? unknown',
     'Plan badges: BLOCKED, STALLED, NO LEAD need you; OPEN is running; DONE is finished.',
+    'Usage, when the agent\'s machine has coding-agents-kit: @profile and the share left',
+    '   (@work 34%); LOW or CRIT when it runs out (CRIT is under Attention); ◷ an old reading.',
 ]
 
 
@@ -1146,6 +1314,7 @@ class App(object):
         self.sel_target = None        # what is selected, kept across map changes
         self.scroll = 0
         self.dirty = True
+        self.index_at = 0.0
         self.width = self.height = 0
         self.screen, self.screen_at, self.screen_note = None, 0.0, ''
         self.message = ''
@@ -1153,10 +1322,15 @@ class App(object):
 
     # -- data --------------------------------------------------------------
     def refresh_data(self):
-        if self.source.poll() or self.index is None:
-            self.index = Index(self.source.fleet) if self.source.fleet else None
-            self.link = self.link_factory(self.source.fleet) if self.source.fleet else None
+        now = self.clock()
+        # Rebuilt on a new map, and once a minute so that a reading grows old with its map.
+        changed = self.source.poll() or self.index is None
+        if changed or now - self.index_at >= 60:
+            self.index_at = now
+            self.index = Index(self.source.fleet, self.source.age(now) or 0) if self.source.fleet else None
             self.dirty = True
+        if changed:
+            self.link = self.link_factory(self.source.fleet) if self.source.fleet else None
 
     @property
     def facet(self):
@@ -1191,7 +1365,7 @@ class App(object):
                 self.lines.append(fit_line(Line().add('  ◌ ' + hint, 'dim'), width))
             self.place_selection()
         elif self.mode == 'plan':
-            plan = self.index.plan_by_key.get(self.target[1]) if self.index else None
+            plan = self.index.all_plans.get(self.target[1]) if self.index else None
             self.lines = render_plan(plan, now, width) if plan else [
                 fit_line(Line().add('  this plan is no longer on the map', 'dim'), width)]
         elif self.mode == 'agent':
@@ -1358,7 +1532,7 @@ class App(object):
             if self.mode == 'list' and self.lines and self.sel < len(self.lines):
                 self.open(self.lines[self.sel].target)
             elif self.mode == 'plan':
-                plan = self.index.plan_by_key.get(self.target[1]) if self.index else None
+                plan = self.index.all_plans.get(self.target[1]) if self.index else None
                 if plan and plan.members:
                     self.open(('agent', plan.members[0][1].key))
         elif key == 'f' and self.mode == 'agent':
@@ -1572,7 +1746,7 @@ class CursesTerm(object):
 def snapshot(source, now, width=100, grouping='plan', facet=FOCUS):
     """The fleet view as plain text, once: for agents, pipes and checks."""
     source.poll()
-    index = Index(source.fleet) if source.fleet else None
+    index = Index(source.fleet, source.age(now) or 0) if source.fleet else None
     counts = facet_counts(index, grouping, '', now)
     out = [l.text().rstrip() for l in render_header(index, source.age(now), grouping, '', width,
                                                      source.error, facet, counts)]

@@ -197,6 +197,18 @@ The loop stops exactly where the plan's authority stops. The escalation classes 
 
 Logins and credentials always remain human actions. The human starts the daemon, grants appointment or revive explicitly, and resolves the needs the recorded authority cannot satisfy. For everything else, the human is notified rather than asked to babysit each step.
 
+## Host loops: a plan inside one agent's loop
+
+The daemon is not the only way to keep a plan moving. Since pack 8.1.0 a plan also runs to done inside a single agent's own loop:
+
+- **Claude Code `/loop`** (self-paced) ends when the step answers `loop: stop`.
+- **Codex `/goal`** is met only on `done`.
+- **Any headless CLI** runs through `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, or `ak run <kind> --pick --`. The script adds no permission flag; its exit code says why it stopped (0 done, 3 blocked, 4 stalled, 5 iteration cap, 6 unknown).
+
+Every turn sends the same loop prompt, and every turn runs the plan's next-action step, which names exactly one action and ends with `loop: continue` or `loop: stop`. The loop stops on the plan's own verdict, never on the agent's guess, and the stall rule records a blocker instead of spinning. On `done` the agent runs the plan's completion once (receipt, export, Final Review).
+
+What was measured: a two-task plan ran to done through `loop.sh` with `claude -p` in 34 s and with `codex exec` in 2 min 25 s, receipt, export and Final Review included. Pack 8.1.1 adds three more runs to done, each with its completion: `cursor-agent -p` in 62 s, `ak run claude --pick` in 87 s and Antigravity's `agy -p` in 132 s. A Gemini CLI run did not reach done: the test account could not sign in, and `loop.sh` stopped and recorded a blocker, as designed. Interactive `/loop` and `/goal` sessions have not been measured.
+
 ## Working without the addon
 
 None of this is required. Without Herdr, or with the addon disabled, the pack behaves as if the loop did not exist: a plan is executed in a session, resumed with `resume` from its first open task, or handed to another agent through a human-coordinated handoff. The plan contract, structured blockers and `PROGRESS.md` header work the same way, so a human or another agent reads the same state the loop would have read.

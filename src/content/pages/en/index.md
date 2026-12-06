@@ -103,7 +103,7 @@ Loop engineering is how a plan finishes without a human polling it. Rows below d
 
 
 
-| Contract | What it guarantees | Source (herdr-peers v2.2.2) |
+| Contract | What it guarantees | Source (herdr-peers v2.4.2) |
 | --- | --- | --- |
 | Plan registration (`herdr-peers lead claim`) | A plan the loop watches has a lead record with an epoch and a succession. Only the holder of the highest epoch acts as its lead. | `skills/herdr-peers/protocol.md` §12 |
 | Human-only start (`herdr-peers autopilot start --loop`) | Only a human starts the daemon, in their own words. No ask, reply, or notice can start it, stop it, or change what it does. | `skills/herdr-peers/autopilot.md` §1 |
@@ -126,19 +126,19 @@ The harness publishes what each flow must read before it starts: the router, the
 
 | Flow | Entry bundle (bytes) |
 | --- | ---: |
-| `create` | 74,974|
-| `execute` | 55,136|
-| `resume` | 32,023|
-| `refine` | 77,014|
-| `onboard` | 82,051|
-| `status` | 27,311|
-| `verify` | 36,701|
+| `create` | 74,998|
+| `execute` | 55,213|
+| `resume` | 32,194|
+| `refine` | 77,038|
+| `onboard` | 82,074|
+| `status` | 27,335|
+| `verify` | 36,725|
 
-Unit: filesystem bytes. Measured on the released pack with the command below: `bash tests/efficiency/measure-instruction-load.sh` (deepworkplan-skill v8.0.6).
+Unit: filesystem bytes. Measured on the released pack with the command below: `bash tests/efficiency/measure-instruction-load.sh` (deepworkplan-skill v8.1.3).
 
 Provider tokens, cost, and loop-closure statistics are not shown: no tagged source measures them yet, so they have no row. The script’s bytes ÷ 4 token figure is a labeled estimate, never a measurement.
 
-[Read the evaluation ledger](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.6/docs/EVALUATION.md)
+[Read the evaluation ledger](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.1.3/docs/EVALUATION.md)
 
 ---
 

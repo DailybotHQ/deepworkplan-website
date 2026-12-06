@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill v8.0.6 发布"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill v8.1.0 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Skill v8.1.1 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill v8.1.2 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Skill v8.1.3 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md（v8 规范）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "规范阅读器中的 Loop engineering"
@@ -75,6 +83,14 @@ Deep Work Plan v8 汇集四个理念：spec-first 开发、仓库作为智能体
 - **结构化阻塞。** 阻塞是 `journal-event/v8` 的 `blocker` 事件，只能通过 ledger helper 创建和解决，包含任务、原因、一行 `needs`、C1–C7 必需类别以及可选 resolver。C1、C2、C5 和 C6 不接受 `resolver: lead`；循环只会请求负责人处理计划自身标记为 `resolver: lead` 的阻塞。`state.json` 转为 `plan-snapshot/v8`，包含当前阻塞和派生的 `blocked` 状态；`PROGRESS.md` 以四行头部开篇：目标、当前任务、下一步行动和需求。
 - **计划队列。** `.dwp/queue.json`（`dwp-queue-v1`）只能由技能包的 `shared/queue.py` 或人类写入；获批时 `create` 会追加计划，Herdr daemon 只读取队列。队列最多包含 64 个计划；每个仓库一次运行一个计划，除非计划设置 `parallel: true`；队列损坏不会中断生命周期。
 
+## 8.1.0 版本：宿主循环
+
+8.1.0 版本是增量式的。现在，计划可以在单个智能体自身的循环中运行至结束：Claude Code `/loop`、Codex `/goal`，或通过 `shared/loop.sh` 运行的任何无头 CLI（`claude -p`、`codex exec`、`gemini -p`、`cursor-agent -p`、`ak run`）。每一轮都运行下一步行动步骤（`dwp-next-action/v1`），该步骤恰好指明一个动作，并以 `loop: continue` 或 `loop: stop` 结束；停滞规则会记录一个阻塞，而不是空转。daemon 通过 `dwp-plan-status/v1` 读取计划，`plan-contract/v8` 新增可选的 `tasks[].routing`、`autonomy.appointment` 和 `autonomy.successor_kinds`。已测量：一个包含两个任务的计划通过 `loop.sh` 运行至结束，使用 `claude -p` 用时 34 s，使用 `codex exec` 用时 2 min 25 s；交互式 `/loop` 和 `/goal` 会话未测量。addon 描述符固定为 herdr-peers v2.4.0、coding-agents-kit v1.6.0、devcontainer-kit v1.4.4、deepworkplan-vim v1.1.1、AI Diff Reviewer v3.4.0 和 Dailybot v3.25.1。
+
+## 8.1.1 版本：无人值守循环修复
+
+8.1.1 版本是一个补丁，源自一次对循环各接口的独立审计。在受保护的收尾仍待完成时，v8 计划不再读作已完成；`plan_status` 和 `next_action` 共用同一项完成检查。停滞现在通过进度指纹来度量，该指纹以 `dwp-next-action/v1` 中增量添加的 `progress` 字段暴露，因此拒绝和失败的门槛运行不再显得像进展。在 Herdr 之外，每次 `loop.sh` 运行都会获得一个会话标识，因此下一次运行可以接受交接；循环的空闲预算默认采用计划的 `autonomy.stall_budget`。无头运行至完成已在 `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick` 以及 Antigravity 的 `agy -p` 上得到验证；不声称 Gemini CLI 的运行，因为测试账号无法登录。智能体编写不再把抽象档位写成智能体的 `model:`，verify 会对仍这样做的智能体发出警告。AI Diff Reviewer 描述符移至 v3.4.1。8.1.2 版本仅变更 Dailybot 描述符，它移至 v3.25.2，接口与 18 项能力保持不变。8.1.3 版本让下一步行动步骤在完成的 needs 中指明从未评估过、或在任务开始之前就已评估的不变量，并说明调度器的就绪检查只对任务排序，真正的停止点是 authorize 和 complete；接口没有变化。
+
 v7 的最后一个版本是 **7.12.2**。
 
-已安装的技能版本：**8.0.6**。
+已安装的技能版本：**8.1.3**。

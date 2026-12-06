@@ -16,6 +16,14 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill v8.0.6 sürümü"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill v8.1.0 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
+  - label: "Skill v8.1.1 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.1"
+  - label: "Skill v8.1.2 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.2"
+  - label: "Skill v8.1.3 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.3"
   - label: "LOOP_ENGINEERING.md (v8 normatif)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Belirtim okuyucusunda Loop engineering"
@@ -75,6 +83,14 @@ Paketin v7.11.0 sağlamlaştırması ve v7.12.x plan kaydı ve bildirim sürüml
 - **Yapılandırılmış blocker'lar.** Bir blocker, `journal-event/v8` içindeki `blocker` olayıdır; yalnızca ledger helper üzerinden oluşturulur ve çözülür. Görev, neden, tek satır `needs`, zorunlu C1–C7 sınıfı ve isteğe bağlı resolver içerir. C1, C2, C5 ve C6 için `resolver: lead` reddedilir; döngü yalnızca planın kendisinin `resolver: lead` olarak işaretlediği blocker için liderden çözüm ister. `state.json`, etkin blocker ve türetilmiş `blocked` durumuyla `plan-snapshot/v8` olur; `PROGRESS.md` hedef, geçerli görev, sonraki eylem ve ihtiyaçlardan oluşan dört satırlı başlıkla başlar.
 - **Plan kuyruğu.** `.dwp/queue.json` (`dwp-queue-v1`) yalnızca paketin `shared/queue.py` dosyası veya bir insan tarafından yazılır; onayda `create` plan ekler ve Herdr daemon'ı kuyruğu yalnızca okur. Kuyruk en fazla 64 plan tutar ve plan `parallel: true` ayarlamadıkça depo başına aynı anda tek plan çalıştırır. Bozuk kuyruk yaşam döngüsünü kesintiye uğratmaz.
 
+## 8.1.0 sürümü: host döngüleri
+
+8.1.0 sürümü eklemelidir. Bir plan artık tek bir ajanın kendi döngüsü içinde tamamlanana kadar çalışır: Claude Code `/loop`, Codex `/goal` veya `shared/loop.sh` üzerinden herhangi bir headless CLI (`claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p`, `ak run`). Her tur, tam olarak bir eylemi adlandıran ve `loop: continue` ya da `loop: stop` ile biten sonraki eylem adımını (`dwp-next-action/v1`) çalıştırır; takılma kuralı boşa dönmek yerine bir blocker kaydeder. Bir daemon planları `dwp-plan-status/v1` üzerinden okur ve `plan-contract/v8` isteğe bağlı `tasks[].routing`, `autonomy.appointment` ve `autonomy.successor_kinds` alanlarını kazanır. Ölçülen: iki görevli bir plan `loop.sh` üzerinden `claude -p` ile 34 saniyede, `codex exec` ile 2 dakika 25 saniyede tamamlandı; etkileşimli `/loop` ve `/goal` oturumları ölçülmedi. Addon tanımlayıcıları herdr-peers v2.4.0, coding-agents-kit v1.6.0, devcontainer-kit v1.4.4, deepworkplan-vim v1.1.1, AI Diff Reviewer v3.4.0 ve Dailybot v3.25.1 sürümlerini sabitler.
+
+## 8.1.1 sürümü: gözetimsiz döngü düzeltmeleri
+
+8.1.1 sürümü, döngü yüzeylerinin bağımsız bir denetiminden çıkan bir yamadır. Bir v8 planı, korumalı kapanışı hâlâ bekliyorken artık tamamlanmış görünmez; `plan_status` ve `next_action` tek bir tamamlanma denetimini paylaşır. Takılma artık bir ilerleme parmak iziyle ölçülür ve `dwp-next-action/v1` içindeki eklemeli `progress` alanıyla sunulur; böylece retler ve başarısız kapı çalıştırmaları artık ilerleme gibi görünmez. Herdr dışında her `loop.sh` çalıştırması bir oturum kimliği alır; böylece sonraki çalıştırma bir devri kabul edebilir ve döngünün boşta kalma bütçesi varsayılan olarak planın `autonomy.stall_budget` değerini kullanır. Tamamlanana kadar headless çalıştırmalar `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` ve Antigravity'nin `agy -p` aracıyla doğrulandı; test hesabı oturum açamadığı için Gemini CLI çalıştırması iddia edilmez. Ajan yazımı artık soyut katmanı bir ajanın `model:` alanına yazmaz ve verify bunu yapan bir ajan için uyarır. AI Diff Reviewer tanımlayıcısı v3.4.1'e geçer. 8.1.2 sürümü yalnızca Dailybot tanımlayıcısını değiştirir; tanımlayıcı aynı arayüz ve 18 yetenekle v3.25.2'ye geçer. 8.1.3 sürümü, sonraki eylem adımının bir tamamlanmanın ihtiyaçlarında hiç değerlendirilmemiş ya da görev başlamadan önce değerlendirilmiş bir değişmezi adlandırmasını sağlar ve zamanlayıcının hazır denetiminin görevleri yalnızca sıraladığını, durma noktalarının ise authorize ve complete olduğunu belirtir; arayüz değişikliği yoktur.
+
 Son v7 sürümü **7.12.2** idi.
 
-Yüklü skill sürümü: **8.0.6**.
+Yüklü skill sürümü: **8.1.3**.
