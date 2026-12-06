@@ -9,6 +9,12 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.87] - 2026-12-06
+
+### Changed
+
+- chore(deps): bump the minor-and-patch group (Astro 7.4, Biome 2.6)
+
 ## [5.0.86] - 2026-12-06
 
 ### Changed
@@ -1638,7 +1644,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.86...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.87...HEAD
+[5.0.87]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.87
 [5.0.86]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.86
 [5.0.85]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.85
 [5.0.84]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.84
