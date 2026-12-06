@@ -9,6 +9,29 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.88] - 2026-12-06
+
+### Changed
+
+- chore: dogfood vendored skills to dailybot v3.25.2, ai-diff-reviewer v3.4.2
+- fix: date the repository descriptor's conformance check to the pack v8.1.3 run
+- docs(i18n): complete the release-wave translations in all 16 locales
+- docs(i18n): translate the release-wave sections into 11 locales
+- chore: pin herdr-peers v2.4.2
+- chore: pin devcontainer-kit v1.5.0
+- chore: pin pack v8.1.3 (next-action and lifecycle wording fixes)
+- chore: pin pack v8.1.2 (Dailybot descriptor v3.25.2)
+- docs: record the pack 8.1.1 verified host-loop runs
+- docs: pin pack v8.1.1 in README
+- chore: align in-pack addon versions with pack v8.1.1
+- chore: pin pack v8.1.1 (unattended-loop fixes) and document it
+- docs: document herdr-peers 2.4, agentkit 1.6, Dailybot 3.25 and pack 8.1.0 provenance
+- docs(changelog): describe pack release 8.1.0 (host loops)
+- chore: pin pack v8.1.0, agentkit v1.6.1, herdr-peers v2.4.1, vim v1.1.2
+- chore(skills): vendor herdr-peers v2.4.1
+- docs: document host loops, plan status and next-action (pack 8.1.0)
+- chore(skills): vendor DeepWorkPlan pack v8.1.0
+
 ## [5.0.87] - 2026-12-06
 
 ### Changed
@@ -1644,7 +1667,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.87...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.88...HEAD
+[5.0.88]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.88
 [5.0.87]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.87
 [5.0.86]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.86
 [5.0.85]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.85
