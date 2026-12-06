@@ -16,6 +16,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Skill release v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Skill release v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
   - label: "LOOP_ENGINEERING.md (normative, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering in the specification reader"
@@ -77,4 +79,4 @@ Release 8.0.0 implements DWP standard 8.0.0. New plans are created on `plan-cont
 
 The final v7 release was **7.12.2**.
 
-Installed skill release: **8.0.6**.
+Installed skill release: **8.1.0**.

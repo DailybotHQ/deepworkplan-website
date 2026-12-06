@@ -16,6 +16,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.1"
   - label: "Rilis skill v8.0.6"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.0.6"
+  - label: "Rilis skill v8.1.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.0"
   - label: "LOOP_ENGINEERING.md (normatif, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering di pembaca spesifikasi"
@@ -77,4 +79,4 @@ Rilis 8.0.0 menerapkan standar DWP 8.0.0. Rencana baru dibuat dengan `plan-contr
 
 Rilis v7 terakhir adalah **7.12.2**.
 
-Rilis skill yang terpasang: **8.0.6**.
+Rilis skill yang terpasang: **8.1.0**.
