@@ -40,9 +40,9 @@ export const ECOSYSTEM_PINS = {
   },
   herdr: {
     repo: 'herdr-peers',
-    tag: 'v2.4.1',
+    tag: 'v2.4.2',
     sha256sums:
-      'efc322c746bcbc39a12427fbdf7f054a260218e83459ed42e03c8bac29600756',
+      '0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2',
     role: 'Herdr addon (herdr-peers)',
   },
   devcontainer: {
