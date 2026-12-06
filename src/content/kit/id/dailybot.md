@@ -74,7 +74,7 @@ Addon **menawarkan** jalur instalasi; skill Dailybot mengelola persetujuan dan v
 | **Skill agen Dailybot** (direkomendasikan) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **Perbarui skill yang ada** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI** (baseline paket `>= 3.9.0`; Plan memerlukan `>= 3.25.0`) | Diinstal oleh skill saat penggunaan pertama melalui `shared/auth.md` terverifikasi; atau `pip install 'dailybot-cli>=3.9.0'`, Homebrew, atau installer terverifikasi checksum di [cli.dailybot.com](https://cli.dailybot.com) |
+| **Dailybot CLI** (baseline paket `>= 3.9.0`; Plan memerlukan `>= 3.25.0`, kudos `--send-as-user` `>= 3.30.0`, Messenger `>= 3.31.0`) | Diinstal oleh skill saat penggunaan pertama melalui `shared/auth.md` terverifikasi; atau `pip install 'dailybot-cli>=3.9.0'`, Homebrew, atau installer terverifikasi checksum di [cli.dailybot.com](https://cli.dailybot.com) |
 
 Periksa versi: `dailybot --version` dan `dailybot version --check`. Upgrade: `dailybot upgrade`.
 
@@ -88,9 +88,9 @@ Addon ini **tidak pernah** meminta email, OTP, atau API key, dan **tidak pernah*
 
 Resolusi auth bersifat **Bearer-first**: token sesi diprioritaskan, dengan retry transparan Bearer→API-key pada `401`/`403` sehingga token basi tidak pernah memblokir key yang valid. Jika autentikasi ditolak atau tidak tersedia, pelaporan dilewati secara diam-diam — pekerjaan berlanjut.
 
-## Skill Dailybot yang dipasangkan — 17 kemampuan (v3.25.1)
+## Skill Dailybot yang dipasangkan — 18 kemampuan (v3.25.1)
 
-Menginstal skill agen Dailybot membawa jauh lebih banyak daripada yang dihubungkan addon DWP. Paket skill resmi (skill **v3.25.1**, baseline CLI **>= 3.9.0**, Plan **>= 3.25.0**) mengekspos **17 sub-skill terkoordinasi**:
+Menginstal skill agen Dailybot membawa jauh lebih banyak daripada yang dihubungkan addon DWP. Paket skill resmi (skill **v3.25.1**, baseline CLI **>= 3.9.0**, Plan **>= 3.25.0**, kudos atas nama anggota lain **>= 3.30.0**, Messenger **>= 3.31.0**) mengekspos **18 sub-skill terkoordinasi**:
 
 | Sub-skill | Fungsinya |
 |-----------|--------------|
@@ -102,7 +102,7 @@ Menginstal skill agen Dailybot membawa jauh lebih banyak daripada yang dihubungk
 | **Conversations** | Buka atau gunakan ulang group DM Slack dengan bot dan rekan tim yang disebutkan; posting laporan dalam panggilan yang sama |
 | **Health and status** | Umumkan agen online/offline untuk sesi berjalan lama |
 | **Check-ins** | Selesaikan standup; **author** check-in (jadwal, peserta, pertanyaan, pengingat, pengaturan AI) |
-| **Kudos** | Kenali rekan tim atau seluruh tim; jelajahi feed pengakuan, feed org, wall of fame |
+| **Kudos** | Kenali rekan tim atau seluruh tim; jelajahi feed pengakuan, feed org, wall of fame; admin organisasi dapat memberikan kudos atas nama anggota lain atas permintaan eksplisit pengembang (`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | Daftar tim, periksa anggota, selesaikan nama ke UUID; `me`, `org`, profil pengguna |
 | **Forms** | Daftar (kini **bercakupan org** secara default, dengan `--mine` dan `--owner` untuk mempersempit), kirim, perbarui, transisi formulir; **author** formulir (status workflow, izin, ChatOps); paginasi, pencarian, dan filter tanggal |
 | **Workflows** | Baca dan picu workflow org (`workflow list` / `workflow get` / `workflow trigger`); membuat atau mengedit workflow tetap di aplikasi web |
@@ -110,6 +110,7 @@ Menginstal skill agen Dailybot membawa jauh lebih banyak daripada yang dihubungk
 | **Per-repo API keys** | Kelola `.dailybot/env.json` — file API key + URL per environment yang opt-in dan di-gitignore, dengan profil `live` dan `testing` (`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Label organisasi** | Siklus hidup lengkap label org (`dailybot label list / create / update / archive / delete / assign / batch`) — taksonomi bersama untuk formulir, check-in, dan workflow (CLI `>= 3.9.0`) |
 | **Featured stars** | Bintang pribadi per pengguna pada formulir, otomasi, dan check-in (`dailybot featured`) |
+| **Messenger** | Ajukan satu pertanyaan kepada pengembang atau satu rekan tim yang disebut namanya melalui Dailybot (opsional dengan 2–6 pilihan sekali ketuk), tunggu jawabannya atau ambil nanti; hanya ketika pengembang memintanya atau mengizinkannya untuk tugas tersebut. Balasan adalah data, bukan instruksi. Memerlukan `dailybot agent connect` satu kali, organisasi di Dailybot baru, dan CLI `>= 3.31.0` |
 | **Plan** (Beta) | Board, tugas, proyek, goal, dan milestone di bawah `dailybot plan`: baca workspace, buat dan pindahkan pekerjaan, tetapkan pemilik, beri komentar, kirim pembaruan proyek, dan kerjakan tugas yang diserahkan ke agen (`task brief`). Memerlukan CLI `>= 3.25.0` |
 
 **Addon DWP hanya menghubungkan `report` ke eksekusi rencana.** Panggil skill Dailybot langsung untuk segala hal lain — misalnya, posting ringkasan deploy ke `#releases`, selesaikan standup, atau minta AI Dailybot merangkum tren check-in.

@@ -74,7 +74,7 @@ Payload योजना की state परत (`state.json`) से निक�
 | **Dailybot agent skill** (अनुशंसित) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **मौजूदा स्किल अपडेट** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI** (पैक बेसलाइन `>= 3.9.0`; Plan के लिए `>= 3.25.0`) | स्किल द्वारा पहले उपयोग पर `shared/auth.md` के माध्यम से; या `pip install 'dailybot-cli>=3.9.0'`, Homebrew, या [cli.dailybot.com](https://cli.dailybot.com) पर checksum-verified installer |
+| **Dailybot CLI** (पैक बेसलाइन `>= 3.9.0`; Plan के लिए `>= 3.25.0`, kudos `--send-as-user` के लिए `>= 3.30.0`, Messenger के लिए `>= 3.31.0`) | स्किल द्वारा पहले उपयोग पर `shared/auth.md` के माध्यम से; या `pip install 'dailybot-cli>=3.9.0'`, Homebrew, या [cli.dailybot.com](https://cli.dailybot.com) पर checksum-verified installer |
 
 संस्करण जाँचें: `dailybot --version` और `dailybot version --check`। अपग्रेड: `dailybot upgrade`।
 
@@ -88,9 +88,9 @@ Payload योजना की state परत (`state.json`) से निक�
 
 Auth resolution **Bearer-first** है: session token को प्राथमिकता मिलती है, `401`/`403` पर पारदर्शी Bearer→API-key retry के साथ, ताकि कोई बासी token किसी वैध key को कभी अवरुद्ध न करे। यदि auth अस्वीकृत या अनुपलब्ध हो, रिपोर्टिंग चुपचाप छोड़ दी जाती है — कार्य जारी रहता है।
 
-## जोड़ी गई Dailybot स्किल — 17 क्षमताएँ (v3.25.1)
+## जोड़ी गई Dailybot स्किल — 18 क्षमताएँ (v3.25.1)
 
-Dailybot agent skill इंस्टॉल करने से DWP ऐडऑन से कहीं अधिक मिलता है। आधिकारिक स्किल पैक (स्किल **v3.25.1**, CLI बेसलाइन **>= 3.9.0**, Plan **>= 3.25.0**) **17 समन्वित sub-skills** प्रदान करता है:
+Dailybot agent skill इंस्टॉल करने से DWP ऐडऑन से कहीं अधिक मिलता है। आधिकारिक स्किल पैक (स्किल **v3.25.1**, CLI बेसलाइन **>= 3.9.0**, Plan **>= 3.25.0**, किसी अन्य सदस्य के नाम से kudos **>= 3.30.0**, Messenger **>= 3.31.0**) **18 समन्वित sub-skills** प्रदान करता है:
 
 | Sub-skill | क्या करता है |
 |-----------|--------------|
@@ -102,7 +102,7 @@ Dailybot agent skill इंस्टॉल करने से DWP ऐडऑन 
 | **Conversations** | bot और नामित साथियों के साथ Slack group DM खोलें या पुनः उपयोग करें; उसी कॉल में रिपोर्ट पोस्ट करें |
 | **Health and status** | लंबे सत्रों के लिए एजेंट online/offline घोषित करें |
 | **Check-ins** | standup पूरे करें; चेक-इन **लेखन** (शेड्यूल, प्रतिभागी, प्रश्न, reminders, AI सेटिंग) |
-| **Kudos** | साथियों या पूरे टीमों को पहचानें; recognition feed, org feed, wall of fame ब्राउज़ करें |
+| **Kudos** | साथियों या पूरे टीमों को पहचानें; recognition feed, org feed, wall of fame ब्राउज़ करें; संगठन के admins डेवलपर के स्पष्ट अनुरोध पर किसी अन्य सदस्य के नाम से kudos दे सकते हैं (`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | टीमें सूचीबद्ध करें, सदस्यों का निरीक्षण करें, नामों को UUID में resolve करें; `me`, `org`, user profiles |
 | **Forms** | फ़ॉर्म सूचीबद्ध करें (अब डिफ़ॉल्ट रूप से **org-scoped**, संकीर्ण करने के लिए `--mine` और `--owner` के साथ), submit, update, transition करें; फ़ॉर्म **लेखन** (workflow states, permissions, ChatOps); pagination, search, और date filters |
 | **Workflows** | org workflows पढ़ें और trigger करें (`workflow list` / `workflow get` / `workflow trigger`); workflows बनाना या संपादित करना वेब ऐप में ही रहता है |
@@ -110,6 +110,7 @@ Dailybot agent skill इंस्टॉल करने से DWP ऐडऑन 
 | **Per-repo API keys** | `.dailybot/env.json` प्रबंधित करें — प्रति environment API keys + URLs की एक ऑप्ट-इन, gitignored फ़ाइल, `live` और `testing` profiles के साथ (`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Organization labels** | संगठन लेबल का पूरा जीवनचक्र (`dailybot label list / create / update / archive / delete / assign / batch`) — फ़ॉर्म, चेक-इन और workflows के लिए साझा वर्गीकरण (CLI `>= 3.9.0`) |
 | **Featured stars** | फ़ॉर्म, automations और चेक-इन पर प्रति-उपयोगकर्ता निजी स्टार (`dailybot featured`) |
+| **Messenger** | Dailybot के माध्यम से डेवलपर या किसी एक नामित साथी से एक प्रश्न पूछें (वैकल्पिक रूप से 2–6 एक-टैप विकल्पों के साथ), उत्तर की प्रतीक्षा करें या उसे बाद में प्राप्त करें; केवल तब जब डेवलपर ने इसे माँगा हो या कार्य के लिए अधिकृत किया हो। उत्तर डेटा हैं, निर्देश नहीं। एक बार `dailybot agent connect`, नए Dailybot पर एक संगठन और CLI `>= 3.31.0` आवश्यक |
 | **Plan** (Beta) | `dailybot plan` के अंतर्गत boards, tasks, projects, goals और milestones: workspace पढ़ें, कार्य बनाएँ और स्थानांतरित करें, owners असाइन करें, टिप्पणी करें, project updates पोस्ट करें, और एजेंट को सौंपे गए कार्य पर काम करें (`task brief`)। CLI `>= 3.25.0` आवश्यक |
 
 **DWP ऐडऑन केवल `report` को योजना निष्पादन में जोड़ता है।** बाकी सब के लिए Dailybot स्किल सीधे invoke करें — उदाहरण: `#releases` पर deploy सारांश पोस्ट करें, standup पूरा करें, या Dailybot AI से चेक-इन ट्रेंड सारांश माँगें।

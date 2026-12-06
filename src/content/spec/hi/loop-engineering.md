@@ -33,8 +33,14 @@ Daemon खुली योजना में lead को तभी संके
 | `notify` | गैर-रिक्त लक्ष्य सूची | कोई लक्ष्य नहीं; घटना दर्ज |
 | `brain` | boolean | `false` |
 | `queue` | `prompt-lead`, `launch`, `none` | `none` |
+| `appointment` | `allowed`, `forbidden` | `forbidden` — किसी lead की नियुक्ति नहीं |
+| `successor_kinds` | 1–16 अलग-अलग एजेंट kinds | कोई भी kind |
 
-पता `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}` रूप का है; machine ID `-` से शुरू नहीं होता। ये सीमाएँ criteria या gates नहीं बदलतीं।
+पता `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}` रूप का है; machine ID `-` से शुरू नहीं होता। ये सीमाएँ criteria या gates नहीं बदलतीं। ब्लॉक न हो तो हर default लागू होता है: समाधान मानव करता है, केवल lead संकेत योग्य pane है, किसी को सूचना नहीं जाती, कोई brain कार्य नहीं करता, योजना कतार में नहीं है, किसी lane को lead नियुक्त नहीं किया जाता, और कोई भी एजेंट kind उत्तराधिकारी हो सकता है।
+
+### 2.1. नेतृत्व नीति, उत्तराधिकार नहीं
+
+अनुबंध केवल नेतृत्व **नीति** बताता है: क्या किसी lead की नियुक्ति हो सकती है (`appointment`) और उत्तराधिकारी lead कौन-से एजेंट kinds चला सकता है (`successor_kinds`; वह जिन खातों का उपयोग कर सकता है वे `scheduling.pool` हैं)। इसमें panes या उत्तराधिकार सूची MUST NOT हो: अभी कौन lead है और कौन उत्तराधिकारी है, ये runtime तथ्य हैं जो herdr-peers lead रिकॉर्ड में रहते हैं। `appointment: allowed` अपने आप कुछ नहीं देता; नियुक्ति के लिए अब भी lead claim पर मानव की दर्ज अनुमति और `--appoint` के साथ मानव द्वारा शुरू किया गया daemon (§1.1) चाहिए। Daemon दोनों fields योजना स्थिति रिपोर्ट से पढ़ता है ([योजना स्थिति](/hi/spec/plan-state#योजना-स्थिति-पढ़ने-की-सतह))।
 
 ## 3. संरचित अवरोध
 
@@ -72,6 +78,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. लूप क्या कर सकता है
 
 brain सहित loop, केवल `resolver: "lead"` चिह्नित अवरोध पर lead से कह सकता है; बाकी मानव के लिए हैं। v6/v7 `blocker` events नहीं रखते, `plan-snapshot/v6` बनाए रखते हैं (`blocker` हमेशा `null`); सभी अवरोध मानव के हैं.
+
+### 3.4. ठहराव नियम (एजेंट पक्ष)
+
+जिस lead या lane को continue प्रॉम्प्ट मिलते हैं — उसके अपने लूप के, उसके lead के या किसी daemon के — वह MUST NOT चक्कर लगाता रहे। हर प्रॉम्प्ट अगली कार्रवाई का चरण `--nudge` के साथ चलाता है ([योजना स्थिति](/hi/spec/plan-state#अगली-कार्रवाई-का-चरण)), जो एक ही `journal_seq` पर लगातार प्रॉम्प्ट गिनता है; journal की कोई भी प्रगति गिनती को शून्य कर देती है। जब गिनती अनुबंध के `autonomy.stall_budget` (अनुपस्थित हो तो 3) तक पहुँचती है, चरण `stalled` उत्तर देता है, और एजेंट MUST ledger के माध्यम से एक अवरोध दर्ज करे (§3.1: class, resolver, एक-पंक्ति `needs`) और रुक जाए। तब योजना `blocked_human` या `blocked_lead` पढ़ती है, और daemon उसे संकेत देना बंद कर देता है। कोई अलग stalled स्थिति नहीं है: अवरोध ही रिकॉर्ड है। जब एजेंट अवरोध दर्ज नहीं कर पाता, तब daemon की अपनी प्रॉम्प्ट सीमा अंतिम सुरक्षा बनी रहती है।
+
+होस्ट लूप भी continue प्रॉम्प्ट हैं। Claude Code के `/loop` का हर firing, Codex के `/goal` का हर turn, और `shared/loop.sh` द्वारा शुरू किया गया हर एजेंट run चरण को `--nudge` के साथ चलाता है; होस्ट लूप चरण के `loop: stop` पर समाप्त होता है, इसलिए होस्ट लूप उसी रिकॉर्ड पर रुकता है जिसे daemon पढ़ता है।
+
 ## 4. योजना कतार
 `.dwp/queue.json` `dwp-queue-v1` है; केवल pack लिखता है। `create` अनुमोदन पर जोड़ता है, मानव/lead क्रम बदलते हैं, `execute` lead दावा करने पर `started`, पूर्णता पर `done` लिखता है; `create`/`refine` एक-पंक्ति नोट से `skipped` कर सकते हैं। `after` वैकल्पिक है; `parallel: true` बिना एक योजना चले। daemon सीमित read-only है और अमान्य कतार खाली मानता है। `prompt-lead` स्थिर संदेश भेजता है: “Plan P is next in this repository's queue and approved; execute it to its end, respecting its gates.” daemon कतार नहीं लिखता, न अनुबंध बिना `launch` करता है।
 

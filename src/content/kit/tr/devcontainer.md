@@ -140,6 +140,10 @@ Açıkken `dck up`, ana makinenin `~/.ssh` dizinini `~/.ssh_host` konumuna salt 
 
 1.4.4 sürümü bir yamadır: `agents` katmanı coding-agents-kit 1.5.1'e geçer; bu sürümün `ak install` ve `ak update` komutları npm ile kurulan CLI'ların (önce Codex) platforma özgü yerel ikili dosyasını korur ve CLI'ı başlamayan bir kurulumu başarısız sayar. `dailybot` katmanı ise wheel dosyası PyPI'nin SHA-256 değerine göre doğrulanan Dailybot CLI 3.29.2'ye geçer. Arayüz 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0 ve dck'nin kendi yüzeyi değişmez.
 
+## devcontainer-kit 1.5.0'dan itibaren (arayüz 2)
+
+1.5.0 sürümü arayüz 2'yi ve dck'nin kendi yüzeyini korur ve imajın içerdiği sürümleri, her birini kendi sürüm özetine göre doğrulayarak günceller: herdr-peers 2.4.1 (protocol 2; fleet haritasında agent başına hesap ve kullanım, bekleyen planlar ve isteğe bağlı autopilot `--handoff` ve `--adopt`), `agents` katmanında coding-agents-kit 1.6.1 (`ak ps`, `ak run --pick --failover`, `ak fanout`, bildirilmiş bir hesap havuzu ve bir model politikası; hepsi eklemeli), DeepWorkPlan Vim 1.1.2 ve Dailybot CLI 3.29.6. Herdr 0.9.5'te kalır. İmajın yeni sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın.
+
 ## Güvenlik varsayılanları
 
 - `dck.toml` içinde `bind` ayarlanmadıkça her yayımlanan port `127.0.0.1` adresine bağlanır.

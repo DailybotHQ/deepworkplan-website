@@ -43,7 +43,7 @@ ak setup verify            # her biri kendi onarım komutuyla sıralı kontrolle
 
 ## Birkaç agent, birkaç hesap
 
-`agentkit-orchestrate` skill'i (`ak --skill orchestrate`), bir agent'a işi birkaç agent'a, hesaba ve sağlayıcıya dağıtmayı öğretir: toplu işten önce bir `ak usage`, hesapları seçmek için `ak pick --count N`, hesap başına bir delege, her sonuçta deponun kendi kapısı ve bir hesap sınıra ulaştığında bir sonraki hesaba geçiş. Kit gözlemler, hesaplar ve çalıştırır; asla zamanlama yapmaz. Kararı lider verir — siz ya da görevlendirdiğiniz bir agent — yalnızca kendi hesaplarınızı kullanarak ve her sağlayıcının koşulları içinde kalarak.
+`agentkit-orchestrate` skill'i (`ak --skill orchestrate`), bir agent'a işi birkaç agent'a, hesaba ve sağlayıcıya dağıtmayı öğretir. Kit 1.6.0'dan beri elle kurulan bir döngü yerine iki komut kullanır: `ak run <kind> --pick --failover N`, `ak pick`'in adlandırdığı hesapta tek bir başsız delege çalıştırır ve yalnızca deneme hiç başlamadığında ya da yeni bir kullanım okuması hesabın tükendiğini gösterdiğinde başka bir hesaba (veya `--fallback` ile başka bir türe) geçer; `ak fanout run --tasks FILE`, N görevi N şerit olarak, her birini yeni bir dalda kendi git worktree'sinde çalıştırır ve tek bir `fanout-v1` sonucu yazdırır. Her sonucu yine deponun kendi kapısı denetler. `ak fanout` asla birleştirmez, push etmez veya rebase yapmaz; `ak fanout clean` ise aksi söylenmedikçe commit edilmemiş işi ve birleştirilmemiş commit'leri korur. Kit gözlemler, hesaplar ve çalıştırır; asla zamanlama yapmaz. Kararı lider verir — siz ya da görevlendirdiğiniz bir agent — yalnızca kendi hesaplarınızı kullanarak ve her sağlayıcının koşulları içinde kalarak.
 
 Uzun, etkileşimli şeritlerde her şerit, kendi hesabıyla bir [Herdr](/kit/herdr) bölmesinde çalışır. [Birçok ajanı çalıştırmak](/methodology/06-orchestration) metodoloji bölümü tüm modeli açıklar: bir lider ve şeritleri, boş kapasiteye göre seçilen hesaplar, herdr-peers koordinasyonu ve depo başına tek dal ve tek sürüm; [Sürü özerkliği](/tr/methodology/07-swarm-autonomy) buna kapasite kontrollerini, devri ve liderin halefiyetini ekler.
 
@@ -98,6 +98,20 @@ Bu sürüm, `ak run --json` çıktısına yalnızca CLI tarafından bildirilen s
 ## coding-agents-kit 1.5.1'den itibaren (arayüz 1)
 
 Bu bir yama sürümüdür; `ak doctor --json` biçimi değişmez. `ak install` ve `ak update` artık npm CLI'larını `--include=optional` ile kurar; böylece Codex her platforma özgü yerel ikili dosyasını korur. Kurulan bir CLI başlamalıdır (`--version` 0 ile çıkar, anahtar değişkenleri olmadan denenir); aksi halde `ak` onu bir kez yeniden kurar, ardından kurulumu CLI'ın kendi hatasıyla başarısız olarak bildirir. `ak doctor`, bulunan ama başlamayan bir CLI'ı işaretler ve onarımı belirtir.
+
+## coding-agents-kit 1.6.0'dan itibaren (arayüz 1)
+
+Her değişiklik eklemelidir; yeni bayraklar olmadan `ak run` zarfı, her CLI'ın aldığı argv ve çıkış kodları değişmez.
+
+- **`ak run --pick`** kendi hesabını seçer; `--failover N` (0–3), `--fallback KIND,…`, deneme başına bir kiralama için `--owner ADDR` ve `--exclude @profile` seçeneklerini sunar. Yalnızca `--cwd` tam olarak bırakıldığı gibi duran bir git çalışma ağacıysa sonraki seçeneğe geçer; düz bir başarısızlık veya zaman aşımı asla yeniden denenmez.
+- **`ak fanout run|ls|clean`**, N görevi kendi worktree'lerinde N paralel şerit olarak çalıştırır ve tek bir `fanout-v1` sonucu yazdırır.
+- **`ak ps [--all] [--json]`**, çalışan etkileşimli oturumları ve her birinin kullandığı hesabı (`sessions-v1`) bir sağlayıcıyı sorgulamadan listeler; herdr-peers 2.4.0, fleet haritasında hesapları ve kullanımı göstermek için bunu okur.
+- **Bildirilmiş bir hesap havuzu**: `--only @a,@b` veya `AGENTKIT_POOL`, failover dahil her seçimi bu profillerin içinde tutar.
+- `~/.config/agentkit/models.toml` içindeki **bir model politikası**, tür veya CLI başına varsayılan bir model, görev sınıfı başına bir model (`--class reasoning|execution`), bir engelleme listesi ve bir alt sürüm sınırı belirler. Çıkış kodu 2 ile reddeder ve asla başka bir modeli yerine koymaz; dosya yoksa hiçbir şey değişmez.
+- `ak usage`, şu anda okuyamadığı bir hesabın bilinen son okumasını soluk ve tarihli olarak göstermeye devam eder ve bunu asla hesap seçmek için kullanmaz.
+- Yeni şemalar `sessions-v1`, `fanout-v1` ve `run-envelope-v1`; `usage-v1` içinde isteğe bağlı `last_known` ve `pick-v2` içinde isteğe bağlı `class` anahtarları.
+
+Kit v1.6.1, çalışma zamanı değişikliği içermeyen bir bakım sürümüdür.
 
 ## Varsayılan olarak özerklik, her zaman üstün gelen bir devre dışı bırakma seçeneğiyle
 

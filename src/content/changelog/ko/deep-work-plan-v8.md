@@ -89,7 +89,7 @@ Deep Work Plan v8은 spec-first 개발, 에이전트 harness로서의 저장소,
 
 ## 릴리스 8.1.1: 무인 루프 수정
 
-릴리스 8.1.1은 루프 표면에 대한 독립 감사에서 나온 패치입니다. v8 계획은 보호된 마무리가 남아 있는 동안 더 이상 완료로 읽히지 않습니다. `plan_status`와 `next_action`은 완료 검사 하나를 공유합니다. 정체는 이제 진전 지문으로 측정되며, 이 지문은 `dwp-next-action/v1`의 추가 필드인 `progress`로 노출되므로, 거부와 실패한 gate 실행이 더 이상 진전처럼 보이지 않습니다. Herdr 밖에서는 `loop.sh` 실행마다 세션 식별자를 부여받아 다음 실행이 인계를 수락할 수 있고, 루프의 유휴 예산은 계획의 `autonomy.stall_budget`을 기본값으로 합니다. 완료까지 도달한 헤드리스 실행은 `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick`, Antigravity의 `agy -p`로 검증되었습니다. Gemini CLI 실행은 테스트 계정이 로그인할 수 없었기 때문에 주장되지 않습니다. agent 작성은 더 이상 추상 티어를 agent의 `model:`로 기록하지 않으며, verify는 그렇게 하는 agent에 대해 경고합니다. AI Diff Reviewer 설명자는 v3.4.1로 옮겨갑니다.
+릴리스 8.1.1은 루프 표면에 대한 독립 감사에서 나온 패치입니다. v8 계획은 보호된 마무리가 남아 있는 동안 더 이상 완료로 읽히지 않습니다. `plan_status`와 `next_action`은 완료 검사 하나를 공유합니다. 정체는 이제 진전 지문으로 측정되며, 이 지문은 `dwp-next-action/v1`의 추가 필드인 `progress`로 노출되므로, 거부와 실패한 gate 실행이 더 이상 진전처럼 보이지 않습니다. Herdr 밖에서는 `loop.sh` 실행마다 세션 식별자를 부여받아 다음 실행이 인계를 수락할 수 있고, 루프의 유휴 예산은 계획의 `autonomy.stall_budget`을 기본값으로 합니다. 완료까지 도달한 헤드리스 실행은 `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick`, Antigravity의 `agy -p`로 검증되었습니다. Gemini CLI 실행은 테스트 계정이 로그인할 수 없었기 때문에 주장되지 않습니다. agent 작성은 더 이상 추상 티어를 agent의 `model:`로 기록하지 않으며, verify는 그렇게 하는 agent에 대해 경고합니다. AI Diff Reviewer 설명자는 v3.4.1로 옮겨갑니다. 릴리스 8.1.2는 Dailybot 설명자만 바꾸며, 이 설명자는 같은 인터페이스와 18개 기능을 유지한 채 v3.25.2로 옮겨갑니다. 릴리스 8.1.3은 다음 행동 단계가 완료의 needs에서 한 번도 평가되지 않았거나 작업이 시작되기 전에 평가된 불변 조건을 지목하게 하고, 스케줄러의 준비 검사는 작업의 순위만 매기며 멈추는 지점은 authorize와 complete라고 명시합니다. 인터페이스 변경은 없습니다.
 
 v7의 마지막 릴리스는 **7.12.2**였습니다.
 

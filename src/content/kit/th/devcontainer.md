@@ -140,6 +140,10 @@ copy_keys = true              # default false
 
 รุ่น 1.4.4 เป็นแพตช์: ชั้น `agents` เปลี่ยนไปใช้ coding-agents-kit 1.5.1 ซึ่ง `ak install` และ `ak update` คงไบนารีเนทีฟของแพลตฟอร์มไว้สำหรับ CLI ที่ติดตั้งผ่าน npm (Codex ก่อน) และถือว่าการติดตั้งล้มเหลวหาก CLI เริ่มทำงานไม่ได้ ส่วนชั้น `dailybot` เปลี่ยนไปใช้ Dailybot CLI 3.29.2 โดยตรวจ wheel กับ SHA-256 ของ PyPI อินเทอร์เฟซ 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0 และพื้นผิวของ dck เองไม่เปลี่ยนแปลง
 
+## ตั้งแต่ devcontainer-kit 1.5.0 (อินเทอร์เฟซ 2)
+
+รุ่น 1.5.0 คงอินเทอร์เฟซ 2 และพื้นผิวของ dck เองไว้ และเปลี่ยนรุ่นที่อิมเมจรวมไว้ โดยตรวจสอบแต่ละรายการกับ digest ของรีลีส: herdr-peers 2.4.1 (โปรโตคอล 2; บัญชีและการใช้งานของเอเจนต์แต่ละตัวบนแผนที่ fleet แผนที่ pending และ autopilot `--handoff` กับ `--adopt` แบบเลือกใช้), coding-agents-kit 1.6.1 ในชั้น `agents` (`ak ps`, `ak run --pick --failover`, `ak fanout`, กลุ่มบัญชีที่ประกาศไว้ และนโยบายโมเดล ทั้งหมดเป็นการเพิ่มเติม), DeepWorkPlan Vim 1.1.2 และ Dailybot CLI 3.29.6 Herdr ยังคงอยู่ที่ 0.9.5 รัน `dck init` และ `dck rebuild` เพื่อให้อิมเมจใช้ pin ใหม่
+
 ## ค่าเริ่มต้นด้านความปลอดภัย
 
 - ทุกพอร์ตที่เผยแพร่จะ bind กับ `127.0.0.1` เว้นแต่ `dck.toml` จะตั้งค่า `bind`

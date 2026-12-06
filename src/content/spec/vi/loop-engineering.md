@@ -33,8 +33,14 @@ Daemon chỉ nhắc lead khi kế hoạch mở, lead nhàn rỗi/hoàn tất nă
 | `notify` | danh sách đích không rỗng | không đích; vẫn ghi sự kiện |
 | `brain` | boolean | `false` |
 | `queue` | `prompt-lead`, `launch`, `none` | `none` |
+| `appointment` | `allowed`, `forbidden` | `forbidden` — không lead nào được bổ nhiệm |
+| `successor_kinds` | 1–16 loại tác nhân khác nhau | mọi loại |
 
-Địa chỉ pane: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; ID máy không bắt đầu bằng `-`. Các trường giới hạn người nhận, brain và hàng đợi, không đổi tiêu chí hay cổng.
+Địa chỉ pane: `(?:local|[A-Za-z0-9][A-Za-z0-9._-]{0,63}):[A-Za-z0-9]{1,32}:[A-Za-z0-9]{1,32}`; ID máy không bắt đầu bằng `-`. Các trường giới hạn người nhận, brain và hàng đợi, không đổi tiêu chí hay cổng. Thiếu khối thì mọi mặc định áp dụng: con người là người giải quyết, chỉ lead nhận lời nhắc, không thông báo, không brain nào hành động, kế hoạch không vào hàng đợi, không lane nào được bổ nhiệm làm lead, và mọi loại tác nhân đều có thể kế nhiệm.
+
+### 2.1. Chính sách lead, không phải kế nhiệm
+
+Hợp đồng chỉ nêu **chính sách** về vai trò lead: có được bổ nhiệm lead hay không (`appointment`) và lead kế nhiệm được chạy những loại tác nhân nào (`successor_kinds`; các tài khoản nó được dùng là `scheduling.pool`). Hợp đồng KHÔNG ĐƯỢC chứa pane hay danh sách kế nhiệm: ai đang làm lead và ai kế nhiệm là dữ kiện runtime nằm trong bản ghi lead của herdr-peers. `appointment: allowed` tự nó không cấp quyền gì; việc bổ nhiệm vẫn cần quyền do con người cấp được ghi trên lead claim và một daemon do con người khởi chạy với `--appoint` (§1.1). Daemon đọc cả hai trường qua báo cáo trạng thái kế hoạch ([Trạng thái kế hoạch](/spec/plan-state#the-plan-status-read-surface)).
 
 ## 3. Chặn có cấu trúc
 
@@ -72,6 +78,13 @@ Needs: none | <class> (<resolver>): <needs>
 ### 3.3. Việc vòng lặp được phép làm
 
 Vòng lặp, kể cả brain, chỉ nhờ lead giải quyết khi có `resolver: "lead"`. Các chặn khác cần con người. v6/v7 không ghi `blocker`, giữ `plan-snapshot/v6` (`blocker` luôn `null`); các chặn thuộc về con người.
+
+### 3.4. Quy tắc đình trệ (phía tác nhân)
+
+Lead hoặc lane nhận lời nhắc tiếp tục — từ vòng lặp của chính nó, từ lead của nó hay từ daemon — KHÔNG ĐƯỢC quay vòng vô ích. Mỗi lời nhắc chạy bước hành động tiếp theo với `--nudge` ([Trạng thái kế hoạch](/spec/plan-state#the-next-action-step)), bước này đếm số lời nhắc liên tiếp ở cùng `journal_seq`; bất kỳ tiến triển nào trong journal cũng đặt lại bộ đếm. Khi bộ đếm đạt `autonomy.stall_budget` của hợp đồng (nếu không có: 3), bước trả lời `stalled`, và tác nhân PHẢI ghi một chặn qua ledger (§3.1: lớp, resolver, `needs` một dòng) rồi dừng. Khi đó kế hoạch hiển thị `blocked_human` hoặc `blocked_lead`, và daemon ngừng nhắc nó. Không có trạng thái đình trệ riêng: chặn chính là bản ghi. Khi tác nhân không ghi được, giới hạn lời nhắc của daemon vẫn là lớp chặn dự phòng.
+
+Vòng lặp của host cũng là lời nhắc tiếp tục. Mỗi lần kích hoạt `/loop` của Claude Code, mỗi lượt `/goal` của Codex và mỗi lần chạy tác nhân do `shared/loop.sh` khởi động đều chạy bước này với `--nudge`; vòng lặp của host kết thúc khi bước trả về `loop: stop`, nên vòng lặp của host dừng trên cùng bản ghi mà daemon đọc.
+
 ## 4. Hàng đợi kế hoạch
 `.dwp/queue.json` dùng `dwp-queue-v1`, chỉ pack ghi. `create` thêm khi duyệt; người/lead sắp xếp; `execute` đánh dấu `started` khi nhận lead cùng địa chỉ; hoàn tất `done`; `create`/`refine` có thể `skipped` kèm ghi chú. Mục có `after` tùy chọn. Mỗi repo chạy một kế hoạch trừ `parallel: true`. Daemon chỉ đọc có giới hạn; hàng đợi lỗi được xem là rỗng. `prompt-lead` gửi: “Plan P is next in this repository's queue and approved; execute it to its end, respecting its gates.” Daemon không ghi hàng đợi hoặc chạy `launch` nếu hợp đồng không quy định.
 

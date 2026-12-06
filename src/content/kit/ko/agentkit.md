@@ -103,9 +103,9 @@ ak doctor
 
 모든 변경은 추가이며, 새 플래그를 쓰지 않으면 `ak run` 엔벨로프, 각 CLI가 받는 argv, 종료 코드는 그대로입니다.
 
-- **`ak run --pick`**은 자체 계정을 직접 고르며, `--failover N`(0–3), `--fallback KIND,…`, 시도마다 리스를 두는 `--owner ADDR`, `--exclude @profile`과 함께 씁니다. `--cwd`가 처음 그대로 남아 있는 git work tree일 때만 다음으로 넘어가며, 단순 실패나 타임아웃은 결코 재시도하지 않습니다.
-- **`ak fanout run|ls|clean`**은 작업 N개를 각자의 worktree에서 병렬 레인 N개로 실행하고 `fanout-v1` 결과 하나를 출력합니다.
-- **`ak ps [--all] [--json]`**은 실행 중인 대화형 세션과 각 세션이 사용하는 계정(`sessions-v1`)을 나열하며 벤더에 조회하지 않습니다. herdr-peers 2.4.0은 이를 읽어 플릿 맵에 계정과 사용량을 표시합니다.
+- `ak run --pick`은 자체 계정을 직접 고르며, `--failover N`(0–3), `--fallback KIND,…`, 시도마다 리스를 두는 `--owner ADDR`, `--exclude @profile`과 함께 씁니다. `--cwd`가 처음 그대로 남아 있는 git work tree일 때만 다음으로 넘어가며, 단순 실패나 타임아웃은 결코 재시도하지 않습니다.
+- `ak fanout run|ls|clean`은 작업 N개를 각자의 worktree에서 병렬 레인 N개로 실행하고 `fanout-v1` 결과 하나를 출력합니다.
+- `ak ps [--all] [--json]`은 실행 중인 대화형 세션과 각 세션이 사용하는 계정(`sessions-v1`)을 나열하며 벤더에 조회하지 않습니다. herdr-peers 2.4.0은 이를 읽어 플릿 맵에 계정과 사용량을 표시합니다.
 - **선언된 계정 풀**: `--only @a,@b` 또는 `AGENTKIT_POOL`은 장애 조치를 포함한 모든 선택을 그 프로필 안으로 제한합니다.
 - **모델 정책**: `~/.config/agentkit/models.toml`은 종류별 또는 CLI별 기본 모델, 작업 클래스별 모델(`--class reasoning|execution`), 거부 목록, 버전 하한을 정합니다. 종료 코드 2로 거부하며 다른 모델을 결코 대체하지 않습니다. 파일이 없으면 아무것도 바뀌지 않습니다.
 - `ak usage`는 지금은 읽을 수 없는 계정의 마지막으로 알려진 판독값을 계속 표시하되 흐리게 날짜와 함께 보여 주며, 계정을 고르는 데 결코 사용하지 않습니다.

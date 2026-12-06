@@ -140,6 +140,10 @@ copy_keys = true              # default false
 
 रिलीज़ 1.4.4 एक पैच है: `agents` परत coding-agents-kit 1.5.1 पर जाती है, जिसके `ak install` और `ak update` npm से इंस्टॉल की गई CLI (पहले Codex) की नेटिव प्लेटफ़ॉर्म बाइनरी बनाए रखते हैं और जिस इंस्टॉल की CLI शुरू न हो उसे विफल मानते हैं; `dailybot` परत Dailybot CLI 3.29.2 पर जाती है, जिसकी wheel को PyPI के SHA-256 से जाँचा जाता है। इंटरफ़ेस 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0 और dck की अपनी सतह नहीं बदलतीं।
 
+## devcontainer-kit 1.5.0 से (इंटरफ़ेस 2)
+
+रिलीज़ 1.5.0 इंटरफ़ेस 2 और dck की अपनी सतह को बनाए रखती है, और image में शामिल संस्करणों को आगे बढ़ाती है, हर एक को उसके रिलीज़ digest से जाँचा जाता है: herdr-peers 2.4.1 (प्रोटोकॉल 2; fleet map पर हर एजेंट का खाता और उपयोग, pending योजनाएँ, और opt-in autopilot `--handoff` तथा `--adopt`), `agents` परत में coding-agents-kit 1.6.1 (`ak ps`, `ak run --pick --failover`, `ak fanout`, एक घोषित खाता पूल और एक मॉडल नीति, सभी केवल जोड़), DeepWorkPlan Vim 1.1.2, और Dailybot CLI 3.29.6। Herdr 0.9.5 पर ही रहता है। `dck init` और `dck rebuild` चलाएँ ताकि image नए pins रखे।
+
 ## सुरक्षा डिफ़ॉल्ट
 
 - हर प्रकाशित port `127.0.0.1` से बाइंड होता है, जब तक `dck.toml` में `bind` सेट न हो।

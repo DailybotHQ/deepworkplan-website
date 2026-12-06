@@ -202,7 +202,7 @@ daemon은 계획 이벤트를 `--notify` 명령의 표준 입력에 `plan-event-
 daemon이 계획을 계속 진행시키는 유일한 방법은 아닙니다. 팩 8.1.0부터는 agent 하나의 자체 루프 안에서도 계획이 완료까지 실행됩니다:
 
 - **Claude Code `/loop`**(자체 속도)는 단계가 `loop: stop`으로 답하면 끝납니다.
-- **Codex `/goal`**은 `done`에서만 충족됩니다.
+- **Codex** `/goal`은 `done`에서만 충족됩니다.
 - **어떤 헤드리스 CLI든** `shared/loop.sh --plan <dir> [--max N] [--max-idle N] -- <agent command>`를 통해 실행됩니다: `claude -p`, `codex exec`, `gemini -p`, `cursor-agent -p` 또는 `ak run <kind> --pick --`. 스크립트는 권한 플래그를 추가하지 않으며, 종료 코드가 멈춘 이유를 말합니다(0 완료, 3 차단, 4 정체, 5 반복 상한, 6 알 수 없음).
 
 매 턴 같은 루프 프롬프트를 보내고, 매 턴 계획의 다음 행동 단계를 실행합니다. 이 단계는 정확히 하나의 행동을 지정하고 `loop: continue` 또는 `loop: stop`으로 끝납니다. 루프는 agent의 추측이 아니라 계획 자체의 판정에서 멈추며, 정체 규칙은 제자리에서 맴도는 대신 차단 사유를 기록합니다. `done`이면 agent가 계획의 완료 절차를 한 번 실행합니다(영수증, 내보내기, Final Review).

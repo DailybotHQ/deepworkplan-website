@@ -140,6 +140,10 @@ Bản 1.4.3 là một bản vá: image chuyển sang Herdr 0.9.5, nay được t
 
 Bản 1.4.4 là bản vá: lớp `agents` chuyển sang coding-agents-kit 1.5.1, trong đó `ak install` và `ak update` giữ tệp nhị phân gốc theo nền tảng của các CLI cài bằng npm (trước hết là Codex) và coi là thất bại một bản cài có CLI không khởi động được; lớp `dailybot` chuyển sang Dailybot CLI 3.29.2, với tệp wheel được kiểm tra theo SHA-256 của PyPI. Giao diện 2, Herdr 0.9.5, herdr-peers 2.2.1, DeepWorkPlan Vim 1.1.0 và bề mặt riêng của dck không thay đổi.
 
+## Từ devcontainer-kit 1.5.0 (giao diện 2)
+
+Bản 1.5.0 giữ nguyên giao diện 2 và bề mặt riêng của dck, đồng thời nâng các phiên bản mà image đóng gói, mỗi phiên bản được kiểm tra theo digest bản phát hành của nó: herdr-peers 2.4.1 (giao thức 2; tài khoản và mức sử dụng theo từng agent trên bản đồ đội máy, các kế hoạch đang chờ, và các tùy chọn autopilot opt-in `--handoff` và `--adopt`), coding-agents-kit 1.6.1 trong lớp `agents` (`ak ps`, `ak run --pick --failover`, `ak fanout`, một nhóm tài khoản được khai báo và một chính sách mô hình, tất cả đều chỉ bổ sung), DeepWorkPlan Vim 1.1.2 và Dailybot CLI 3.29.6. Herdr vẫn ở 0.9.5. Hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim mới.
+
 ## Mặc định bảo mật
 
 - Mọi cổng được công bố đều gắn vào `127.0.0.1` trừ khi `dck.toml` thiết lập `bind`.

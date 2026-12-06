@@ -43,7 +43,7 @@ ak setup verify            # các bước kiểm tra theo thứ tự, mỗi bư�
 
 ## Nhiều agent, nhiều tài khoản
 
-Skill `agentkit-orchestrate` (`ak --skill orchestrate`) dạy một agent phân bổ công việc cho nhiều agent, tài khoản và nhà cung cấp: một lần `ak usage` trước đợt việc, `ak pick --count N` để chọn tài khoản, một agent được ủy thác cho mỗi tài khoản, cổng kiểm chứng của chính repository cho mọi kết quả, và chuyển sang tài khoản kế tiếp khi một tài khoản chạm giới hạn. Bộ kit quan sát, tính toán và chạy; nó không bao giờ lập lịch. Lead — bạn, hoặc một agent bạn đã yêu cầu — là bên quyết định, chỉ dùng tài khoản của chính bạn và tuân thủ điều khoản của từng nhà cung cấp.
+Skill `agentkit-orchestrate` (`ak --skill orchestrate`) dạy một agent phân bổ công việc cho nhiều agent, tài khoản và nhà cung cấp. Từ kit 1.6.0, skill dùng hai lệnh thay cho một vòng lặp thủ công: `ak run <kind> --pick --failover N` chạy một agent được ủy thác ở chế độ headless trên tài khoản mà `ak pick` chỉ định, và chỉ chuyển sang tài khoản khác (hoặc, với `--fallback`, sang loại agent khác) khi lần thử chưa từng bắt đầu hoặc một lần đọc mức sử dụng mới cho thấy tài khoản đã cạn; `ak fanout run --tasks FILE` chạy N tác vụ thành N lane, mỗi lane trong git worktree riêng trên một nhánh mới, và in ra một kết quả `fanout-v1`. Cổng kiểm chứng của chính repository vẫn kiểm tra mọi kết quả. `ak fanout` không bao giờ merge, push hay rebase, và `ak fanout clean` giữ lại công việc chưa commit và các commit chưa merge trừ khi được yêu cầu khác. Bộ kit quan sát, tính toán và chạy; nó không bao giờ lập lịch. Lead — bạn, hoặc một agent bạn đã yêu cầu — là bên quyết định, chỉ dùng tài khoản của chính bạn và tuân thủ điều khoản của từng nhà cung cấp.
 
 Với các lane dài và có tương tác, mỗi lane chạy trong một pane [Herdr](/kit/herdr) trên tài khoản riêng. Chương phương pháp luận [Chạy nhiều agent](/methodology/06-orchestration) mô tả toàn bộ mô hình: một lead và các lane của nó, tài khoản được chọn theo hạn mức còn lại, phối hợp qua herdr-peers, và một nhánh cùng một bản phát hành cho mỗi repository; [Tự chủ của bầy agent](/vi/methodology/07-swarm-autonomy) bổ sung việc kiểm tra năng lực, bàn giao và kế nhiệm lead.
 
@@ -98,6 +98,20 @@ Khi `--ask` hoặc `AGENTKIT_PERMISSIONS=ask` được bật, `ak` nay buộc d�
 ## Từ coding-agents-kit 1.5.1 (giao diện 1)
 
 Đây là bản vá; định dạng của `ak doctor --json` không đổi. `ak install` và `ak update` giờ cài các CLI từ npm với `--include=optional`, nên Codex giữ được tệp nhị phân gốc cho từng nền tảng. Một CLI đã cài phải khởi động được (`--version` thoát với mã 0, được kiểm tra mà không có biến khóa); nếu không, `ak` cài lại nó một lần rồi báo cáo bản cài thất bại kèm lỗi của chính CLI đó. `ak doctor` đánh dấu một CLI được tìm thấy nhưng không khởi động được và nêu cách sửa.
+
+## Từ coding-agents-kit 1.6.0 (giao diện 1)
+
+Mọi thay đổi đều chỉ bổ sung; khi không dùng các cờ mới, envelope của `ak run`, argv mà mỗi CLI nhận và các mã thoát đều không đổi.
+
+- **`ak run --pick`** tự chọn tài khoản, với `--failover N` (0–3), `--fallback KIND,…`, `--owner ADDR` để có lease cho mỗi lần thử và `--exclude @profile`. Nó chỉ chuyển tiếp khi `--cwd` là một git work tree còn nguyên như trước; một lỗi thông thường hay một lần hết thời gian chờ không bao giờ được thử lại.
+- **`ak fanout run|ls|clean`** chạy N tác vụ thành N lane song song trong các worktree riêng và in ra một kết quả `fanout-v1`.
+- **`ak ps [--all] [--json]`** liệt kê các phiên tương tác đang chạy và tài khoản mà mỗi phiên dùng (`sessions-v1`), không truy vấn nhà cung cấp; herdr-peers 2.4.0 đọc nó để hiển thị tài khoản và mức sử dụng trên bản đồ đội máy.
+- **Nhóm tài khoản được khai báo**: `--only @a,@b` hoặc `AGENTKIT_POOL` giữ mọi lựa chọn, kể cả failover, trong phạm vi các hồ sơ đó.
+- **Chính sách mô hình** trong `~/.config/agentkit/models.toml` đặt mô hình mặc định cho từng loại agent hoặc CLI, mô hình cho từng lớp tác vụ (`--class reasoning|execution`), danh sách cấm và phiên bản tối thiểu. Chính sách từ chối với mã thoát 2 và không bao giờ thay bằng mô hình khác; không có tệp này thì không có gì thay đổi.
+- `ak usage` vẫn hiển thị lần đọc gần nhất đã biết của một tài khoản mà hiện không đọc được, được làm mờ và ghi ngày, và không bao giờ dùng nó để chọn tài khoản.
+- Các schema mới `sessions-v1`, `fanout-v1` và `run-envelope-v1`; các khóa tùy chọn `last_known` trong `usage-v1` và `class` trong `pick-v2`.
+
+Kit v1.6.1 là bản bảo trì, không thay đổi runtime.
 
 ## Tự chủ theo mặc định, với lựa chọn opt-out luôn được ưu tiên
 

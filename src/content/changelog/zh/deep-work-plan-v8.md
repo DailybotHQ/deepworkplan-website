@@ -89,7 +89,7 @@ Deep Work Plan v8 汇集四个理念：spec-first 开发、仓库作为智能体
 
 ## 8.1.1 版本：无人值守循环修复
 
-8.1.1 版本是一个补丁，源自一次对循环各接口的独立审计。在受保护的收尾仍待完成时，v8 计划不再读作已完成；`plan_status` 和 `next_action` 共用同一项完成检查。停滞现在通过进度指纹来度量，该指纹以 `dwp-next-action/v1` 中增量添加的 `progress` 字段暴露，因此拒绝和失败的门槛运行不再显得像进展。在 Herdr 之外，每次 `loop.sh` 运行都会获得一个会话标识，因此下一次运行可以接受交接；循环的空闲预算默认采用计划的 `autonomy.stall_budget`。无头运行至完成已在 `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick` 以及 Antigravity 的 `agy -p` 上得到验证；不声称 Gemini CLI 的运行，因为测试账号无法登录。智能体编写不再把抽象档位写成智能体的 `model:`，verify 会对仍这样做的智能体发出警告。AI Diff Reviewer 描述符移至 v3.4.1。8.1.2 版本仅变更 Dailybot 描述符，它移至 v3.25.2，接口与 18 项能力保持不变。
+8.1.1 版本是一个补丁，源自一次对循环各接口的独立审计。在受保护的收尾仍待完成时，v8 计划不再读作已完成；`plan_status` 和 `next_action` 共用同一项完成检查。停滞现在通过进度指纹来度量，该指纹以 `dwp-next-action/v1` 中增量添加的 `progress` 字段暴露，因此拒绝和失败的门槛运行不再显得像进展。在 Herdr 之外，每次 `loop.sh` 运行都会获得一个会话标识，因此下一次运行可以接受交接；循环的空闲预算默认采用计划的 `autonomy.stall_budget`。无头运行至完成已在 `claude -p`、`codex exec`、`cursor-agent -p`、`ak run claude --pick` 以及 Antigravity 的 `agy -p` 上得到验证；不声称 Gemini CLI 的运行，因为测试账号无法登录。智能体编写不再把抽象档位写成智能体的 `model:`，verify 会对仍这样做的智能体发出警告。AI Diff Reviewer 描述符移至 v3.4.1。8.1.2 版本仅变更 Dailybot 描述符，它移至 v3.25.2，接口与 18 项能力保持不变。8.1.3 版本让下一步行动步骤在完成的 needs 中指明从未评估过、或在任务开始之前就已评估的不变量，并说明调度器的就绪检查只对任务排序，真正的停止点是 authorize 和 complete；接口没有变化。
 
 v7 的最后一个版本是 **7.12.2**。
 

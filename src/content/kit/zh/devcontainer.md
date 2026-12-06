@@ -140,6 +140,10 @@ copy_keys = true              # default false
 
 1.4.4 版是一个补丁：`agents` 层改用 coding-agents-kit 1.5.1，其 `ak install` 和 `ak update` 会保留通过 npm 安装的 CLI（首先是 Codex）的各平台原生二进制文件，并把 CLI 无法启动的安装视为失败；`dailybot` 层改用 Dailybot CLI 3.29.2，其 wheel 会对照 PyPI 的 SHA-256 进行校验。接口 2、Herdr 0.9.5、herdr-peers 2.2.1、DeepWorkPlan Vim 1.1.0 以及 dck 自身的公开接口均不变。
 
+## devcontainer-kit 1.5.0 起（接口 2）
+
+1.5.0 版保持接口 2 和 dck 自身的公开接口不变，并升级镜像内置的各个版本，每个版本都对照其发布摘要进行校验：herdr-peers 2.4.1（协议 2；舰队地图上显示每个代理的账户和用量、待处理计划，以及可选的 autopilot `--handoff` 和 `--adopt`），`agents` 层中的 coding-agents-kit 1.6.1（`ak ps`、`ak run --pick --failover`、`ak fanout`、声明式账户池和模型策略，均为增量新增），DeepWorkPlan Vim 1.1.2，以及 Dailybot CLI 3.29.6。Herdr 仍为 0.9.5。运行 `dck init` 和 `dck rebuild`，让镜像带上新的固定版本。
+
 ## 安全默认值
 
 - 每个发布的端口都绑定到 `127.0.0.1`，除非 `dck.toml` 设置了 `bind`。

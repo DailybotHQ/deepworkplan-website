@@ -140,6 +140,10 @@ copy_keys = true              # default false
 
 リリース 1.4.4 はパッチです。`agents` レイヤーは coding-agents-kit 1.5.1 に移行します。その `ak install` と `ak update` は npm でインストールした CLI（まず Codex）のプラットフォーム別ネイティブバイナリを保持し、CLI が起動しないインストールを失敗として扱います。`dailybot` レイヤーは Dailybot CLI 3.29.2 に移行し、その wheel は PyPI の SHA-256 と照合されます。インターフェース 2、Herdr 0.9.5、herdr-peers 2.2.1、DeepWorkPlan Vim 1.1.0、dck 自身の公開面は変わりません。
 
+## devcontainer-kit 1.5.0 から（インターフェース 2）
+
+リリース 1.5.0 はインターフェース 2 と dck 自身の公開面を維持し、イメージに組み込むバージョンを更新します。いずれもリリースのダイジェストと照合されます。herdr-peers 2.4.1（プロトコル 2。フリートマップ上のエージェントごとのアカウントと使用量、保留中のプラン、オプトインの autopilot `--handoff` と `--adopt`）、`agents` レイヤーの coding-agents-kit 1.6.1（`ak ps`、`ak run --pick --failover`、`ak fanout`、宣言されたアカウントプールとモデルポリシー。すべて追加的）、DeepWorkPlan Vim 1.1.2、Dailybot CLI 3.29.6 です。Herdr は 0.9.5 のままです。イメージに新しいピンを反映させるには、`dck init` と `dck rebuild` を実行してください。
+
 ## セキュリティのデフォルト
 
 - 公開されるポートはすべて、`dck.toml` が `bind` を設定しない限り `127.0.0.1` にバインドされます。

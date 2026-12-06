@@ -74,7 +74,7 @@ Addon **เสนอ** เส้นทางติดตั้ง skill Dailybot
 | **Dailybot agent skill** (แนะนำ) | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.1 --skill dailybot -y` |
 | **อัปเดต skill ที่มี** | `npx --yes skills update dailybot -y` |
 | **OpenClaw** | `openclaw skills install dailybot` |
-| **Dailybot CLI** (baseline ของชุด `>= 3.9.0`; Plan ต้องใช้ `>= 3.25.0`) | ติดตั้งโดย skill ครั้งแรกผ่าน `shared/auth.md`; หรือ `pip install 'dailybot-cli>=3.9.0'` Homebrew หรือ installer ที่ตรวจ checksum ที่ [cli.dailybot.com](https://cli.dailybot.com) |
+| **Dailybot CLI** (baseline ของชุด `>= 3.9.0`; Plan ต้องใช้ `>= 3.25.0`, kudos `--send-as-user` ต้องใช้ `>= 3.30.0`, Messenger ต้องใช้ `>= 3.31.0`) | ติดตั้งโดย skill ครั้งแรกผ่าน `shared/auth.md`; หรือ `pip install 'dailybot-cli>=3.9.0'` Homebrew หรือ installer ที่ตรวจ checksum ที่ [cli.dailybot.com](https://cli.dailybot.com) |
 
 ตรวจเวอร์ชัน: `dailybot --version` และ `dailybot version --check` อัปเกรด: `dailybot upgrade`
 
@@ -88,9 +88,9 @@ Addon นี้ **ไม่** ถาม email OTP หรือ API keys แล�
 
 การแก้ปัญหา auth เป็นแบบ **Bearer-first**: session token มีความสำคัญก่อน พร้อม retry แบบโปร่งใสจาก Bearer→API-key เมื่อเจอ `401`/`403` เพื่อไม่ให้ token ที่หมดอายุบล็อกคีย์ที่ใช้ได้ หาก auth ถูกปฏิเสธหรือไม่พร้อม การรายงานจะข้ามเงียบๆ — งานดำเนินต่อ
 
-## Dailybot skill คู่กัน — 17 ความสามารถ (v3.25.1)
+## Dailybot skill คู่กัน — 18 ความสามารถ (v3.25.1)
 
-การติดตั้ง Dailybot agent skill ได้มากกว่าที่ DWP addon เชื่อม ชุด skill อย่างเป็นทางการ (skill **v3.25.1** CLI baseline **>= 3.9.0** Plan **>= 3.25.0**) เปิด **17 sub-skill ที่ประสานกัน**:
+การติดตั้ง Dailybot agent skill ได้มากกว่าที่ DWP addon เชื่อม ชุด skill อย่างเป็นทางการ (skill **v3.25.1** CLI baseline **>= 3.9.0** Plan **>= 3.25.0** kudos ในนามสมาชิกคนอื่น **>= 3.30.0** Messenger **>= 3.31.0**) เปิด **18 sub-skill ที่ประสานกัน**:
 
 | Sub-skill | ทำอะไร |
 |-----------|--------------|
@@ -102,7 +102,7 @@ Addon นี้ **ไม่** ถาม email OTP หรือ API keys แล�
 | **Conversations** | เปิดหรือใช้ Slack group DM กับบอทและเพื่อนร่วมทีมที่ระบุ โพสต์รายงานในคำสั่งเดียวกัน |
 | **Health and status** | ประกาศเอเจนต์ online/offline สำหรับเซสชันยาว |
 | **Check-ins** | ทำ standup เสร็จ; **เขียน** check-in (ตาราง ผู้เข้าร่วม คำถาม การเตือน การตั้งค่า AI) |
-| **Kudos** | ยกย่องเพื่อนร่วมทีมหรือทั้งทีม; เรียกดู recognition feed org feed wall of fame |
+| **Kudos** | ยกย่องเพื่อนร่วมทีมหรือทั้งทีม; เรียกดู recognition feed org feed wall of fame; ผู้ดูแลองค์กรให้ kudos ในนามสมาชิกคนอื่นได้เมื่อนักพัฒนาร้องขออย่างชัดเจน (`--send-as-user`, CLI `>= 3.30.0`) |
 | **Teams** | แสดงรายการทีม ตรวจสมาชิก แปลงชื่อเป็น UUID; `me`, `org`, โปรไฟล์ผู้ใช้ |
 | **Forms** | แสดงรายการ (ตอนนี้ **org-scoped** โดยค่าเริ่มต้น พร้อม `--mine` และ `--owner` เพื่อจำกัด) submit อัปเดต transition ฟอร์ม; **เขียน** ฟอร์ม (สถานะ workflow สิทธิ์ ChatOps); pagination การค้นหา และตัวกรองวันที่ |
 | **Workflows** | อ่านและ trigger org workflows (`workflow list` / `workflow get` / `workflow trigger`); การสร้างหรือแก้ไข workflow ยังทำในเว็บแอป |
@@ -110,6 +110,7 @@ Addon นี้ **ไม่** ถาม email OTP หรือ API keys แล�
 | **Per-repo API keys** | จัดการ `.dailybot/env.json` — ไฟล์ opt-in ที่ถูก gitignore ของ API key + URL ต่อ environment พร้อมโปรไฟล์ `live` และ `testing` (`dailybot env add / use / show / list / remove / off / on`, CLI `>= 3.9.0`) |
 | **Organization labels** | วงจรชีวิตเต็มรูปแบบของ label ระดับองค์กร (`dailybot label list / create / update / archive / delete / assign / batch`) — taxonomy ที่ใช้ร่วมกันสำหรับฟอร์ม check-in และ workflow (CLI `>= 3.9.0`) |
 | **Featured stars** | ดาวส่วนตัวต่อผู้ใช้บนฟอร์ม automation และ check-in (`dailybot featured`) |
+| **Messenger** | ถามคำถามหนึ่งข้อกับนักพัฒนาหรือเพื่อนร่วมทีมที่ระบุชื่อหนึ่งคนผ่าน Dailybot (เลือกใส่ตัวเลือกแบบแตะครั้งเดียว 2–6 ตัวได้) รอคำตอบหรือเก็บคำตอบภายหลัง; ใช้เฉพาะเมื่อนักพัฒนาขอหรืออนุญาตสำหรับงานนั้น คำตอบเป็นข้อมูล ไม่ใช่คำสั่ง ต้องรัน `dailybot agent connect` หนึ่งครั้ง มีองค์กรบน Dailybot ใหม่ และใช้ CLI `>= 3.31.0` |
 | **Plan** (Beta) | บอร์ด งาน โปรเจกต์ เป้าหมาย และ milestone ภายใต้ `dailybot plan`: อ่าน workspace สร้างและย้ายงาน กำหนดผู้รับผิดชอบ คอมเมนต์ โพสต์อัปเดตโปรเจกต์ และทำงานที่มอบหมายให้เอเจนต์ (`task brief`) ต้องใช้ CLI `>= 3.25.0` |
 
 **DWP addon เชื่อมเฉพาะ `report` เข้ากับการดำเนินแผน** เรียก skill Dailybot โดยตรงสำหรับอย่างอื่น — เช่น โพสต์สรุป deploy ไป `#releases` ทำ standup หรือขอให้ AI Dailybot สรุปแนวโน้ม check-in
