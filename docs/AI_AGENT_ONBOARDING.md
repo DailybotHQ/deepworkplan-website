@@ -6,13 +6,13 @@ Quick start guide for AI coding assistants (Cursor AI, Claude Code, ChatGPT, Gem
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| **Astro** | 7.3.6 | Static site generator (islands architecture) |
-| **Svelte** | 5.57.2 | Interactive components |
+| **Astro** | 7.4.13 | Static site generator (islands architecture) |
+| **Svelte** | 5.59.1 | Interactive components |
 | **TypeScript** | 6.0.3 | Type-safe development |
-| **Tailwind CSS** | 4.3.3 | Utility-first CSS framework |
-| **Biome** | 2.5.15 | Linter and formatter |
-| **MDX** | 8.0.3 | Enhanced Markdown for content collections |
-| **Sätteri** | 0.10.5 | Markdown processing |
+| **Tailwind CSS** | 4.3.5 | Utility-first CSS framework |
+| **Biome** | 2.6.8 | Linter and formatter |
+| **MDX** | 8.1.6 | Enhanced Markdown for content collections |
+| **Sätteri** | 0.11.7 | Markdown processing |
 
 `package.json` is the source of truth for versions. The project requires Node.js `>=24.20.0` and pins pnpm through `packageManager`.
 

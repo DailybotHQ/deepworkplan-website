@@ -12,7 +12,7 @@ DWP's narrative has four pillars: spec-first planning for one authorized work ep
 
 All product claims must be supported by a released artifact: the vendored `.agents/skills/deepworkplan/`, the vendored `.agents/skills/herdr-peers/`, or the pins in `src/lib/ecosystem-pins.ts`. Current pins are pack v8.0.6, agentkit v1.5.2, herdr-peers v2.2.2, devcontainer-kit v1.4.4, DeepWorkPlan Vim v1.1.1, AI Diff Reviewer v3.3.16, and Dailybot agent-skill v3.23.21. The pin file is authoritative; tests guard public surfaces against drift. Do not hand-edit vendored skills: Dailybot and AI Diff Reviewer refresh on site release; the repo-adapted DWP skill changes only through a reviewed, provenance-verified update; herdr-peers moves only with its pin. See [Ecosystem Context](docs/ECOSYSTEM_CONTEXT.md) and [Vendored agent skills](docs/ARCHITECTURE.md#vendored-agent-skills).
 
-Stack versions come from `package.json`: Astro 7.3.6, Svelte 5.57.2, TypeScript 6.0.3, Tailwind CSS 4.3.3, Biome 2.5.15, `@astrojs/mdx` 8.0.3, and Sätteri 0.10.5. Node is `>=24.20.0`; pnpm is pinned in `package.json#packageManager`.
+Stack versions come from `package.json`: Astro 7.4.13, Svelte 5.59.1, TypeScript 6.0.3, Tailwind CSS 4.3.5, Biome 2.6.8, `@astrojs/mdx` 8.1.6, and Sätteri 0.11.7. Node is `>=24.20.0`; pnpm is pinned in `package.json#packageManager`.
 
 ## Read the right guide
 
