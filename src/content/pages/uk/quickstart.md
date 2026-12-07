@@ -101,7 +101,7 @@ Spec-first, із замкненим циклом: репозиторій — ц�
   | herdr-peers | `v2.4.2` | `0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2` |
   | devcontainer-kit | `v1.5.1` | `6420408aea983eaadb5538ecac2edfd436a4bae1c595a559da9e5008af4f38f1` |
   | deepworkplan-vim | `v1.1.3` | `dd3dbe368a9b906ef967d0006dd9eda4f597359859ad1d40bc3a19f62ba5a41a` |
-  | ai-diff-reviewer | `v3.4.3` | `ef1c30d3c451262822f6d2f2b4bdd3338c2b9ed4b4942fd0027a7f6dbe63593a` |
+  | ai-diff-reviewer | `v3.4.4` | `80419fec35e23d8ca8be1a902aba1e5629ce2b0c3bb5d88210b1e3a58add80fe` |
   | agent-skill | `v3.25.6` | не публікується — CLI skills записує хеш вмісту в `skills-lock.json` |
 - **Повідомте про проблему.** Питання безпеки повідомляйте **приватно через звітування про вразливості GitHub** у відповідному репозиторії — `https://github.com/DailybotHQ/deepworkplan-skill/security` або `https://github.com/DailybotHQ/deepworkplan-website/security` — не як публічне питання. Дивіться також `SECURITY.md` кожного репозиторію, `https://deepworkplan.com/.well-known/security.txt` і сторінку довіри `https://deepworkplan.com/trust`.
 
@@ -158,7 +158,7 @@ git clone https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkpla
 репозиторію, узгоджує скіли, використані завданнями, і фіксує докази та
 обмеження. Скіл локальної перевірки встановлюється на закріпленій версії;
 поточна документована команда встановлює
-`https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3`. GitHub Action — це окрема, опційна
+`https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.4`. GitHub Action — це окрема, опційна
 CI-поверхня, ніколи не обов'язкова для базової методології.
 
 Огляд, який відпрацював і нічого не повідомив, — це не те саме, що огляд, який узагалі не видав жодної знахідки. Другий випадок — **незавершений огляд**: він так і фіксується, ніколи не зараховується як доказ того, що набір змін чистий, і ніколи не є підставою закрити Final Review — те саме червоне рішення, що отримує огляд `timeout` за блокуючої суворості (BC-04). Разом із відсутнім рецензентом і викликом, що зазнав помилки, це три різні стани — і жоден із них не означає, що диф переглянули і він виявився чистим. Тіло, яке каже `Recommendation: approve`, також не доводить, що перевірка пройшла. Спочатку прочитайте блок Highest severity / Strictness gate / Check status у маркері відстеження — середовище переписує модельний `approve`, коли шлюз не проходить.
@@ -227,7 +227,7 @@ CI-поверхня, ніколи не обов'язкова для базово
 
 | Компонент | Визначити встановлену версію | Встановити або оновити (закріплено) |
 | --- | --- | --- |
-| AI Diff Reviewer (обовʼязковий) | `version:` у `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3 --skill ai-diff-reviewer --force -y` |
+| AI Diff Reviewer (обовʼязковий) | `version:` у `.agents/skills/ai-diff-reviewer/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.4 --skill ai-diff-reviewer --force -y` |
 | Dailybot | `version:` у `.agents/skills/dailybot/SKILL.md` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.6 --skill dailybot --force -y` |
 | agentkit | `ak --version` | `(cd "$(mktemp -d)" && git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh)` |
 | Herdr | `scripts/herdr-peers --version` у встановленому скілі herdr-peers | `npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g --force -y` |
