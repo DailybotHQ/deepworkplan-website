@@ -61,9 +61,9 @@ export const ECOSYSTEM_PINS = {
   },
   reviewer: {
     repo: 'ai-diff-reviewer',
-    tag: 'v3.4.3',
+    tag: 'v3.4.4',
     sha256sums:
-      'ef1c30d3c451262822f6d2f2b4bdd3338c2b9ed4b4942fd0027a7f6dbe63593a',
+      '80419fec35e23d8ca8be1a902aba1e5629ce2b0c3bb5d88210b1e3a58add80fe',
     role: 'required local review (AI Diff Reviewer)',
   },
   dailybot: {

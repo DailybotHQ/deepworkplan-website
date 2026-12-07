@@ -107,7 +107,7 @@ lastUpdated: 2026-10-11
   | herdr-peers | `v2.4.2` | `0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2` |
   | devcontainer-kit | `v1.5.1` | `6420408aea983eaadb5538ecac2edfd436a4bae1c595a559da9e5008af4f38f1` |
   | deepworkplan-vim | `v1.1.3` | `dd3dbe368a9b906ef967d0006dd9eda4f597359859ad1d40bc3a19f62ba5a41a` |
-  | ai-diff-reviewer | `v3.4.3` | `ef1c30d3c451262822f6d2f2b4bdd3338c2b9ed4b4942fd0027a7f6dbe63593a` |
+  | ai-diff-reviewer | `v3.4.4` | `80419fec35e23d8ca8be1a902aba1e5629ce2b0c3bb5d88210b1e3a58add80fe` |
   | agent-skill | `v3.25.6` | कोई प्रकाशित नहीं — skills CLI `skills-lock.json` में एक content hash दर्ज करता है |
 - **कोई समस्या रिपोर्ट करें।** सुरक्षा संबंधी समस्याएँ संबंधित रिपॉज़िटरी पर **GitHub के भेद्यता रिपोर्टिंग के माध्यम से निजी तौर पर** रिपोर्ट करें — `https://github.com/DailybotHQ/deepworkplan-skill/security` या `https://github.com/DailybotHQ/deepworkplan-website/security` — सार्वजनिक issue के रूप में नहीं। प्रत्येक रिपॉज़िटरी का `SECURITY.md`, `https://deepworkplan.com/.well-known/security.txt`, और विश्वास पृष्ठ `https://deepworkplan.com/trust` भी देखें।
 
@@ -170,7 +170,7 @@ git clone https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkpla
 समीक्षा शामिल है, अंतिम रिपॉज़िटरी स्थिति को सत्यापित करता है, टास्क द्वारा
 उपयोग किए गए स्किल का मिलान करता है, और प्रमाण तथा सीमाओं को दर्ज करता है।
 स्थानीय समीक्षा स्किल एक निश्चित रिलीज़ पर स्थापित है; वर्तमान में प्रलेखित
-कमांड `https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3` स्थापित करता है। GitHub Action
+कमांड `https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.4` स्थापित करता है। GitHub Action
 एक अलग, वैकल्पिक CI सतह है, और मूल पद्धति के लिए कभी आवश्यक नहीं है।
 
 वह समीक्षा जो चली और कुछ नहीं बताया, और वह समीक्षा जिसने कोई निष्कर्ष बनाया ही नहीं — ये एक ही बात नहीं हैं। दूसरा मामला **अधूरी समीक्षा** है: उसे वैसा ही दर्ज किया जाता है, उसे कभी इस बात का प्रमाण नहीं माना जाता कि परिवर्तन-समुच्चय साफ़ है, और वह कभी Final Review बंद करने का कारण नहीं बनती — अवरोधक कठोरता के तहत `timeout` समीक्षा को मिलने वाला वही लाल उपचार (BC-04)। अनुपस्थित समीक्षक और विफल आह्वान के साथ मिलाकर ये तीन अलग स्थितियाँ हैं — और इनमें से कोई भी यह नहीं कहती कि diff की समीक्षा हुई और वह साफ़ निकला। एक शरीर जो `Recommendation: approve` कहे वह भी इस बात का प्रमाण नहीं कि check पास हुआ। पहले ट्रैकिंग मार्कर का Highest severity / Strictness gate / Check status ब्लॉक पढ़ें — गेट असफल होने पर रनटाइम मॉडल के `approve` को लिख देता है।
@@ -236,7 +236,7 @@ onboard सब-स्किल (`/deepworkplan-onboard`) आमंत्रि�
 
 | घटक | स्थापित संस्करण का पता लगाएँ | स्थापित या अपग्रेड करें (पिन किया गया) |
 | --- | --- | --- |
-| AI Diff Reviewer (आवश्यक) | `.agents/skills/ai-diff-reviewer/SKILL.md` में `version:` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.3 --skill ai-diff-reviewer --force -y` |
+| AI Diff Reviewer (आवश्यक) | `.agents/skills/ai-diff-reviewer/SKILL.md` में `version:` | `npx --yes skills add https://github.com/DailybotHQ/ai-diff-reviewer/tree/v3.4.4 --skill ai-diff-reviewer --force -y` |
 | Dailybot | `.agents/skills/dailybot/SKILL.md` में `version:` | `npx --yes skills add https://github.com/DailybotHQ/agent-skill/tree/v3.25.6 --skill dailybot --force -y` |
 | agentkit | `ak --version` | `(cd "$(mktemp -d)" && git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh)` |
 | Herdr | स्थापित herdr-peers स्किल में `scripts/herdr-peers --version` | `npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g --force -y` |
