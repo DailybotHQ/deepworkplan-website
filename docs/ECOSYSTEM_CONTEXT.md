@@ -25,7 +25,7 @@ reads `repositories/` (pinned by `tests/unit/lib/hub-isolation.test.ts`).
 
 Versions are the release each surface pins today; the site may only claim a
 released tag (`tests/unit/lib/install-surface-pins.test.ts` guards the
-deepworkplan-skill pins). The pins last moved on 2026-12-06 with the ecosystem release wave: pack `v8.1.5`
+deepworkplan-skill pins). The pins last moved on 2026-12-07, after the ecosystem release wave: pack `v8.1.5`
 (DWP standard 8.0.0; 8.1.0 adds host loops — the read-only plan status
 surface `dwp-plan-status/v1` and the `dwp-next-action/v1` step — and
 8.1.1 closes the gaps an unattended loop could hit (guarded completion,
