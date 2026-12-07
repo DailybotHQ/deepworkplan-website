@@ -150,7 +150,7 @@ copy_keys = true              # default false
 
 ## devcontainer-kit 1.5.2 से (इंटरफ़ेस 2)
 
-रिलीज़ 1.5.2 एक पैच है: इमेज coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 और Dailybot CLI 3.31.4 पर जाती है, हर एक को उसकी रिलीज़ के digest से जाँचा जाता है, और रिपॉज़िटरी स्वयं pack 8.1.5 और AI Diff Reviewer 3.4.4 का उपयोग करती है। इंटरफ़ेस 2, herdr-peers 2.4.2, Herdr 0.9.5 और dck का अपना इंटरफ़ेस नहीं बदलते।`dck init` और `dck rebuild` चलाएँ ताकि image नए pins रखे।
+रिलीज़ 1.5.2 एक पैच है: इमेज coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 और Dailybot CLI 3.31.4 पर जाती है, हर एक को उसकी रिलीज़ के digest से जाँचा जाता है, और रिपॉज़िटरी स्वयं pack 8.1.5 और AI Diff Reviewer 3.4.4 का उपयोग करती है। इंटरफ़ेस 2, herdr-peers 2.4.2, Herdr 0.9.5 और dck का अपना इंटरफ़ेस नहीं बदलते। `dck init` और `dck rebuild` चलाएँ ताकि image नए pins रखे।
 
 ## सुरक्षा डिफ़ॉल्ट
 
