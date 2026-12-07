@@ -36,7 +36,7 @@ Gereksinimler: Linux veya macOS ana makinesinde `bash` 3.2 veya daha yenisi ve `
 | Depo başına yapılandırma | `.devcontainer/dck.toml` |
 | Algılama | `dck doctor --json` |
 
-**`v1.0.0` sürümünden beri kararlı.** Genel arayüz anlamsal sürümlemeyi izler ve yalnızca yeni bir ana sürümde (dosyalar için ayrıca yeni bir arayüz numarasıyla) uyumsuz biçimde değişir: belgelenmiş bayrakları ve çıkış kodlarıyla (`0` başarılı, `1` başarısız, `2` kullanım, `3` yapılandırma, `4` ortam, `5` reddedildi) `dck` fiilleri; `dck.toml`, ana makine profili ve `dck doctor --json` şemaları (arayüz 2); ve oluşturma sözleşmesi — `dck init` komutunun yazdığı ve sahiplendiği dosyalar, koruduğu `dck:managed` işaretçileri ve kullanıcı blokları ile entrypoint'in okuduğu ortam. `v0.3.7` sürümünden geçişte hiçbir şey bozulmaz: imajın güncel sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın. `v1.5.2` imajı Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.1 ve DeepWorkPlan Vim 1.1.2 sürümlerini içerir.
+**`v1.0.0` sürümünden beri kararlı.** Genel arayüz anlamsal sürümlemeyi izler ve yalnızca yeni bir ana sürümde (dosyalar için ayrıca yeni bir arayüz numarasıyla) uyumsuz biçimde değişir: belgelenmiş bayrakları ve çıkış kodlarıyla (`0` başarılı, `1` başarısız, `2` kullanım, `3` yapılandırma, `4` ortam, `5` reddedildi) `dck` fiilleri; `dck.toml`, ana makine profili ve `dck doctor --json` şemaları (arayüz 2); ve oluşturma sözleşmesi — `dck init` komutunun yazdığı ve sahiplendiği dosyalar, koruduğu `dck:managed` işaretçileri ve kullanıcı blokları ile entrypoint'in okuduğu ortam. `v0.3.7` sürümünden geçişte hiçbir şey bozulmaz: imajın güncel sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın. `v1.5.2` imajı Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.2 ve DeepWorkPlan Vim 1.1.4 sürümlerini içerir.
 
 ## Katmanlar
 
@@ -148,7 +148,9 @@ Açıkken `dck up`, ana makinenin `~/.ssh` dizinini `~/.ssh_host` konumuna salt 
 
 1.5.1 sürümü bir yamadır: `dailybot` katmanı, wheel dosyası PyPI'nin SHA-256 değerine göre doğrulanan Dailybot CLI 3.31.2'ye geçer; bu, eşlik eden Dailybot skill'inin Messenger sub-skill'i (CLI 3.31.0 veya daha yeni) ve kullanıcı olarak gönderilen kudos (3.30.0 veya daha yeni) için ihtiyaç duyduğunu karşılar. İmaj ise herdr-peers 2.4.2'ye geçer. Arayüz 2, coding-agents-kit 1.6.1, DeepWorkPlan Vim 1.1.2, Herdr 0.9.5 ve dck'nin kendi yüzeyi değişmez. İmajın yeni sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın.
 
-1.5.2 sürümü bir yamadır: imaj coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 ve Dailybot CLI 3.31.4'e geçer, her biri kendi sürümünün özetiyle doğrulanır; depo da kendi içinde pack 8.1.5 ve AI Diff Reviewer 3.4.4 kullanır. Arayüz 2, herdr-peers 2.4.2, Herdr 0.9.5 ve dck'nin kendi arayüzü değişmez.
+## devcontainer-kit 1.5.2'den itibaren (arayüz 2)
+
+1.5.2 sürümü bir yamadır: imaj coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 ve Dailybot CLI 3.31.4'e geçer, her biri kendi sürümünün özetiyle doğrulanır; depo da kendi içinde pack 8.1.5 ve AI Diff Reviewer 3.4.4 kullanır. Arayüz 2, herdr-peers 2.4.2, Herdr 0.9.5 ve dck'nin kendi arayüzü değişmez. İmajın yeni sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın.
 
 ## Güvenlik varsayılanları
 

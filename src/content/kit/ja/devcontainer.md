@@ -36,7 +36,7 @@ cd your-repo && dck init && bash dev.sh up
 | リポジトリごとの設定 | `.devcontainer/dck.toml` |
 | 検出 | `dck doctor --json` |
 
-**`v1.0.0` 以降は安定版です。** 公開インターフェースはセマンティックバージョニングに従い、互換性のない変更は新しいメジャーバージョンでのみ行われます（ファイルについては、新しいインターフェース番号も伴います）。対象は、`dck` の動詞とドキュメント化されたフラグおよび終了コード（`0` 成功、`1` 失敗、`2` 使用法、`3` 設定、`4` 環境、`5` 拒否）、`dck.toml`、ホストプロファイル、`dck doctor --json` のスキーマ（インターフェース 2）、そしてレンダリング契約、すなわち `dck init` が書き込み所有するファイル、それが保持する `dck:managed` マーカーとユーザーブロック、エントリポイントが読み取る環境です。`v0.3.7` からの移行で壊れるものはありません。`dck init` と `dck rebuild` を実行し、イメージに現在の固定バージョンを反映させてください。`v1.5.2` のイメージには Herdr 0.9.5、herdr-peers 2.4.2、coding-agents-kit 1.6.1、DeepWorkPlan Vim 1.1.2 が組み込まれています。
+**`v1.0.0` 以降は安定版です。** 公開インターフェースはセマンティックバージョニングに従い、互換性のない変更は新しいメジャーバージョンでのみ行われます（ファイルについては、新しいインターフェース番号も伴います）。対象は、`dck` の動詞とドキュメント化されたフラグおよび終了コード（`0` 成功、`1` 失敗、`2` 使用法、`3` 設定、`4` 環境、`5` 拒否）、`dck.toml`、ホストプロファイル、`dck doctor --json` のスキーマ（インターフェース 2）、そしてレンダリング契約、すなわち `dck init` が書き込み所有するファイル、それが保持する `dck:managed` マーカーとユーザーブロック、エントリポイントが読み取る環境です。`v0.3.7` からの移行で壊れるものはありません。`dck init` と `dck rebuild` を実行し、イメージに現在の固定バージョンを反映させてください。`v1.5.2` のイメージには Herdr 0.9.5、herdr-peers 2.4.2、coding-agents-kit 1.6.2、DeepWorkPlan Vim 1.1.4 が組み込まれています。
 
 ## レイヤー
 
@@ -148,7 +148,9 @@ copy_keys = true              # default false
 
 リリース 1.5.1 はパッチです。`dailybot` レイヤーは Dailybot CLI 3.31.2 に移行し、その wheel は PyPI の SHA-256 と照合されます。これにより、対になる Dailybot skill が Messenger sub-skill（CLI 3.31.0 以降）とユーザーとしての kudos 送信（3.30.0 以降）に必要とする要件を満たします。イメージは herdr-peers 2.4.2 に移行します。インターフェース 2、coding-agents-kit 1.6.1、DeepWorkPlan Vim 1.1.2、Herdr 0.9.5、dck 自身の公開面は変わりません。イメージに新しいピンを反映させるには、`dck init` と `dck rebuild` を実行してください。
 
-リリース 1.5.2 はパッチです。イメージは coding-agents-kit 1.6.2、DeepWorkPlan Vim 1.1.4、Dailybot CLI 3.31.4 に移行し、それぞれリリースのダイジェストと照合されます。リポジトリ自身は pack 8.1.5 と AI Diff Reviewer 3.4.4 を使います。インターフェース 2、herdr-peers 2.4.2、Herdr 0.9.5、dck 自身のインターフェースは変わりません。
+## devcontainer-kit 1.5.2 から（インターフェース 2）
+
+リリース 1.5.2 はパッチです。イメージは coding-agents-kit 1.6.2、DeepWorkPlan Vim 1.1.4、Dailybot CLI 3.31.4 に移行し、それぞれリリースのダイジェストと照合されます。リポジトリ自身は pack 8.1.5 と AI Diff Reviewer 3.4.4 を使います。インターフェース 2、herdr-peers 2.4.2、Herdr 0.9.5、dck 自身のインターフェースは変わりません。イメージに新しいピンを反映させるには、`dck init` と `dck rebuild` を実行してください。
 
 ## セキュリティのデフォルト
 

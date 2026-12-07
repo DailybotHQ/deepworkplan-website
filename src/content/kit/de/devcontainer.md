@@ -36,7 +36,7 @@ Voraussetzungen: `bash` 3.2 oder neuer und `python3` 3.11 oder neuer auf einem L
 | Konfiguration pro Repository | `.devcontainer/dck.toml` |
 | Erkennung | `dck doctor --json` |
 
-**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.5.2` enthält Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.1 und DeepWorkPlan Vim 1.1.2.
+**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.5.2` enthält Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.2 und DeepWorkPlan Vim 1.1.4.
 
 ## Layer
 
@@ -148,7 +148,9 @@ Release 1.5.0 behält Schnittstelle 2 und die eigene Oberfläche von dck bei und
 
 Release 1.5.1 ist ein Patch: Die Schicht `dailybot` wechselt zur Dailybot CLI 3.31.2, deren Wheel gegen den SHA-256 von PyPI geprüft wird, was erfüllt, was der zugehörige Dailybot-Skill für seinen Messenger-Sub-Skill (CLI 3.31.0 oder neuer) und für als Benutzer gesendete Kudos (3.30.0 oder neuer) braucht, und das Image wechselt zu herdr-peers 2.4.2. Schnittstelle 2, coding-agents-kit 1.6.1, DeepWorkPlan Vim 1.1.2, Herdr 0.9.5 und die eigene Oberfläche von dck bleiben unverändert. Führen Sie `dck init` und `dck rebuild` aus, damit das Image die neuen fixierten Versionen enthält.
 
-Release 1.5.2 ist ein Patch: Das Image wechselt zu coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 und der Dailybot-CLI 3.31.4, jeweils gegen den Digest ihres Releases geprüft, und das Repository nutzt selbst Pack 8.1.5 und AI Diff Reviewer 3.4.4. Interface 2, herdr-peers 2.4.2, Herdr 0.9.5 und die eigene Oberfläche von dck bleiben unverändert.
+## Ab devcontainer-kit 1.5.2 (Schnittstelle 2)
+
+Release 1.5.2 ist ein Patch: Das Image wechselt zu coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 und der Dailybot-CLI 3.31.4, jeweils gegen den Digest ihres Releases geprüft, und das Repository nutzt selbst Pack 8.1.5 und AI Diff Reviewer 3.4.4. Schnittstelle 2, herdr-peers 2.4.2, Herdr 0.9.5 und die eigene Oberfläche von dck bleiben unverändert. Führen Sie `dck init` und `dck rebuild` aus, damit das Image die neuen fixierten Versionen enthält.
 
 ## Sicherheitsvorgaben
 
