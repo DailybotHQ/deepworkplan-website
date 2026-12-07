@@ -23,20 +23,20 @@ Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harne
 ## Cài đặt
 
 ```bash
-git clone --branch v1.5.1 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.2 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Yêu cầu: `bash` 3.2 trở lên và `python3` 3.11 trở lên trên máy host Linux hoặc macOS, cùng Docker với Compose v2 cho các lệnh container. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó. Hãy ghim `v1.5.1`: `v0.2.0` không được hỗ trợ.
+Yêu cầu: `bash` 3.2 trở lên và `python3` 3.11 trở lên trên máy host Linux hoặc macOS, cùng Docker với Compose v2 cho các lệnh container. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó. Hãy ghim `v1.5.2`: `v0.2.0` không được hỗ trợ.
 
 | Mục | Giá trị |
 |---|---|
-| Sản phẩm | `DailybotHQ/devcontainer-kit`, tag `v1.5.1`, giao diện 2 |
+| Sản phẩm | `DailybotHQ/devcontainer-kit`, tag `v1.5.2`, giao diện 2 |
 | Khóa registry | `devcontainer` trong `.dwp/config.json` |
 | Cấu hình theo từng repository | `.devcontainer/dck.toml` |
 | Phát hiện | `dck doctor --json` |
 
-**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning và chỉ thay đổi không tương thích trong một phiên bản chính mới (và, đối với các tệp, một số giao diện mới): các động từ `dck` cùng các cờ và mã thoát được tài liệu hóa (`0` thành công, `1` thất bại, `2` sai cách dùng, `3` cấu hình, `4` môi trường, `5` bị từ chối), các schema của `dck.toml`, hồ sơ host và `dck doctor --json` (giao diện 2), và hợp đồng render — các tệp mà `dck init` ghi và sở hữu, các marker `dck:managed` và khối người dùng mà nó giữ nguyên, cùng môi trường mà entrypoint đọc. Không có gì bị phá vỡ khi chuyển từ `v0.3.7`: hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim hiện tại. Image `v1.5.1` đóng gói Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.1 và DeepWorkPlan Vim 1.1.2.
+**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning và chỉ thay đổi không tương thích trong một phiên bản chính mới (và, đối với các tệp, một số giao diện mới): các động từ `dck` cùng các cờ và mã thoát được tài liệu hóa (`0` thành công, `1` thất bại, `2` sai cách dùng, `3` cấu hình, `4` môi trường, `5` bị từ chối), các schema của `dck.toml`, hồ sơ host và `dck doctor --json` (giao diện 2), và hợp đồng render — các tệp mà `dck init` ghi và sở hữu, các marker `dck:managed` và khối người dùng mà nó giữ nguyên, cùng môi trường mà entrypoint đọc. Không có gì bị phá vỡ khi chuyển từ `v0.3.7`: hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim hiện tại. Image `v1.5.2` đóng gói Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.2 và DeepWorkPlan Vim 1.1.4.
 
 ## Các lớp
 
@@ -147,6 +147,10 @@ Bản 1.5.0 giữ nguyên giao diện 2 và bề mặt riêng của dck, đồng
 ## Từ devcontainer-kit 1.5.1 (giao diện 2)
 
 Bản 1.5.1 là bản vá: lớp `dailybot` chuyển sang Dailybot CLI 3.31.2, với tệp wheel được kiểm tra theo SHA-256 của PyPI, đáp ứng những gì skill Dailybot đi kèm cần cho sub-skill Messenger của nó (CLI 3.31.0 trở lên) và cho kudos gửi với tư cách người dùng (3.30.0 trở lên), và image chuyển sang herdr-peers 2.4.2. Giao diện 2, coding-agents-kit 1.6.1, DeepWorkPlan Vim 1.1.2, Herdr 0.9.5 và bề mặt riêng của dck không thay đổi. Hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim mới.
+
+## Từ devcontainer-kit 1.5.2 (giao diện 2)
+
+Bản phát hành 1.5.2 là một bản vá: image chuyển sang coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 và Dailybot CLI 3.31.4, mỗi thành phần được đối chiếu với digest của bản phát hành tương ứng, còn kho mã tự dùng pack 8.1.5 và AI Diff Reviewer 3.4.4. Giao diện 2, herdr-peers 2.4.2, Herdr 0.9.5 và giao diện riêng của dck không thay đổi. Hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim mới.
 
 ## Mặc định bảo mật
 
