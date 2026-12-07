@@ -44,7 +44,7 @@ section: Addons
 
 - **Сторінка kit:** [Dailybot](/kit/dailybot) — повна довідка можливостей
 - **Що підключає DWP-аддон:** чотири звіти життєвого циклу плану (kickoff, significant task, blocked, completion) через sub-skill dailybot `report`; опційне детерміноване примусове виконання хуків (`dailybot hook`, CLI `>= 3.9.0`)
-- **Парний скіл:** встановлення [DailybotHQ/agent-skill](https://github.com/DailybotHQ/agent-skill) (закріплено на **v3.25.4**) відкриває **18 можливостей** — чат у Slack/Teams/Discord/Google Chat, запитання колезі через Messenger, check-in, створення форм, ask AI, kudos, дошки й завдання Plan, мітки організації, per-repo API keys (`.dailybot/env.json`), email тощо. DWP-аддон підключає лише **report**; інші можливості викликаються безпосередньо через скіл Dailybot
+- **Парний скіл:** встановлення [DailybotHQ/agent-skill](https://github.com/DailybotHQ/agent-skill) (закріплено на **v3.25.6**) відкриває **18 можливостей** — чат у Slack/Teams/Discord/Google Chat, запитання колезі через Messenger, check-in, створення форм, ask AI, kudos, дошки й завдання Plan, мітки організації, per-repo API keys (`.dailybot/env.json`), email тощо. DWP-аддон підключає лише **report**; інші можливості викликаються безпосередньо через скіл Dailybot
 - **Auth:** повністю делеговано скілу Dailybot (`dailybot login` або `DAILYBOT_API_KEY`); цей аддон ніколи не зберігає облікові дані
 - **Vendor-neutral guardrail:** основний DWP має **нульову** залежність від Dailybot; ніколи не встановлюйте автоматично для всіх
 - **Коли пропонувати:** розробник або команда вже використовує Dailybot або явно просить командне звітування
