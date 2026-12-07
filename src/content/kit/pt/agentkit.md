@@ -67,15 +67,15 @@ O trabalho só circula entre as contas que você declarou para o plano, dentro d
 ## Instalação
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Requisitos: `bash` no macOS ou Linux e `python3` 3.9 ou mais recente; nada mais. O Windows usa `install.ps1`. Fixe a `v1.6.1`: a `v0.2.0` e a `v0.2.1` não têm suporte. Verifique uma versão com o asset `SHA256SUMS` dela.
+Requisitos: `bash` no macOS ou Linux e `python3` 3.9 ou mais recente; nada mais. O Windows usa `install.ps1`. Fixe a `v1.6.2`: a `v0.2.0` e a `v0.2.1` não têm suporte. Verifique uma versão com o asset `SHA256SUMS` dela.
 
 | Item | Valor |
 |---|---|
-| Produto | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, interface 1 |
+| Produto | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, interface 1 |
 | Chave de registro | `agentkit` em `.dwp/config.json` |
 | Transporte | headless: um `ak run` por delegado em uma worktree git dedicada |
 | Fornece | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ Todas as mudanças são aditivas; sem as flags novas, o envelope de `ak run`, o 
 - `ak usage` continua mostrando a última leitura conhecida de uma conta que não consegue ler no momento, esmaecida e com data, e nunca usa essa leitura para escolher uma conta.
 - Novos esquemas `sessions-v1`, `fanout-v1` e `run-envelope-v1`; chaves opcionais `last_known` em `usage-v1` e `class` em `pick-v2`.
 
-O kit v1.6.1 é uma versão de manutenção, sem nenhuma mudança em tempo de execução.
+O kit v1.6.2 é uma versão de manutenção, sem nenhuma mudança em tempo de execução.
 
 ## Autonomia por padrão, com um opt-out que sempre prevalece
 

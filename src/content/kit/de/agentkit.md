@@ -67,15 +67,15 @@ Arbeit bewegt sich nur zwischen den Konten, die Sie für den Plan deklariert hab
 ## Installation
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Voraussetzungen: `bash` unter macOS oder Linux und `python3` 3.9 oder neuer; sonst nichts. Windows verwendet `install.ps1`. Fixieren Sie `v1.6.1`: `v0.2.0` und `v0.2.1` werden nicht unterstützt. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets.
+Voraussetzungen: `bash` unter macOS oder Linux und `python3` 3.9 oder neuer; sonst nichts. Windows verwendet `install.ps1`. Fixieren Sie `v1.6.2`: `v0.2.0` und `v0.2.1` werden nicht unterstützt. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets.
 
 | Element | Wert |
 |---|---|
-| Produkt | `DailybotHQ/coding-agents-kit`, Tag `v1.6.1`, Schnittstelle 1 |
+| Produkt | `DailybotHQ/coding-agents-kit`, Tag `v1.6.2`, Schnittstelle 1 |
 | Registry-Schlüssel | `agentkit` in `.dwp/config.json` |
 | Transport | headless: ein `ak run` pro Delegiertem in einem eigenen Git-Worktree |
 | Stellt bereit | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ Jede Änderung ist additiv; ohne die neuen Flags bleiben der `ak run`-Umschlag, 
 - `ak usage` zeigt weiterhin den zuletzt bekannten Messwert eines Kontos an, das sich jetzt nicht lesen lässt, abgeblendet und mit Datum versehen, und verwendet ihn nie zur Wahl eines Kontos.
 - Neue Schemas `sessions-v1`, `fanout-v1` und `run-envelope-v1`; optionale Schlüssel `last_known` in `usage-v1` und `class` in `pick-v2`.
 
-Kit v1.6.1 ist ein Wartungsrelease ohne Laufzeitänderung.
+Kit v1.6.2 ist ein Wartungsrelease ohne Laufzeitänderung.
 
 ## Autonomie standardmäßig, mit einem Opt-out, das immer gewinnt
 

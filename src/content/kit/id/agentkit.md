@@ -67,15 +67,15 @@ Pekerjaan hanya berpindah di antara akun yang Anda deklarasikan untuk rencana, d
 ## Instalasi
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.6.1`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
+Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.6.2`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, antarmuka 1 |
+| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, antarmuka 1 |
 | Kunci registri | `agentkit` di `.dwp/config.json` |
 | Transport | headless: satu `ak run` per agen delegasi di dalam worktree git khusus |
 | Menyediakan | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ Setiap perubahan bersifat aditif; tanpa flag baru, envelope `ak run`, argv yang 
 - `ak usage` tetap menampilkan pembacaan terakhir yang diketahui dari akun yang saat ini tidak dapat dibacanya, diredupkan dan diberi tanggal, dan tidak pernah memakainya untuk memilih akun.
 - Skema baru `sessions-v1`, `fanout-v1`, dan `run-envelope-v1`; kunci opsional `last_known` di `usage-v1` dan `class` di `pick-v2`.
 
-Kit v1.6.1 adalah rilis pemeliharaan tanpa perubahan runtime.
+Kit v1.6.2 adalah rilis pemeliharaan tanpa perubahan runtime.
 
 ## Otonomi secara default, dengan opt-out yang selalu menang
 

@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 他者にリースされた�
 ## インストール
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.6.1` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
+要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.6.2` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
 
 | 項目 | 値 |
 |---|---|
-| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.6.1`、インターフェース 1 |
+| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.6.2`、インターフェース 1 |
 | レジストリキー | `.dwp/config.json` 内の `agentkit` |
 | トランスポート | ヘッドレス：委任先ごとに専用の git worktree で `ak run` を一回 |
 | 提供するもの | `subagents`、`cancel_children`、`model_routing` |
@@ -111,7 +111,7 @@ ak doctor
 - `ak usage` は、今は読み取れないアカウントについて、最後に既知の読み取り値を薄い表示と日付付きで示し続け、それをアカウントの選択に使うことは決してありません。
 - 新しいスキーマ `sessions-v1`、`fanout-v1`、`run-envelope-v1`。`usage-v1` の任意キー `last_known` と `pick-v2` の `class`。
 
-キット v1.6.1 は、ランタイムに変更のないメンテナンスリリースです。
+キット v1.6.2 は、ランタイムに変更のないメンテナンスリリースです。
 
 ## デフォルトは自律実行、オプトアウトが常に優先
 

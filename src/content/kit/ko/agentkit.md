@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 다른 소유자에게 리스
 ## 설치
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.6.1`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
+요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.6.2`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.6.1`, 인터페이스 1 |
+| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.6.2`, 인터페이스 1 |
 | 레지스트리 키 | `.dwp/config.json`의 `agentkit` |
 | 전송 방식 | 헤드리스: 위임 대상마다 전용 git worktree에서 `ak run` 한 번 |
 | 제공 | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ ak doctor
 - `ak usage`는 지금은 읽을 수 없는 계정의 마지막으로 알려진 판독값을 계속 표시하되 흐리게 날짜와 함께 보여 주며, 계정을 고르는 데 결코 사용하지 않습니다.
 - 새 스키마 `sessions-v1`, `fanout-v1`, `run-envelope-v1`; `usage-v1`의 선택 키 `last_known`과 `pick-v2`의 선택 키 `class`.
 
-키트 v1.6.1은 런타임 변경이 없는 유지보수 릴리스입니다.
+키트 v1.6.2은 런타임 변경이 없는 유지보수 릴리스입니다.
 
 ## 기본은 자율 실행, 옵트아웃이 항상 우선한다
 

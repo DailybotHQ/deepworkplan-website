@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # пропустити облі
 ## Встановлення
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Вимоги: `bash` на macOS або Linux і `python3` 3.9 або новіший; більше нічого. Windows використовує `install.ps1`. Закріпіть `v1.6.1`: `v0.2.0` і `v0.2.1` не підтримуються. Перевірте реліз за його ресурсом `SHA256SUMS`.
+Вимоги: `bash` на macOS або Linux і `python3` 3.9 або новіший; більше нічого. Windows використовує `install.ps1`. Закріпіть `v1.6.2`: `v0.2.0` і `v0.2.1` не підтримуються. Перевірте реліз за його ресурсом `SHA256SUMS`.
 
 | Елемент | Значення |
 |---|---|
-| Продукт | `DailybotHQ/coding-agents-kit`, тег `v1.6.1`, інтерфейс 1 |
+| Продукт | `DailybotHQ/coding-agents-kit`, тег `v1.6.2`, інтерфейс 1 |
 | Ключ реєстру | `agentkit` у `.dwp/config.json` |
 | Транспорт | headless: один `ak run` на делегата в окремому git worktree |
 | Надає | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ ak doctor
 - `ak usage` і далі показує останній відомий показник облікового запису, який зараз неможливо прочитати, приглушеним і з датою, і ніколи не використовує його для вибору облікового запису.
 - Нові схеми `sessions-v1`, `fanout-v1` і `run-envelope-v1`; необов’язкові ключі `last_known` у `usage-v1` і `class` у `pick-v2`.
 
-Kit v1.6.1 — це реліз супроводу без змін у рантаймі.
+Kit v1.6.2 — це реліз супроводу без змін у рантаймі.
 
 ## Автономія за замовчуванням із відмовою, яка завжди перемагає
 
