@@ -67,15 +67,15 @@ Le travail ne circule qu’entre les comptes que vous avez déclarés pour le pl
 ## Installation
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Prérequis : `bash` sous macOS ou Linux, et `python3` 3.9 ou ultérieur ; rien d’autre. Windows utilise `install.ps1`. Épinglez `v1.6.1` : `v0.2.0` et `v0.2.1` ne sont pas prises en charge. Vérifiez une version à l’aide de son asset `SHA256SUMS`.
+Prérequis : `bash` sous macOS ou Linux, et `python3` 3.9 ou ultérieur ; rien d’autre. Windows utilise `install.ps1`. Épinglez `v1.6.2` : `v0.2.0` et `v0.2.1` ne sont pas prises en charge. Vérifiez une version à l’aide de son asset `SHA256SUMS`.
 
 | Élément | Valeur |
 |---|---|
-| Produit | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, interface 1 |
+| Produit | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, interface 1 |
 | Clé de registre | `agentkit` dans `.dwp/config.json` |
 | Transport | headless : un `ak run` par délégué dans un worktree git dédié |
 | Fournit | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ Toutes les modifications sont additives ; sans les nouvelles options, l’envelo
 - `ak usage` continue d’afficher la dernière lecture connue d’un compte qu’il ne peut pas lire actuellement, estompée et datée, et ne se sert jamais de cette lecture pour choisir un compte.
 - Nouveaux schémas `sessions-v1`, `fanout-v1` et `run-envelope-v1` ; clés facultatives `last_known` dans `usage-v1` et `class` dans `pick-v2`.
 
-Le kit v1.6.1 est une version de maintenance, sans aucun changement en exécution.
+Le kit v1.6.2 est une version de maintenance, sans aucun changement en exécution.
 
 ## L’autonomie par défaut, avec un retrait qui l’emporte toujours
 

@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # ข้ามบัญชี�
 ## การติดตั้ง
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-ข้อกำหนด: `bash` บน macOS หรือ Linux และ `python3` 3.9 ขึ้นไป ไม่ต้องมีอย่างอื่น Windows ใช้ `install.ps1` ให้ตรึงไว้ที่ `v1.6.1` เนื่องจาก `v0.2.0` และ `v0.2.1` ไม่ได้รับการสนับสนุน ตรวจสอบรีลีสด้วย asset `SHA256SUMS` ของรีลีสนั้น
+ข้อกำหนด: `bash` บน macOS หรือ Linux และ `python3` 3.9 ขึ้นไป ไม่ต้องมีอย่างอื่น Windows ใช้ `install.ps1` ให้ตรึงไว้ที่ `v1.6.2` เนื่องจาก `v0.2.0` และ `v0.2.1` ไม่ได้รับการสนับสนุน ตรวจสอบรีลีสด้วย asset `SHA256SUMS` ของรีลีสนั้น
 
 | รายการ | ค่า |
 |---|---|
-| ผลิตภัณฑ์ | `DailybotHQ/coding-agents-kit` แท็ก `v1.6.1` อินเทอร์เฟซ 1 |
+| ผลิตภัณฑ์ | `DailybotHQ/coding-agents-kit` แท็ก `v1.6.2` อินเทอร์เฟซ 1 |
 | คีย์ใน registry | `agentkit` ใน `.dwp/config.json` |
 | ช่องทางการส่ง | headless: `ak run` หนึ่งครั้งต่อผู้รับมอบหมายหนึ่งราย ใน git worktree เฉพาะ |
 | สิ่งที่มอบให้ | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ ak doctor
 - `ak usage` ยังคงแสดงค่าล่าสุดที่ทราบของบัญชีที่อ่านไม่ได้ในขณะนี้ โดยแสดงแบบจางพร้อมวันที่ และไม่เคยใช้ค่านั้นเลือกบัญชี
 - สคีมาใหม่ `sessions-v1`, `fanout-v1` และ `run-envelope-v1`; คีย์ที่เป็นตัวเลือก `last_known` ใน `usage-v1` และ `class` ใน `pick-v2`
 
-ชุดเครื่องมือ v1.6.1 เป็นรุ่นบำรุงรักษาที่ไม่มีการเปลี่ยนแปลงขณะรัน
+ชุดเครื่องมือ v1.6.2 เป็นรุ่นบำรุงรักษาที่ไม่มีการเปลี่ยนแปลงขณะรัน
 
 ## ทำงานอัตโนมัติโดยค่าเริ่มต้น โดยการเลือกไม่ใช้มีผลเหนือกว่าเสมอ
 

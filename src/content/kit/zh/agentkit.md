@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 跳过已租给他人的账�
 ## 安装
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.6.1`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
+要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.6.2`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.6.1`，接口 1 |
+| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.6.2`，接口 1 |
 | 注册表键 | `.dwp/config.json` 中的 `agentkit` |
 | 传输方式 | 无头：每个被委派者在专用的 git worktree 中执行一次 `ak run` |
 | 提供 | `subagents`、`cancel_children`、`model_routing` |
@@ -111,7 +111,7 @@ ak doctor
 - 对于当前无法读取的账户，`ak usage` 会继续显示其最后一次已知读数，以变暗并标注日期的方式呈现，并且绝不会用它来选择账户。
 - 新增 schema `sessions-v1`、`fanout-v1` 和 `run-envelope-v1`；`usage-v1` 中的可选键 `last_known` 和 `pick-v2` 中的 `class`。
 
-工具包 v1.6.1 是一个维护版本，没有运行时变更。
+工具包 v1.6.2 是一个维护版本，没有运行时变更。
 
 ## 默认自主运行，退出选项始终优先
 

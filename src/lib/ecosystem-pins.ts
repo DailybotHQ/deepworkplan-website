@@ -33,9 +33,9 @@ export const ECOSYSTEM_PINS = {
   },
   agentkit: {
     repo: 'coding-agents-kit',
-    tag: 'v1.6.1',
+    tag: 'v1.6.2',
     sha256sums:
-      'd3dc0c9a8a24832704a32f76d931565e8482c4d5a486b6529873f18f30e9e097',
+      'c0047854b628147d06651635d9122a158f901746d9a113b7f2e9b3aa6f92c5c0',
     role: 'agentkit addon (`ak`)',
   },
   herdr: {
@@ -54,9 +54,9 @@ export const ECOSYSTEM_PINS = {
   },
   vim: {
     repo: 'deepworkplan-vim',
-    tag: 'v1.1.3',
+    tag: 'v1.1.4',
     sha256sums:
-      'dd3dbe368a9b906ef967d0006dd9eda4f597359859ad1d40bc3a19f62ba5a41a',
+      '8dda6762909509c9a3dbb34f377ff6cb3fdff9344bfddf394ef6f6685e6c81c5',
     role: 'DeepWorkPlan Vim addon',
   },
   reviewer: {

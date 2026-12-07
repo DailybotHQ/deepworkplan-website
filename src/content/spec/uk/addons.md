@@ -93,7 +93,7 @@ section: Addons
 
 ### DeepWorkPlan Vim (сьомий аддон)
 
-Тонкий інтегратор [DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim) (закріплено на `v1.1.3`, інтерфейс `1`), термінального редактора для Deep Work Plan (Neovim 0.12+).
+Тонкий інтегратор [DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim) (закріплено на `v1.1.4`, інтерфейс `1`), термінального редактора для Deep Work Plan (Neovim 0.12+).
 
 - **Сторінка kit:** [DeepWorkPlan Vim](/kit/vim)
 - **Що додає:** опційну поверхню редактора на рівні машини для агентів і людей — згенерований індекс команд, переглядач планів лише для читання та переглядач Markdown; кожне твердження зчитується із закріпленої машиночитної поверхні продукту
@@ -102,7 +102,7 @@ section: Addons
 
 ### Agentkit (восьмий аддон)
 
-Тонкий інтегратор [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) (`ak`, закріплено на `v1.6.1`, інтерфейс `1`), **headless**-транспорт делегування для планів v7.
+Тонкий інтегратор [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) (`ak`, закріплено на `v1.6.2`, інтерфейс `1`), **headless**-транспорт делегування для планів v7.
 
 - **Сторінка kit:** [Agentkit](/kit/agentkit)
 - **Що додає:** єдину поверхню команд `ak` над термінальними агентами для програмування, через яку обмежене завдання плану виконується в режимі headless; можливості `subagents`, `cancel_children` і `model_routing` він надає лише під час виконання — коли його ввімкнено, виявлено й інтерфейс сумісний

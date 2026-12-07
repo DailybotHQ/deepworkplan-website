@@ -67,15 +67,15 @@ Công việc chỉ di chuyển giữa các tài khoản bạn đã khai báo cho
 ## Cài đặt
 
 ```bash
-git clone --branch v1.6.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Yêu cầu: `bash` trên macOS hoặc Linux, và `python3` 3.9 trở lên; không gì khác. Windows dùng `install.ps1`. Hãy ghim `v1.6.1`: `v0.2.0` và `v0.2.1` không được hỗ trợ. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó.
+Yêu cầu: `bash` trên macOS hoặc Linux, và `python3` 3.9 trở lên; không gì khác. Windows dùng `install.ps1`. Hãy ghim `v1.6.2`: `v0.2.0` và `v0.2.1` không được hỗ trợ. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó.
 
 | Mục | Giá trị |
 |---|---|
-| Sản phẩm | `DailybotHQ/coding-agents-kit`, tag `v1.6.1`, giao diện 1 |
+| Sản phẩm | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, giao diện 1 |
 | Khóa registry | `agentkit` trong `.dwp/config.json` |
 | Phương thức truyền | headless: một `ak run` cho mỗi agent được ủy thác, trong một git worktree riêng |
 | Cung cấp | `subagents`, `cancel_children`, `model_routing` |
@@ -111,7 +111,7 @@ Mọi thay đổi đều chỉ bổ sung; khi không dùng các cờ mới, enve
 - `ak usage` vẫn hiển thị lần đọc gần nhất đã biết của một tài khoản mà hiện không đọc được, được làm mờ và ghi ngày, và không bao giờ dùng nó để chọn tài khoản.
 - Các schema mới `sessions-v1`, `fanout-v1` và `run-envelope-v1`; các khóa tùy chọn `last_known` trong `usage-v1` và `class` trong `pick-v2`.
 
-Kit v1.6.1 là bản bảo trì, không thay đổi runtime.
+Kit v1.6.2 là bản bảo trì, không thay đổi runtime.
 
 ## Tự chủ theo mặc định, với lựa chọn opt-out luôn được ưu tiên
 
