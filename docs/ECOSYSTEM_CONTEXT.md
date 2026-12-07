@@ -25,7 +25,7 @@ reads `repositories/` (pinned by `tests/unit/lib/hub-isolation.test.ts`).
 
 Versions are the release each surface pins today; the site may only claim a
 released tag (`tests/unit/lib/install-surface-pins.test.ts` guards the
-deepworkplan-skill pins). The pins last moved on 2026-12-06 with the ecosystem release wave: pack `v8.1.4`
+deepworkplan-skill pins). The pins last moved on 2026-12-07, after the ecosystem release wave: pack `v8.1.5`
 (DWP standard 8.0.0; 8.1.0 adds host loops — the read-only plan status
 surface `dwp-plan-status/v1` and the `dwp-next-action/v1` step — and
 8.1.1 closes the gaps an unattended loop could hit (guarded completion,
@@ -33,7 +33,7 @@ a progress fingerprint for stalls, handoffs outside Herdr), 8.1.2
 moves the Dailybot descriptor to 3.25.2, 8.1.3 makes next-action name
 unevaluated or stale invariants, and 8.1.4 counts each open delegation as
 its own owed closure item and moves every addon descriptor to the wave's
-final releases; new plans default to `plan-contract/v8`, with the
+final releases, and 8.1.5 moves them to the follow-up patches; new plans default to `plan-contract/v8`, with the
 `autonomy` block, structured blockers in `journal-event/v8` and
 `plan-snapshot/v8`, and the `dwp-queue-v1` plan queue written by
 `shared/queue.py`; v7, v6 and v5 plans keep their recorded generation; the
@@ -65,12 +65,11 @@ declared account pool, a model policy with `--class`, and the
 unchanged),
 deepworkplan-vim `v1.1.4`,
 ai-diff-reviewer `v3.4.4` and agent-skill `v3.25.6`, with the pack, the
-reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.4`
-addon descriptors record herdr-peers 2.4.2, coding-agents-kit 1.6.1,
-devcontainer-kit 1.5.0, deepworkplan-vim 1.1.2, Dailybot 3.25.2 and AI Diff
-Reviewer 3.4.1, the releases the site pins apart from five later patches,
-coding-agents-kit `v1.6.2` (vendoring only), devcontainer-kit `v1.5.1`, deepworkplan-vim `v1.1.4`, Dailybot `v3.25.6`
-(sign-in guidance) and AI Diff Reviewer `v3.4.4` (the site's own local review); deepworkplan-vim
+reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.5`
+addon descriptors record herdr-peers 2.4.2, coding-agents-kit 1.6.2,
+devcontainer-kit 1.5.1, deepworkplan-vim 1.1.4, Dailybot 3.25.6 and AI Diff
+Reviewer 3.4.4, the same releases the site pins (8.1.5 only moves those
+descriptors; its release vendoring now follows the pack's pins); deepworkplan-vim
 1.1.2 (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change), and `v1.1.3` moves that tooling to pack 8.1.4, herdr-peers 2.4.2, AI Diff Reviewer 3.4.2 and Dailybot 3.25.2 (no editor surface change; interface 1); `v1.1.4` moves it to AI Diff Reviewer 3.4.3 and Dailybot 3.25.6. devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
 1.5.0 and deepworkplan-vim 1.1.0 into its image and dogfoods pack 8.0.1; `v1.4.1`
@@ -80,7 +79,7 @@ volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` 
 
 | Repository | Role | Visibility | Released tag the site pins | Where the site makes the claim | Consumed by this repo as |
 |------------|------|------------|----------------------------|--------------------------------|--------------------------|
-| deepworkplan-skill | Pack (source of truth for the methodology, spec and kit) | Public | `v8.1.4` | `/init.md`, `/quickstart`, kit pages, spec reader | Vendored skill `.agents/skills/deepworkplan/` (repo-adapted, refreshed only by a reviewed change) |
+| deepworkplan-skill | Pack (source of truth for the methodology, spec and kit) | Public | `v8.1.5` | `/init.md`, `/quickstart`, kit pages, spec reader | Vendored skill `.agents/skills/deepworkplan/` (repo-adapted, refreshed only by a reviewed change) |
 | ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.4.4` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
 | agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.25.6` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
 | cli | Consumer: the Dailybot CLI | Public | auto-release on merge | — | Reference production consumer of the full DWP stack (pack, every addon, dck container); **also owned by the Dailybot hub** |
