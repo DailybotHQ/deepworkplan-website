@@ -68,7 +68,7 @@ export const ECOSYSTEM_PINS = {
   },
   dailybot: {
     repo: 'agent-skill',
-    tag: 'v3.25.4',
+    tag: 'v3.25.6',
     sha256sums: null,
     role: 'Dailybot addon (agent skill)',
   },

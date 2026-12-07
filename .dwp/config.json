@@ -13,7 +13,7 @@
     "dailybot": {
       "enabled": true,
       "note": "repo-level: vendored skill + lifecycle hooks in .agents/settings.json (AGENTS.md)",
-      "version": "v3.25.4"
+      "version": "v3.25.6"
     },
     "dependency-upgrade": {
       "enabled": true,
