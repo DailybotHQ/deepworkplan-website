@@ -9,6 +9,13 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.94] - 2026-12-07
+
+### Changed
+
+- chore: dogfood vendored skills to dailybot v3.25.6
+- docs: record the Dailybot CLI 3.31.4 follow-up release
+
 ## [5.0.93] - 2026-12-06
 
 ### Changed
@@ -1703,7 +1710,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.93...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.94...HEAD
+[5.0.94]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.94
 [5.0.93]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.93
 [5.0.92]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.92
 [5.0.91]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.91
