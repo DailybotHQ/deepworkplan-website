@@ -9,6 +9,14 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.100] - 2026-12-07
+
+### Changed
+
+- fix: space the Hindi 1.5.2 rebuild sentence
+- fix: describe the 1.5.2 image on the devcontainer kit page
+- chore: pin devcontainer-kit v1.5.2
+
 ## [5.0.99] - 2026-12-07
 
 ### Changed
@@ -1744,7 +1752,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.99...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.100...HEAD
+[5.0.100]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.100
 [5.0.99]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.99
 [5.0.98]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.98
 [5.0.97]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.97
