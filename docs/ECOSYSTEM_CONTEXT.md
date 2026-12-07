@@ -68,8 +68,8 @@ ai-diff-reviewer `v3.4.4` and agent-skill `v3.25.6`, with the pack, the
 reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.4`
 addon descriptors record herdr-peers 2.4.2, coding-agents-kit 1.6.1,
 devcontainer-kit 1.5.0, deepworkplan-vim 1.1.2, Dailybot 3.25.2 and AI Diff
-Reviewer 3.4.1, the releases the site pins apart from four later patches,
-devcontainer-kit `v1.5.1`, deepworkplan-vim `v1.1.4`, Dailybot `v3.25.6`
+Reviewer 3.4.1, the releases the site pins apart from five later patches,
+coding-agents-kit `v1.6.2` (vendoring only), devcontainer-kit `v1.5.1`, deepworkplan-vim `v1.1.4`, Dailybot `v3.25.6`
 (sign-in guidance) and AI Diff Reviewer `v3.4.4` (the site's own local review); deepworkplan-vim
 1.1.2 (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change), and `v1.1.3` moves that tooling to pack 8.1.4, herdr-peers 2.4.2, AI Diff Reviewer 3.4.2 and Dailybot 3.25.2 (no editor surface change; interface 1); `v1.1.4` moves it to AI Diff Reviewer 3.4.3 and Dailybot 3.25.6. devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
