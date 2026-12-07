@@ -68,14 +68,15 @@ ai-diff-reviewer `v3.4.4` and agent-skill `v3.25.6`, with the pack, the
 reviewer and the Dailybot skill vendored at those tags. The pack `v8.1.5`
 addon descriptors record herdr-peers 2.4.2, coding-agents-kit 1.6.2,
 devcontainer-kit 1.5.1, deepworkplan-vim 1.1.4, Dailybot 3.25.6 and AI Diff
-Reviewer 3.4.4, the same releases the site pins (8.1.5 only moves those
-descriptors; its release vendoring now follows the pack's pins); deepworkplan-vim
+Reviewer 3.4.4, the same releases the site pins apart from devcontainer-kit
+`v1.5.2`, a later patch (8.1.5 only moves those descriptors; its release
+vendoring now follows the pack's pins); deepworkplan-vim
 1.1.2 (the vim repository's own development tooling moves to pack 8.1.0, the release current when it shipped; no protocol, runtime or editor change), and `v1.1.3` moves that tooling to pack 8.1.4, herdr-peers 2.4.2, AI Diff Reviewer 3.4.2 and Dailybot 3.25.2 (no editor surface change; interface 1); `v1.1.4` moves it to AI Diff Reviewer 3.4.3 and Dailybot 3.25.6. devcontainer-kit 1.4.0 (interface 2 unchanged; 1.3.0 added the opt-in
 `[compose] container_only` key) bakes herdr-peers 2.1.0, coding-agents-kit
 1.5.0 and deepworkplan-vim 1.1.0 into its image and dogfoods pack 8.0.1; `v1.4.1`
 moves the image to herdr-peers 2.2.0 and dogfoods pack 8.0.2; 1.4.2 moves
 the `node-24` image to Node 24.22.3 and keeps herdr-peers' state on the state
-volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` moves the agents layer to coding-agents-kit 1.5.1 and the Dailybot CLI to 3.29.2; `v1.5.0` (interface 2 unchanged) moves the image to herdr-peers 2.4.1, coding-agents-kit 1.6.1, deepworkplan-vim 1.1.2 and the Dailybot CLI 3.29.6, keeps Herdr 0.9.5, and dogfoods pack 8.1.2; `v1.5.1` moves the Dailybot CLI to 3.31.2 (enough for the Dailybot skill's Messenger sub-skill) and the image to herdr-peers 2.4.2, and dogfoods pack 8.1.4. After the wave, the Dailybot CLI moved to 3.31.3 (the `status --auth` paywall fix and the hardened sign-in documentation) and 3.31.4 (scope and guest gates count as accepted credentials, and `agent configure` shares the credential set); the site pins no CLI release, and devcontainer-kit 1.5.1 still bakes 3.31.2. AI Diff Reviewer 3.4.4 follows with no runtime or `action.yml` change; it re-vendors the latest Dailybot skill (3.25.6).
+volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` moves the agents layer to coding-agents-kit 1.5.1 and the Dailybot CLI to 3.29.2; `v1.5.0` (interface 2 unchanged) moves the image to herdr-peers 2.4.1, coding-agents-kit 1.6.1, deepworkplan-vim 1.1.2 and the Dailybot CLI 3.29.6, keeps Herdr 0.9.5, and dogfoods pack 8.1.2; `v1.5.1` moves the Dailybot CLI to 3.31.2 (enough for the Dailybot skill's Messenger sub-skill) and the image to herdr-peers 2.4.2, and dogfoods pack 8.1.4. `v1.5.2` moves coding-agents-kit to 1.6.2, deepworkplan-vim to 1.1.4 and the Dailybot CLI to 3.31.4, and dogfoods pack 8.1.5 (no change to what a container does). After the wave, the Dailybot CLI moved to 3.31.3 (the `status --auth` paywall fix and the hardened sign-in documentation) and 3.31.4 (scope and guest gates count as accepted credentials, and `agent configure` shares the credential set); the site pins no CLI release, and devcontainer-kit 1.5.1 still bakes 3.31.2. AI Diff Reviewer 3.4.4 follows with no runtime or `action.yml` change; it re-vendors the latest Dailybot skill (3.25.6).
 
 | Repository | Role | Visibility | Released tag the site pins | Where the site makes the claim | Consumed by this repo as |
 |------------|------|------------|----------------------------|--------------------------------|--------------------------|
@@ -83,7 +84,7 @@ volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` 
 | ai-diff-reviewer | Required local review: reviews a change set locally and in CI; every Final Review runs it | Public | `v3.4.4` | `/kit/ai-diff-reviewer`, `/init.md` | Vendored skill (auto-refreshed on every site release) and the CI self-review action |
 | agent-skill | Addon (dailybot): progress reports, check-ins, chat and more | Public | `v3.25.6` | `/kit/dailybot` | Vendored `dailybot` skill (auto-refreshed on every site release); **also owned by the Dailybot hub** |
 | cli | Consumer: the Dailybot CLI | Public | auto-release on merge | — | Reference production consumer of the full DWP stack (pack, every addon, dck container); **also owned by the Dailybot hub** |
-| devcontainer-kit | Addon (devcontainer): a reproducible dev container per repository, wired to Herdr and the host's accounts | Public | `v1.5.1` | `/kit/devcontainer`, `/init.md` | Documented only |
+| devcontainer-kit | Addon (devcontainer): a reproducible dev container per repository, wired to Herdr and the host's accounts | Public | `v1.5.2` | `/kit/devcontainer`, `/init.md` | Documented only |
 | coding-agents-kit | Addon (agentkit): one `ak` command for every coding agent — accounts, quota, `ak pick`, headless runs | Public | `v1.6.2` | `/kit/agentkit`, `/init.md` | Documented only |
 | deepworkplan-vim | Addon (vim): the terminal editor for plans — plan browser, lanes view, Markdown viewer | Public | `v1.1.4` (the product page, the kit plate, `/init.md` and the installer mirror) | `/init.md`, the kit plate and `/kit/vim` | Documented and served (installer mirror) |
 | herdr-peers | Addon (herdr): ask an agent in another Herdr pane, on any machine, and get one authorized reply | Public | `v2.4.2` | `/kit/herdr`, `/init.md` | Vendored skill `.agents/skills/herdr-peers/` (pinned; moves only with the site's pin) |
@@ -96,7 +97,7 @@ additions arrive in minor versions. herdr-peers `v2.4.2` (CLI verbs, exit
 codes, protocol 1, the `lanes-v1` and `lead-v1` contracts),
 coding-agents-kit `v1.6.2` (the `ak` command surface, interface 1, the JSON
 schemas), deepworkplan-vim `v1.1.4` (installer, addon surface, editor
-commands, `dwpvim.json`, keybindings) and devcontainer-kit `v1.5.1` (the `dck`
+commands, `dwpvim.json`, keybindings) and devcontainer-kit `v1.5.2` (the `dck`
 verbs, flags and exit codes, the `dck.toml`, host-profile and doctor schemas,
 interface 2, the render contract) are released; each 1.0.0 changes no
 behavior from its last 0.x release beyond what its CHANGELOG lists. The pack,
