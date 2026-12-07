@@ -9,6 +9,14 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.99] - 2026-12-07
+
+### Changed
+
+- docs: date the pack v8.1.5 pin move and its conformance run
+- chore: record pack v8.1.5 in skills-lock.json
+- chore: pin pack v8.1.5
+
 ## [5.0.98] - 2026-12-07
 
 ### Changed
@@ -1736,7 +1744,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.98...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.99...HEAD
+[5.0.99]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.99
 [5.0.98]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.98
 [5.0.97]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.97
 [5.0.96]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.96
