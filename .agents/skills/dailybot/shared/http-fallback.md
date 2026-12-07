@@ -93,12 +93,29 @@ curl -s -X POST https://api.dailybot.com/v1/cli/auth/verify-code/ \
   -d '{"email":"user@example.com","code":"123456","organization_uuid":"<org-uuid>"}'
 ```
 
-A `429` on either door is a wait, not a wrong code: `otp_cooldown` (one code
-per email every 30 seconds) or `otp_attempts_exceeded` (5 wrong codes lock the
-email for 15 minutes, even if a new code is requested). Honor `Retry-After` /
-`retry_after`: after the wait, the human may try the same door **once** more
-(the same code, or for `otp_cooldown` one new code). Never re-POST in a loop,
-and never request a new code to get around `otp_attempts_exceeded`.
+A `429` on either door is a wait, not a wrong code. By door and code:
+
+- `request-code` + `otp_cooldown` (one code per email every 30 seconds): show the
+  429 `detail` and `retry_after` to the human; a code was already requested for
+  this email (possibly outside this session) and is still valid — the wait only limits another request-code. Do
+  **not** re-POST request-code; right away, ask the human for the code in the
+  inbox and POST verify-code once. Tell them so: the code in their inbox still
+  works now; `retry_after` only limits requesting another one. Only if they confirm none arrived, honor
+  `Retry-After` / `retry_after`, then one request-code, ask for the **new** inbox
+  code, and one verify.
+- `verify-code` + `otp_cooldown`: show the 429 `detail` and `retry_after` to the
+  human, honor the wait, then one re-POST with the **same body** (the same
+  code, and the same `organization_uuid` when the previous verify had one).
+- `otp_attempts_exceeded` (5 wrong codes lock the email for 15 minutes, even if
+  a new code is requested meanwhile): show the 429 `detail` and `retry_after` to
+  the human first, wait out the lock, then one fresh request-code, ask the human
+  for the **new** inbox code, and verify it (plus the multi-org second verify
+  below, when the account asks for an organization).
+- Never re-POST in a loop, and never request a new code during a wait to get
+  around it.
+- After any of these, continue the round trip above: a multi-org account answers
+  the first verify with `requires_organization_selection`, so the second verify
+  (same code, `organization_uuid`) still follows.
 
 The token is a Bearer credential (`Authorization: Bearer <token>`). The
 Dailybot web app's cookie session and the refresh cookie used by chat-platform
