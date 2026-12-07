@@ -9,6 +9,13 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.98] - 2026-12-07
+
+### Changed
+
+- fix: name coding-agents-kit v1.6.2 among the site's later patches
+- chore: pin coding-agents-kit v1.6.2 and deepworkplan-vim v1.1.4
+
 ## [5.0.97] - 2026-12-07
 
 ### Changed
@@ -1729,7 +1736,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.97...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.98...HEAD
+[5.0.98]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.98
 [5.0.97]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.97
 [5.0.96]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.96
 [5.0.95]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.95
