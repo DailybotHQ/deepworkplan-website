@@ -53,31 +53,31 @@
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/compiler-rs": "0.5.3",
+    "@astrojs/compiler-rs": "0.6.0",
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/mdx": "8.1.6",
-    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/sitemap": "3.7.7",
     "@astrojs/svelte": "9.1.6",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "reveal.js": "^6.0.2",
     "satteri": "0.11.7",
-    "svelte": "5.59.1",
+    "svelte": "5.60.2",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.10",
     "@bruits/satteri-wasm32-wasi": "0.11.7",
     "@lhci/cli": "0.16.1",
-    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/svelte": "5.4.2",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "happy-dom": "21.0.4",
     "npm-check-updates": "23.1.1",
-    "sharp": "0.35.5",
-    "vitest": "5.1.1"
+    "sharp": "0.35.6",
+    "vitest": "5.1.2"
   }
 }
