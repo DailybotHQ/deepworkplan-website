@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Lanzamiento del skill v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Lanzamiento del skill v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (normativo, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering en el lector de especificaciones"
@@ -101,8 +103,8 @@ La versión 8.1.1 es un parche que nace de una auditoría independiente de las s
 
 ## Versión 8.1.6: cierre de huecos de verificación
 
-La versión 8.1.6 cierra huecos de verificación. `ledger.py gate` registra evidencia observada solo para la comprobación que el `gate_intent` de la tarea declara para el criterio, comparada como palabras de shell; cualquier otro comando se rechaza y no se registra nada, y la conformidad falla ante un diario que ya contenga una ejecución así. Un plan v8 nunca se informa como terminado mientras su Final Review siga pendiente: el `done` del paso de siguiente acción lleva el campo aditivo `final_review` (`owed` o `recorded`), y mientras la revisión siga pendiente `loop.sh` ejecuta el agente una vez con un prompt de Final Review y sale con 7 en lugar de informar el plan como completo. Un consumidor que valide esta salida con una copia anterior del esquema `dwp-next-action/v1` debe actualizar esa copia. `materialize` de un contrato v8 exige `analysis_results/HUMAN_NOTE.md`, la petición literal, y la revisión guiada queda definida antes de la materialización. Las afirmaciones de portabilidad indican su nivel de evidencia por agente, y la automatización de lanzamientos instala con la CLI de skills 1.11.0, que rechaza `--force`. La versión 8.1.7 pasa los descriptores de addons a coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 y Dailybot v3.25.7.
+La versión 8.1.6 cierra huecos de verificación. `ledger.py gate` registra evidencia observada solo para la comprobación que el `gate_intent` de la tarea declara para el criterio, comparada como palabras de shell; cualquier otro comando se rechaza y no se registra nada, y la conformidad falla ante un diario que ya contenga una ejecución así. Un plan v8 nunca se informa como terminado mientras su Final Review siga pendiente: el `done` del paso de siguiente acción lleva el campo aditivo `final_review` (`owed` o `recorded`), y mientras la revisión siga pendiente `loop.sh` ejecuta el agente una vez con un prompt de Final Review y sale con 7 en lugar de informar el plan como completo. Un consumidor que valide esta salida con una copia anterior del esquema `dwp-next-action/v1` debe actualizar esa copia. `materialize` de un contrato v8 exige `analysis_results/HUMAN_NOTE.md`, la petición literal, y la revisión guiada queda definida antes de la materialización. Las afirmaciones de portabilidad indican su nivel de evidencia por agente, y la automatización de lanzamientos instala con la CLI de skills 1.11.0, que rechaza `--force`. La versión 8.1.7 pasa los descriptores de addons a coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 y Dailybot v3.25.7. La versión 8.1.8 solo cambia los pines de los descriptores: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 y devcontainer-kit v1.5.3.
 
 La última versión de v7 fue la **7.12.2**.
 
-Versión del skill instalada: **8.1.7**.
+Versión del skill instalada: **8.1.8**.

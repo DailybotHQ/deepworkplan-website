@@ -17,9 +17,9 @@
       "sourceType": "github"
     },
     "deepworkplan": {
-      "commit": "c4e92ebe300002806ea31085e1ac7c637a610967",
-      "computedHash": "b54c2ba67045394d683628509d4ade92a508273ccd148d937b810cba46843c5f",
-      "ref": "v8.1.7",
+      "commit": "eb6488e5374d3739e283f7c5c4ae29bc7a2b672b",
+      "computedHash": "75ecede6dbaa6948d4c68889af8fcbd510845399733f1c17d8f23ab13acce9cc",
+      "ref": "v8.1.8",
       "skillPath": "skills/deepworkplan/SKILL.md",
       "source": "DailybotHQ/deepworkplan-skill",
       "sourceType": "github"

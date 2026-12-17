@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Bản phát hành skill v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Bản phát hành skill v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (chuẩn tắc, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering trong trình đọc đặc tả"
@@ -101,8 +103,8 @@ Bản phát hành 8.1.1 là bản vá từ một đợt kiểm toán độc lậ
 
 ## Bản phát hành 8.1.6: khép lại các lỗ hổng kiểm chứng
 
-Bản phát hành 8.1.6 khép lại các lỗ hổng kiểm chứng. `ledger.py gate` chỉ ghi nhận bằng chứng quan sát được cho phép kiểm tra mà `gate_intent` của tác vụ khai báo cho tiêu chí đó, so sánh theo từng từ của shell; mọi lệnh khác đều bị từ chối và không có gì được ghi nhận, và kiểm tra tuân thủ thất bại với một nhật ký đã chứa lần chạy như vậy. Một kế hoạch v8 không bao giờ được báo là đã xong khi Final Review của nó vẫn còn nợ: `done` của bước hành động tiếp theo mang trường bổ sung `final_review` (`owed` hoặc `recorded`), và khi review vẫn còn nợ, `loop.sh` chạy agent một lần với prompt Final Review rồi thoát với mã 7 thay vì báo kế hoạch đã hoàn tất. Bên tiêu thụ nào xác thực đầu ra này theo một bản sao cũ của schema `dwp-next-action/v1` phải làm mới bản sao đó. `materialize` của một hợp đồng v8 yêu cầu `analysis_results/HUMAN_NOTE.md`, tức yêu cầu nguyên văn, và review có hướng dẫn được định nghĩa trước bước materialize. Các tuyên bố về tính di động nêu rõ mức bằng chứng theo từng agent, và tự động hóa phát hành cài đặt bằng skills CLI 1.11.0, phiên bản từ chối `--force`. Bản phát hành 8.1.7 chuyển các descriptor addon sang coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 và Dailybot v3.25.7.
+Bản phát hành 8.1.6 khép lại các lỗ hổng kiểm chứng. `ledger.py gate` chỉ ghi nhận bằng chứng quan sát được cho phép kiểm tra mà `gate_intent` của tác vụ khai báo cho tiêu chí đó, so sánh theo từng từ của shell; mọi lệnh khác đều bị từ chối và không có gì được ghi nhận, và kiểm tra tuân thủ thất bại với một nhật ký đã chứa lần chạy như vậy. Một kế hoạch v8 không bao giờ được báo là đã xong khi Final Review của nó vẫn còn nợ: `done` của bước hành động tiếp theo mang trường bổ sung `final_review` (`owed` hoặc `recorded`), và khi review vẫn còn nợ, `loop.sh` chạy agent một lần với prompt Final Review rồi thoát với mã 7 thay vì báo kế hoạch đã hoàn tất. Bên tiêu thụ nào xác thực đầu ra này theo một bản sao cũ của schema `dwp-next-action/v1` phải làm mới bản sao đó. `materialize` của một hợp đồng v8 yêu cầu `analysis_results/HUMAN_NOTE.md`, tức yêu cầu nguyên văn, và review có hướng dẫn được định nghĩa trước bước materialize. Các tuyên bố về tính di động nêu rõ mức bằng chứng theo từng agent, và tự động hóa phát hành cài đặt bằng skills CLI 1.11.0, phiên bản từ chối `--force`. Bản phát hành 8.1.7 chuyển các descriptor addon sang coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 và Dailybot v3.25.7. Bản phát hành 8.1.8 chỉ thay đổi các phiên bản được ghim trong descriptor: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 và devcontainer-kit v1.5.3.
 
 Bản phát hành v7 cuối cùng là **7.12.2**.
 
-Bản phát hành skill đã cài đặt: **8.1.7**.
+Bản phát hành skill đã cài đặt: **8.1.8**.

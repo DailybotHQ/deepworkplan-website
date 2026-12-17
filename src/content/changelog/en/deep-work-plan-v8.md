@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Skill release v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill release v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (normative, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering in the specification reader"
@@ -101,8 +103,8 @@ Release 8.1.1 is a patch from an independent audit of the loop surfaces. A v8 pl
 
 ## Release 8.1.6: verification gaps closed
 
-Release 8.1.6 closes verification gaps. `ledger.py gate` records observed evidence only for the check the task's `gate_intent` declares for the criterion, compared as shell words; any other command is refused and nothing is recorded, and conformance fails a journal that already holds such a run. A v8 plan is never reported finished while its Final Review is owed: the next-action step's `done` carries the additive `final_review` field (`owed` or `recorded`), and while the review is still owed `loop.sh` runs the agent once with a Final Review prompt and exits 7 instead of reporting the plan complete. A consumer that validates this output against an earlier copy of the `dwp-next-action/v1` schema must refresh that copy. `materialize` of a v8 contract requires `analysis_results/HUMAN_NOTE.md`, the verbatim request, and the guided review is defined before materialization. The portability claims state their evidence level per agent, and the release automation installs with the skills CLI 1.11.0, which rejects `--force`. Release 8.1.7 moves the addon descriptors to coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 and Dailybot v3.25.7.
+Release 8.1.6 closes verification gaps. `ledger.py gate` records observed evidence only for the check the task's `gate_intent` declares for the criterion, compared as shell words; any other command is refused and nothing is recorded, and conformance fails a journal that already holds such a run. A v8 plan is never reported finished while its Final Review is owed: the next-action step's `done` carries the additive `final_review` field (`owed` or `recorded`), and while the review is still owed `loop.sh` runs the agent once with a Final Review prompt and exits 7 instead of reporting the plan complete. A consumer that validates this output against an earlier copy of the `dwp-next-action/v1` schema must refresh that copy. `materialize` of a v8 contract requires `analysis_results/HUMAN_NOTE.md`, the verbatim request, and the guided review is defined before materialization. The portability claims state their evidence level per agent, and the release automation installs with the skills CLI 1.11.0, which rejects `--force`. Release 8.1.7 moves the addon descriptors to coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 and Dailybot v3.25.7. Release 8.1.8 changes only descriptor pins: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 and devcontainer-kit v1.5.3.
 
 The final v7 release was **7.12.2**.
 
-Installed skill release: **8.1.7**.
+Installed skill release: **8.1.8**.

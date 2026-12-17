@@ -26,9 +26,9 @@ export interface EcosystemPin {
 export const ECOSYSTEM_PINS = {
   pack: {
     repo: 'deepworkplan-skill',
-    tag: 'v8.1.7',
+    tag: 'v8.1.8',
     sha256sums:
-      '9f27367e13c56bb348f5ee6312791a6718707ce13e3739f3ebb54ec674aff2b2',
+      '64021234266f0c38e8781ba2725003d44126b742a94c27e026316cef06f78efa',
     role: 'the Deep Work Plan skill (pack)',
   },
   agentkit: {

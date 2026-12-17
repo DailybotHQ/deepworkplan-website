@@ -2,7 +2,7 @@
   "addons": {
     "agentkit": {
       "enabled": true,
-      "note": "coding-agents-kit v1.7.1 is the adopted release (the site pins it; pack 8.1.7 names 1.7.0); the dck v1.0.1 render in this container still bakes v1.0.1 until it is re-rendered; every ak profile, @default included, is its own account",
+      "note": "coding-agents-kit v1.7.1 is the adopted release (the site and pack 8.1.8 pin it); the dck v1.0.1 render in this container still bakes v1.0.1 until it is re-rendered; every ak profile, @default included, is its own account",
       "version": "v1.7.1"
     },
     "ai-diff-reviewer": {
@@ -18,12 +18,12 @@
     "dependency-upgrade": {
       "enabled": true,
       "note": "in-pack addon: versioned with the vendored deepworkplan pack (addons/dependency-upgrade, /lib-upgrade)",
-      "version": "v8.1.7"
+      "version": "v8.1.8"
     },
     "design-system": {
       "enabled": true,
       "note": "in-pack addon: versioned with the vendored deepworkplan pack (addons/design-system, docs/DESIGN.md)",
-      "version": "v8.1.7"
+      "version": "v8.1.8"
     },
     "devcontainer": {
       "enabled": true,

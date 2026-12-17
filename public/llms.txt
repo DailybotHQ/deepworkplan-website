@@ -62,7 +62,7 @@ The supported prior generation, Deep Work Plan v7 (pack `v7.12.2`), keeps the pl
 
 ## Ecosystem (v8)
 
-The methodology works alone; addons only amplify it. The pack 8.1.7 descriptors pin herdr-peers 2.4.2, coding-agents-kit 1.7.0, devcontainer-kit 1.5.2, deepworkplan-vim 1.1.4, Dailybot 3.25.7, and AI Diff Reviewer 3.4.4. The site pins the same deepworkplan-vim and Dailybot releases and four later releases, ahead of those descriptors: herdr-peers v2.4.3 (the autopilot nudge no longer claims the developer's approval; protocol unchanged), AI Diff Reviewer v3.4.5 (release automation only), coding-agents-kit v1.7.1 (a patch on 1.7.0: the local model kinds request up to 8192 output tokens by default; interface 1) and devcontainer-kit v1.5.3 (its image moves to coding-agents-kit 1.7.1 and herdr-peers 2.4.3; interface 2). The dependency-upgrade and design-system addons have no external pin. Overview: the [kit index](https://deepworkplan.com/kit).
+The methodology works alone; addons only amplify it. The pack 8.1.8 descriptors pin herdr-peers 2.4.3, coding-agents-kit 1.7.1, devcontainer-kit 1.5.3, deepworkplan-vim 1.1.4, Dailybot 3.25.7, and AI Diff Reviewer 3.4.5, exactly the releases the site pins. The dependency-upgrade and design-system addons have no external pin. Overview: the [kit index](https://deepworkplan.com/kit).
 
 ## Developer & Agent Resources
 

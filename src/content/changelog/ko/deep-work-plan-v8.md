@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Skill 릴리스 v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill 릴리스 v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (v8 규범)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "사양 리더의 Loop engineering"
@@ -101,8 +103,8 @@ Deep Work Plan v8은 spec-first 개발, 에이전트 harness로서의 저장소,
 
 ## 릴리스 8.1.6: 검증 공백 해소
 
-릴리스 8.1.6은 검증 공백을 해소합니다. `ledger.py gate`는 작업의 `gate_intent`가 해당 기준에 선언한 검사에 대해서만 관찰된 증거를 기록하며, 비교는 셸 단어 단위로 합니다. 그 밖의 명령은 거부되고 아무것도 기록되지 않으며, 그런 실행을 이미 담고 있는 저널은 적합성 검사에서 실패합니다. v8 계획은 Final Review가 남아 있는 동안 결코 완료로 보고되지 않습니다. next-action 단계의 `done`에는 추가 필드 `final_review`(`owed` 또는 `recorded`)가 들어가며, 리뷰가 남아 있는 동안 `loop.sh`는 계획을 완료로 보고하는 대신 Final Review 프롬프트로 에이전트를 한 번 실행하고 종료 코드 7로 끝납니다. 이 출력을 `dwp-next-action/v1` 스키마의 이전 사본으로 검증하는 소비자는 그 사본을 갱신해야 합니다. v8 계약의 `materialize`에는 요청 원문인 `analysis_results/HUMAN_NOTE.md`가 필요하며, 안내형 리뷰는 materialize 전에 정의됩니다. 이식성 주장은 에이전트별 증거 수준을 밝히고, 릴리스 자동화는 `--force`를 거부하는 skills CLI 1.11.0으로 설치합니다. 릴리스 8.1.7은 애드온 디스크립터를 coding-agents-kit v1.7.0, devcontainer-kit v1.5.2, Dailybot v3.25.7로 옮깁니다.
+릴리스 8.1.6은 검증 공백을 해소합니다. `ledger.py gate`는 작업의 `gate_intent`가 해당 기준에 선언한 검사에 대해서만 관찰된 증거를 기록하며, 비교는 셸 단어 단위로 합니다. 그 밖의 명령은 거부되고 아무것도 기록되지 않으며, 그런 실행을 이미 담고 있는 저널은 적합성 검사에서 실패합니다. v8 계획은 Final Review가 남아 있는 동안 결코 완료로 보고되지 않습니다. next-action 단계의 `done`에는 추가 필드 `final_review`(`owed` 또는 `recorded`)가 들어가며, 리뷰가 남아 있는 동안 `loop.sh`는 계획을 완료로 보고하는 대신 Final Review 프롬프트로 에이전트를 한 번 실행하고 종료 코드 7로 끝납니다. 이 출력을 `dwp-next-action/v1` 스키마의 이전 사본으로 검증하는 소비자는 그 사본을 갱신해야 합니다. v8 계약의 `materialize`에는 요청 원문인 `analysis_results/HUMAN_NOTE.md`가 필요하며, 안내형 리뷰는 materialize 전에 정의됩니다. 이식성 주장은 에이전트별 증거 수준을 밝히고, 릴리스 자동화는 `--force`를 거부하는 skills CLI 1.11.0으로 설치합니다. 릴리스 8.1.7은 애드온 디스크립터를 coding-agents-kit v1.7.0, devcontainer-kit v1.5.2, Dailybot v3.25.7로 옮깁니다. 릴리스 8.1.8은 디스크립터의 고정 버전만 바꿉니다: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1, devcontainer-kit v1.5.3.
 
 v7의 마지막 릴리스는 **7.12.2**였습니다.
 
-설치된 skill 릴리스: **8.1.7**.
+설치된 skill 릴리스: **8.1.8**.

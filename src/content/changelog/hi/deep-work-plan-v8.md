@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Skill रिलीज़ v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill रिलीज़ v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (v8 का मानक दस्तावेज़)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "विशिष्टता रीडर में Loop engineering"
@@ -101,8 +103,8 @@ Deep Work Plan v8 चार विचारों को जोड़ता ह�
 
 ## रिलीज़ 8.1.6: सत्यापन की कमियाँ दूर
 
-रिलीज़ 8.1.6 सत्यापन की कमियाँ दूर करती है। `ledger.py gate` अब देखे गए प्रमाण केवल उस जाँच के लिए दर्ज करता है जिसे task का `gate_intent` उस मानदंड के लिए घोषित करता है, और तुलना shell शब्दों के रूप में होती है; कोई भी दूसरा कमांड अस्वीकार होता है और कुछ भी दर्ज नहीं होता, और जिस journal में पहले से ऐसा run है उस पर conformance विफल होता है। कोई v8 योजना तब तक कभी पूरी नहीं बताई जाती जब तक उसका Final Review बाकी है: next-action चरण के `done` में अतिरिक्त `final_review` फ़ील्ड (`owed` या `recorded`) होता है, और जब तक review बाकी है, `loop.sh` योजना को पूरा बताने के बजाय agent को एक बार Final Review prompt के साथ चलाता है और कोड 7 के साथ बाहर निकलता है। जो consumer इस आउटपुट को `dwp-next-action/v1` schema की किसी पुरानी प्रति से validate करता है, उसे वह प्रति ताज़ा करनी होगी। किसी v8 contract का `materialize` अब `analysis_results/HUMAN_NOTE.md` यानी शब्दशः अनुरोध माँगता है, और guided review materialization से पहले परिभाषित है। portability के दावे हर agent के लिए अपना प्रमाण-स्तर बताते हैं, और release automation skills CLI 1.11.0 से install करता है, जो `--force` अस्वीकार करता है। रिलीज़ 8.1.7 addon descriptors को coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 और Dailybot v3.25.7 पर ले जाती है।
+रिलीज़ 8.1.6 सत्यापन की कमियाँ दूर करती है। `ledger.py gate` अब देखे गए प्रमाण केवल उस जाँच के लिए दर्ज करता है जिसे task का `gate_intent` उस मानदंड के लिए घोषित करता है, और तुलना shell शब्दों के रूप में होती है; कोई भी दूसरा कमांड अस्वीकार होता है और कुछ भी दर्ज नहीं होता, और जिस journal में पहले से ऐसा run है उस पर conformance विफल होता है। कोई v8 योजना तब तक कभी पूरी नहीं बताई जाती जब तक उसका Final Review बाकी है: next-action चरण के `done` में अतिरिक्त `final_review` फ़ील्ड (`owed` या `recorded`) होता है, और जब तक review बाकी है, `loop.sh` योजना को पूरा बताने के बजाय agent को एक बार Final Review prompt के साथ चलाता है और कोड 7 के साथ बाहर निकलता है। जो consumer इस आउटपुट को `dwp-next-action/v1` schema की किसी पुरानी प्रति से validate करता है, उसे वह प्रति ताज़ा करनी होगी। किसी v8 contract का `materialize` अब `analysis_results/HUMAN_NOTE.md` यानी शब्दशः अनुरोध माँगता है, और guided review materialization से पहले परिभाषित है। portability के दावे हर agent के लिए अपना प्रमाण-स्तर बताते हैं, और release automation skills CLI 1.11.0 से install करता है, जो `--force` अस्वीकार करता है। रिलीज़ 8.1.7 addon descriptors को coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 और Dailybot v3.25.7 पर ले जाती है। रिलीज़ 8.1.8 केवल descriptors के पिन बदलती है: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 और devcontainer-kit v1.5.3।
 
 v7 की अंतिम रिलीज़ **7.12.2** थी।
 
-इंस्टॉल किए गए skill की रिलीज़: **8.1.7**.
+इंस्टॉल किए गए skill की रिलीज़: **8.1.8**.

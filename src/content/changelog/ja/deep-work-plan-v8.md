@@ -32,6 +32,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
   - label: "Skill リリース v8.1.7"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill リリース v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md（v8 規範）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "仕様リーダーの Loop engineering"
@@ -101,8 +103,8 @@ Deep Work Plan v8 は、spec-first 開発、エージェント harness として
 
 ## リリース 8.1.6：検証の抜け穴を解消
 
-リリース 8.1.6 は検証の抜け穴を解消します。`ledger.py gate` は、タスクの `gate_intent` がその基準に対して宣言したチェックについてのみ、観測された証拠を記録します（シェルの単語単位で比較）。それ以外のコマンドは拒否され、何も記録されません。そうした実行をすでに含むジャーナルは適合性チェックで不合格になります。v8 の計画は、Final Review が未了のあいだ完了と報告されることはありません。next-action ステップの `done` は追加フィールド `final_review`（`owed` または `recorded`）を持ち、レビューが未了のあいだ、`loop.sh` は計画を完了と報告する代わりに Final Review のプロンプトでエージェントを一度実行し、終了コード 7 で終了します。この出力を `dwp-next-action/v1` スキーマの以前のコピーで検証する利用側は、そのコピーを更新する必要があります。v8 コントラクトの `materialize` には、依頼をそのまま記録した `analysis_results/HUMAN_NOTE.md` が必要になり、ガイド付きレビューは materialize の前に定義されます。移植性の主張はエージェントごとに証拠レベルを明示し、リリース自動化は `--force` を拒否する skills CLI 1.11.0 でインストールします。リリース 8.1.7 はアドオン記述子を coding-agents-kit v1.7.0、devcontainer-kit v1.5.2、Dailybot v3.25.7 に移します。
+リリース 8.1.6 は検証の抜け穴を解消します。`ledger.py gate` は、タスクの `gate_intent` がその基準に対して宣言したチェックについてのみ、観測された証拠を記録します（シェルの単語単位で比較）。それ以外のコマンドは拒否され、何も記録されません。そうした実行をすでに含むジャーナルは適合性チェックで不合格になります。v8 の計画は、Final Review が未了のあいだ完了と報告されることはありません。next-action ステップの `done` は追加フィールド `final_review`（`owed` または `recorded`）を持ち、レビューが未了のあいだ、`loop.sh` は計画を完了と報告する代わりに Final Review のプロンプトでエージェントを一度実行し、終了コード 7 で終了します。この出力を `dwp-next-action/v1` スキーマの以前のコピーで検証する利用側は、そのコピーを更新する必要があります。v8 コントラクトの `materialize` には、依頼をそのまま記録した `analysis_results/HUMAN_NOTE.md` が必要になり、ガイド付きレビューは materialize の前に定義されます。移植性の主張はエージェントごとに証拠レベルを明示し、リリース自動化は `--force` を拒否する skills CLI 1.11.0 でインストールします。リリース 8.1.7 はアドオン記述子を coding-agents-kit v1.7.0、devcontainer-kit v1.5.2、Dailybot v3.25.7 に移します。リリース 8.1.8 が変更するのは記述子のピンだけです：herdr-peers v2.4.3、AI Diff Reviewer v3.4.5、coding-agents-kit v1.7.1、devcontainer-kit v1.5.3。
 
 v7 の最終リリースは **7.12.2** です。
 
-インストール済みスキルのリリースは **8.1.7** です。
+インストール済みスキルのリリースは **8.1.8** です。
