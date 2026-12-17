@@ -33,9 +33,9 @@ export const ECOSYSTEM_PINS = {
   },
   agentkit: {
     repo: 'coding-agents-kit',
-    tag: 'v1.6.2',
+    tag: 'v1.7.1',
     sha256sums:
-      'c0047854b628147d06651635d9122a158f901746d9a113b7f2e9b3aa6f92c5c0',
+      '62a1083f8e1c17b6a92a4e85cd04309fe3f6c67fa418b0d8ff9bc61fe33a1980',
     role: 'agentkit addon (`ak`)',
   },
   herdr: {

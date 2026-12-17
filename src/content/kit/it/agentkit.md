@@ -67,15 +67,15 @@ Il lavoro si sposta solo tra gli account che hai dichiarato per il piano, nel ri
 ## Installazione
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Requisiti: `bash` su macOS o Linux e `python3` 3.9 o successivo; nient’altro. Windows usa `install.ps1`. Fissa `v1.6.2`: `v0.2.0` e `v0.2.1` non sono supportate. Verifica una release con il suo asset `SHA256SUMS`.
+Requisiti: `bash` su macOS o Linux e `python3` 3.9 o successivo; nient’altro. Windows usa `install.ps1`. Fissa `v1.7.1`: `v0.2.0` e `v0.2.1` non sono supportate. Verifica una release con il suo asset `SHA256SUMS`.
 
 | Elemento | Valore |
 |---|---|
-| Prodotto | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, interfaccia 1 |
+| Prodotto | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, interfaccia 1 |
 | Chiave di registro | `agentkit` in `.dwp/config.json` |
 | Trasporto | headless: un `ak run` per delegato in un worktree git dedicato |
 | Fornisce | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ Ogni modifica è additiva; senza i nuovi flag, l’envelope di `ak run`, l’arg
 - Nuovi schemi `sessions-v1`, `fanout-v1` e `run-envelope-v1`; chiavi facoltative `last_known` in `usage-v1` e `class` in `pick-v2`.
 
 Il kit v1.6.2 è una release di manutenzione senza modifiche a runtime.
+
+## Da coding-agents-kit 1.7.0 (interfaccia 1)
+
+Una release minore; l’interfaccia 1 resta invariata.
+
+- **Qwen Code** (`ak qwen`): profili tramite `QWEN_HOME`, `--yolo` come flag di autonomia, `--approval-mode default` con l’opt-out attivo, e `ak install qwen` vincolato all’integrità di npm.
+- **Modelli locali**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` e `qwen-local` indirizzano ogni CLI a un modello servito da LM Studio (l’indirizzo predefinito), Ollama, llama.cpp o vLLM. `LOCAL_LLM_MODEL` indica il modello, che non viene mai presunto, e `LOCAL_LLM_HOST` sposta il server.
+- **Alias dei tipi** (`AGENTKIT_KIND_ALIASES`): nomi propri per qualsiasi tipo, accettati da ogni comando; un alias non nasconde mai un tipo o una CLI.
+- **Omarchy**: `@default` segue l’account in abbonamento che Omarchy ha selezionato per Claude, Codex e Grok, e `ak doctor` mostra una sezione Omarchy; `AGENTKIT_OMARCHY=0` la disattiva. `ak update` salta una CLI che appartiene a un pacchetto della distribuzione invece di installarne una copia che quella di sistema nasconderebbe.
+
+Il kit v1.7.1 è una patch: i tipi per modelli locali richiedono per impostazione predefinita fino a 8192 token di output (`LOCAL_LLM_MAX_TOKENS`, prima 4096), e le skill incluse nel kit passano al pack 8.1.7, a herdr-peers 2.4.3 e ad AI Diff Reviewer 3.4.5. L’interfaccia 1 resta invariata.
 
 ## Autonomia per impostazione predefinita, con un opt-out che prevale sempre
 

@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 跳过已租给他人的账�
 ## 安装
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.6.2`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
+要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.7.1`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.6.2`，接口 1 |
+| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.7.1`，接口 1 |
 | 注册表键 | `.dwp/config.json` 中的 `agentkit` |
 | 传输方式 | 无头：每个被委派者在专用的 git worktree 中执行一次 `ak run` |
 | 提供 | `subagents`、`cancel_children`、`model_routing` |
@@ -112,6 +112,17 @@ ak doctor
 - 新增 schema `sessions-v1`、`fanout-v1` 和 `run-envelope-v1`；`usage-v1` 中的可选键 `last_known` 和 `pick-v2` 中的 `class`。
 
 工具包 v1.6.2 是一个维护版本，没有运行时变更。
+
+## coding-agents-kit 1.7.0 起（接口 1）
+
+这是一个次要版本；接口 1 不变。
+
+- **Qwen Code**（`ak qwen`）：通过 `QWEN_HOME` 管理配置，以 `--yolo` 作为自主标志，退出自主模式时使用 `--approval-mode default`，`ak install qwen` 固定到 npm 完整性校验。
+- **本地模型**：`claude-local`、`codex-local`、`opencode-local`、`pi-local` 和 `qwen-local` 将各个 CLI 指向由 LM Studio（默认地址）、Ollama、llama.cpp 或 vLLM 提供的模型。`LOCAL_LLM_MODEL` 指定模型，绝不擅自假定；`LOCAL_LLM_HOST` 用于更换服务器。
+- **类型别名**（`AGENTKIT_KIND_ALIASES`）：为任意类型起的自定义名称，所有命令都接受；别名绝不会遮蔽某个类型或 CLI。
+- **Omarchy**：`@default` 跟随 Omarchy 为 Claude、Codex 和 Grok 选定的订阅账户，`ak doctor` 会显示 Omarchy 部分；`AGENTKIT_OMARCHY=0` 可将其关闭。`ak update` 会跳过归发行版软件包所有的 CLI，而不是安装一份会被系统版本遮蔽的副本。
+
+工具包 v1.7.1 是一个补丁版本：本地模型类型默认最多请求 8192 个输出 token（`LOCAL_LLM_MAX_TOKENS`，原为 4096），工具包内置的技能升级到技能包 8.1.7、herdr-peers 2.4.3 和 AI Diff Reviewer 3.4.5。接口 1 不变。
 
 ## 默认自主运行，退出选项始终优先
 

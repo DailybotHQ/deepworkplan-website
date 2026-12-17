@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 다른 소유자에게 리스
 ## 설치
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.6.2`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
+요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.7.1`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.6.2`, 인터페이스 1 |
+| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.7.1`, 인터페이스 1 |
 | 레지스트리 키 | `.dwp/config.json`의 `agentkit` |
 | 전송 방식 | 헤드리스: 위임 대상마다 전용 git worktree에서 `ak run` 한 번 |
 | 제공 | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ ak doctor
 - 새 스키마 `sessions-v1`, `fanout-v1`, `run-envelope-v1`; `usage-v1`의 선택 키 `last_known`과 `pick-v2`의 선택 키 `class`.
 
 키트 v1.6.2은 런타임 변경이 없는 유지보수 릴리스입니다.
+
+## coding-agents-kit 1.7.0부터 (인터페이스 1)
+
+마이너 릴리스이며 인터페이스 1은 그대로입니다.
+
+- **Qwen Code**(`ak qwen`): `QWEN_HOME`을 통한 프로필, 자율 플래그로서의 `--yolo`, 옵트아웃 시 `--approval-mode default`, npm 무결성에 고정된 `ak install qwen`.
+- **로컬 모델**: `claude-local`, `codex-local`, `opencode-local`, `pi-local`, `qwen-local`은 각 CLI를 LM Studio(기본 주소), Ollama, llama.cpp 또는 vLLM이 제공하는 모델로 연결합니다. `LOCAL_LLM_MODEL`이 모델을 지정하며 모델은 결코 추정하지 않고, `LOCAL_LLM_HOST`로 서버를 옮깁니다.
+- **종류 별칭**(`AGENTKIT_KIND_ALIASES`): 모든 명령이 받아들이는, 어떤 종류에든 붙이는 나만의 이름입니다. 별칭은 종류나 CLI를 결코 가리지 않습니다.
+- **Omarchy**: `@default`는 Omarchy가 Claude, Codex, Grok용으로 선택한 구독 계정을 따르며, `ak doctor`는 Omarchy 섹션을 보여 줍니다. `AGENTKIT_OMARCHY=0`으로 끌 수 있습니다. `ak update`는 배포판 패키지가 소유한 CLI를 건너뛰며, 시스템 쪽에 가려질 사본을 설치하지 않습니다.
+
+키트 v1.7.1은 패치입니다. 로컬 모델 종류는 기본적으로 최대 8192개의 출력 토큰을 요청하며(`LOCAL_LLM_MAX_TOKENS`, 이전 4096), 키트에 포함된 스킬은 팩 8.1.7, herdr-peers 2.4.3, AI Diff Reviewer 3.4.5로 이동합니다. 인터페이스 1은 그대로입니다.
 
 ## 기본은 자율 실행, 옵트아웃이 항상 우선한다
 

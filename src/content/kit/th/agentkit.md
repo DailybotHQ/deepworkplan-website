@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # ข้ามบัญชี�
 ## การติดตั้ง
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-ข้อกำหนด: `bash` บน macOS หรือ Linux และ `python3` 3.9 ขึ้นไป ไม่ต้องมีอย่างอื่น Windows ใช้ `install.ps1` ให้ตรึงไว้ที่ `v1.6.2` เนื่องจาก `v0.2.0` และ `v0.2.1` ไม่ได้รับการสนับสนุน ตรวจสอบรีลีสด้วย asset `SHA256SUMS` ของรีลีสนั้น
+ข้อกำหนด: `bash` บน macOS หรือ Linux และ `python3` 3.9 ขึ้นไป ไม่ต้องมีอย่างอื่น Windows ใช้ `install.ps1` ให้ตรึงไว้ที่ `v1.7.1` เนื่องจาก `v0.2.0` และ `v0.2.1` ไม่ได้รับการสนับสนุน ตรวจสอบรีลีสด้วย asset `SHA256SUMS` ของรีลีสนั้น
 
 | รายการ | ค่า |
 |---|---|
-| ผลิตภัณฑ์ | `DailybotHQ/coding-agents-kit` แท็ก `v1.6.2` อินเทอร์เฟซ 1 |
+| ผลิตภัณฑ์ | `DailybotHQ/coding-agents-kit` แท็ก `v1.7.1` อินเทอร์เฟซ 1 |
 | คีย์ใน registry | `agentkit` ใน `.dwp/config.json` |
 | ช่องทางการส่ง | headless: `ak run` หนึ่งครั้งต่อผู้รับมอบหมายหนึ่งราย ใน git worktree เฉพาะ |
 | สิ่งที่มอบให้ | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ ak doctor
 - สคีมาใหม่ `sessions-v1`, `fanout-v1` และ `run-envelope-v1`; คีย์ที่เป็นตัวเลือก `last_known` ใน `usage-v1` และ `class` ใน `pick-v2`
 
 ชุดเครื่องมือ v1.6.2 เป็นรุ่นบำรุงรักษาที่ไม่มีการเปลี่ยนแปลงขณะรัน
+
+## ตั้งแต่ coding-agents-kit 1.7.0 (อินเทอร์เฟซ 1)
+
+เป็นรุ่นย่อย อินเทอร์เฟซ 1 ไม่เปลี่ยนแปลง
+
+- **Qwen Code** (`ak qwen`): โปรไฟล์ผ่าน `QWEN_HOME`, `--yolo` เป็นแฟล็กโหมดอัตโนมัติ, `--approval-mode default` เมื่อเลือกไม่ใช้โหมดอัตโนมัติ และ `ak install qwen` ที่ตรึงไว้กับ integrity ของ npm
+- **โมเดลภายในเครื่อง**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` และ `qwen-local` ส่ง CLI แต่ละตัวไปยังโมเดลที่ให้บริการโดย LM Studio (ที่อยู่เริ่มต้น), Ollama, llama.cpp หรือ vLLM `LOCAL_LLM_MODEL` ระบุชื่อโมเดลซึ่งไม่มีการสันนิษฐานเอาเอง และ `LOCAL_LLM_HOST` ใช้ย้ายเซิร์ฟเวอร์
+- **ชื่อแฝงของชนิด** (`AGENTKIT_KIND_ALIASES`): ชื่อของคุณเองสำหรับชนิดใดก็ได้ ซึ่งทุกคำสั่งยอมรับ ชื่อแฝงจะไม่บดบังชนิดหรือ CLI ใด ๆ
+- **Omarchy**: `@default` ใช้บัญชีสมาชิกที่ Omarchy เลือกไว้สำหรับ Claude, Codex และ Grok และ `ak doctor` แสดงส่วนของ Omarchy โดย `AGENTKIT_OMARCHY=0` ใช้ปิดความสามารถนี้ `ak update` จะข้าม CLI ที่เป็นของแพ็กเกจของดิสทริบิวชัน แทนการติดตั้งสำเนาที่ถูกเวอร์ชันของระบบบดบัง
+
+ชุดเครื่องมือ v1.7.1 เป็นแพตช์ ชนิดของโมเดลภายในเครื่องขอโทเค็นเอาต์พุตได้สูงสุด 8192 โดยค่าเริ่มต้น (`LOCAL_LLM_MAX_TOKENS` เดิม 4096) และ skill ที่มากับชุดเครื่องมือย้ายไปใช้แพ็ก 8.1.7, herdr-peers 2.4.3 และ AI Diff Reviewer 3.4.5 อินเทอร์เฟซ 1 ไม่เปลี่ยนแปลง
 
 ## ทำงานอัตโนมัติโดยค่าเริ่มต้น โดยการเลือกไม่ใช้มีผลเหนือกว่าเสมอ
 

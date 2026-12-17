@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # 他者にリースされた�
 ## インストール
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.6.2` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
+要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.7.1` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
 
 | 項目 | 値 |
 |---|---|
-| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.6.2`、インターフェース 1 |
+| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.7.1`、インターフェース 1 |
 | レジストリキー | `.dwp/config.json` 内の `agentkit` |
 | トランスポート | ヘッドレス：委任先ごとに専用の git worktree で `ak run` を一回 |
 | 提供するもの | `subagents`、`cancel_children`、`model_routing` |
@@ -112,6 +112,17 @@ ak doctor
 - 新しいスキーマ `sessions-v1`、`fanout-v1`、`run-envelope-v1`。`usage-v1` の任意キー `last_known` と `pick-v2` の `class`。
 
 キット v1.6.2 は、ランタイムに変更のないメンテナンスリリースです。
+
+## coding-agents-kit 1.7.0 から（インターフェース 1）
+
+マイナーリリースです。インターフェース 1 は変わりません。
+
+- **Qwen Code**（`ak qwen`）：`QWEN_HOME` によるプロファイル、自律フラグとしての `--yolo`、オプトアウト時の `--approval-mode default`、npm の integrity に固定された `ak install qwen`。
+- **ローカルモデル**：`claude-local`、`codex-local`、`opencode-local`、`pi-local`、`qwen-local` は、各 CLI を LM Studio（既定のアドレス）、Ollama、llama.cpp、vLLM が提供するモデルにつなぎます。`LOCAL_LLM_MODEL` がモデルを指定し（推測はしません）、`LOCAL_LLM_HOST` でサーバーを変更できます。
+- **種別エイリアス**（`AGENTKIT_KIND_ALIASES`）：任意の種別に付ける独自の名前で、すべてのコマンドが受け付けます。エイリアスが種別や CLI を覆い隠すことはありません。
+- **Omarchy**：`@default` は Omarchy が Claude、Codex、Grok 向けに選んだサブスクリプションアカウントに従い、`ak doctor` は Omarchy のセクションを表示します。`AGENTKIT_OMARCHY=0` で無効になります。`ak update` は、ディストリビューションのパッケージが所有する CLI について、システム側に隠れてしまうコピーをインストールせずにスキップします。
+
+キット v1.7.1 はパッチです。ローカルモデルの種別は既定で最大 8192 出力トークンを要求し（`LOCAL_LLM_MAX_TOKENS`、従来は 4096）、キットに同梱されるスキルはパック 8.1.7、herdr-peers 2.4.3、AI Diff Reviewer 3.4.5 に移ります。インターフェース 1 は変わりません。
 
 ## デフォルトは自律実行、オプトアウトが常に優先
 

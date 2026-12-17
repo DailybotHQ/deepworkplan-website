@@ -67,15 +67,15 @@ Work moves only among the accounts you declared for the plan, within each vendor
 ## Install
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Requirements: `bash` on macOS or Linux, and `python3` 3.9 or newer; nothing else. Windows uses `install.ps1`. Pin `v1.6.2`: `v0.2.0` and `v0.2.1` are unsupported. Verify a release with its `SHA256SUMS` asset.
+Requirements: `bash` on macOS or Linux, and `python3` 3.9 or newer; nothing else. Windows uses `install.ps1`. Pin `v1.7.1`: `v0.2.0` and `v0.2.1` are unsupported. Verify a release with its `SHA256SUMS` asset.
 
 | Item | Value |
 |---|---|
-| Product | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, interface 1 |
+| Product | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, interface 1 |
 | Registry key | `agentkit` in `.dwp/config.json` |
 | Transport | headless: one `ak run` per delegate in a dedicated git worktree |
 | Provides | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ Every change is additive; without the new flags, the `ak run` envelope, the argv
 - New schemas `sessions-v1`, `fanout-v1` and `run-envelope-v1`; optional keys `last_known` in `usage-v1` and `class` in `pick-v2`.
 
 Kit v1.6.2 is a maintenance release with no runtime change.
+
+## From coding-agents-kit 1.7.0 (interface 1)
+
+A minor release; interface 1 is unchanged.
+
+- **Qwen Code** (`ak qwen`): profiles through `QWEN_HOME`, `--yolo` as its autonomy flag, `--approval-mode default` under the opt-out, and `ak install qwen` pinned to npm integrity.
+- **Local models**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` and `qwen-local` route each CLI to a model served by LM Studio (the default address), Ollama, llama.cpp or vLLM. `LOCAL_LLM_MODEL` names the model, which is never assumed, and `LOCAL_LLM_HOST` moves the server.
+- **Kind aliases** (`AGENTKIT_KIND_ALIASES`): names of your own for any kind, accepted by every command; an alias never shadows a kind or a CLI.
+- **Omarchy**: `@default` follows the subscription account Omarchy selected for Claude, Codex and Grok, and `ak doctor` shows an Omarchy section; `AGENTKIT_OMARCHY=0` turns it off. `ak update` skips a CLI owned by a distribution package instead of installing a copy the system one shadows.
+
+Kit v1.7.1 is a patch: the local model kinds request up to 8192 output tokens by default (`LOCAL_LLM_MAX_TOKENS`, was 4096), and the kit's vendored skills move to pack 8.1.7, herdr-peers 2.4.3 and AI Diff Reviewer 3.4.5. Interface 1 is unchanged.
 
 ## Autonomy by default, with an opt-out that always wins
 
