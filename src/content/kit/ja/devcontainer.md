@@ -23,20 +23,20 @@ Deep Work Plan には4つの柱があります。仕様ファースト、リポ�
 ## インストール
 
 ```bash
-git clone --branch v1.5.2 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-要件：Linux または macOS ホスト上の `bash` 3.2 以降と `python3` 3.11 以降、そしてコンテナコマンド用の Docker と Compose v2。リリースは、その `SHA256SUMS` アセットで検証してください。`v1.5.2` に固定してください。`v0.2.0` はサポート対象外です。
+要件：Linux または macOS ホスト上の `bash` 3.2 以降と `python3` 3.11 以降、そしてコンテナコマンド用の Docker と Compose v2。リリースは、その `SHA256SUMS` アセットで検証してください。`v1.5.3` に固定してください。`v0.2.0` はサポート対象外です。
 
 | 項目 | 値 |
 |---|---|
-| プロダクト | `DailybotHQ/devcontainer-kit`、タグ `v1.5.2`、インターフェース 2 |
+| プロダクト | `DailybotHQ/devcontainer-kit`、タグ `v1.5.3`、インターフェース 2 |
 | レジストリキー | `.dwp/config.json` 内の `devcontainer` |
 | リポジトリごとの設定 | `.devcontainer/dck.toml` |
 | 検出 | `dck doctor --json` |
 
-**`v1.0.0` 以降は安定版です。** 公開インターフェースはセマンティックバージョニングに従い、互換性のない変更は新しいメジャーバージョンでのみ行われます（ファイルについては、新しいインターフェース番号も伴います）。対象は、`dck` の動詞とドキュメント化されたフラグおよび終了コード（`0` 成功、`1` 失敗、`2` 使用法、`3` 設定、`4` 環境、`5` 拒否）、`dck.toml`、ホストプロファイル、`dck doctor --json` のスキーマ（インターフェース 2）、そしてレンダリング契約、すなわち `dck init` が書き込み所有するファイル、それが保持する `dck:managed` マーカーとユーザーブロック、エントリポイントが読み取る環境です。`v0.3.7` からの移行で壊れるものはありません。`dck init` と `dck rebuild` を実行し、イメージに現在の固定バージョンを反映させてください。`v1.5.2` のイメージには Herdr 0.9.5、herdr-peers 2.4.2、coding-agents-kit 1.6.2、DeepWorkPlan Vim 1.1.4 が組み込まれています。
+**`v1.0.0` 以降は安定版です。** 公開インターフェースはセマンティックバージョニングに従い、互換性のない変更は新しいメジャーバージョンでのみ行われます（ファイルについては、新しいインターフェース番号も伴います）。対象は、`dck` の動詞とドキュメント化されたフラグおよび終了コード（`0` 成功、`1` 失敗、`2` 使用法、`3` 設定、`4` 環境、`5` 拒否）、`dck.toml`、ホストプロファイル、`dck doctor --json` のスキーマ（インターフェース 2）、そしてレンダリング契約、すなわち `dck init` が書き込み所有するファイル、それが保持する `dck:managed` マーカーとユーザーブロック、エントリポイントが読み取る環境です。`v0.3.7` からの移行で壊れるものはありません。`dck init` と `dck rebuild` を実行し、イメージに現在の固定バージョンを反映させてください。`v1.5.3` のイメージには Herdr 0.9.5、herdr-peers 2.4.3、coding-agents-kit 1.7.1、DeepWorkPlan Vim 1.1.4 が組み込まれています。
 
 ## レイヤー
 
@@ -151,6 +151,10 @@ copy_keys = true              # default false
 ## devcontainer-kit 1.5.2 から（インターフェース 2）
 
 リリース 1.5.2 はパッチです。イメージは coding-agents-kit 1.6.2、DeepWorkPlan Vim 1.1.4、Dailybot CLI 3.31.4 に移行し、それぞれリリースのダイジェストと照合されます。リポジトリ自身は pack 8.1.5 と AI Diff Reviewer 3.4.4 を使います。インターフェース 2、herdr-peers 2.4.2、Herdr 0.9.5、dck 自身のインターフェースは変わりません。イメージに新しいピンを反映させるには、`dck init` と `dck rebuild` を実行してください。
+
+## devcontainer-kit 1.5.3 から（インターフェース 2）
+
+リリース 1.5.3 はパッチです。イメージは coding-agents-kit 1.7.1 と herdr-peers 2.4.3 に移行し、それぞれリリースのダイジェストと照合されます。リポジトリ自身は pack 8.1.7 と AI Diff Reviewer 3.4.5 を使います。`agents` レイヤーはこれまでどおり coding-agents-kit をインストールし、新しい `qwen` や `*-local` の種別は提供しません。インターフェース 2、Herdr 0.9.5、DeepWorkPlan Vim 1.1.4、Dailybot CLI のピン、dck 自身のインターフェースは変わりません。イメージに新しいピンを反映させるには、`dck init` と `dck rebuild` を実行してください。
 
 ## セキュリティのデフォルト
 

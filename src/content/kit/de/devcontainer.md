@@ -23,20 +23,20 @@ Deep Work Plan hat vier Säulen: Spec-first, das Repository ist das Harness, Loo
 ## Installation
 
 ```bash
-git clone --branch v1.5.2 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Voraussetzungen: `bash` 3.2 oder neuer und `python3` 3.11 oder neuer auf einem Linux- oder macOS-Host sowie Docker mit Compose v2 für die Container-Befehle. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets. Fixieren Sie `v1.5.2`: `v0.2.0` wird nicht unterstützt.
+Voraussetzungen: `bash` 3.2 oder neuer und `python3` 3.11 oder neuer auf einem Linux- oder macOS-Host sowie Docker mit Compose v2 für die Container-Befehle. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets. Fixieren Sie `v1.5.3`: `v0.2.0` wird nicht unterstützt.
 
 | Element | Wert |
 |---|---|
-| Produkt | `DailybotHQ/devcontainer-kit`, Tag `v1.5.2`, Schnittstelle 2 |
+| Produkt | `DailybotHQ/devcontainer-kit`, Tag `v1.5.3`, Schnittstelle 2 |
 | Registry-Schlüssel | `devcontainer` in `.dwp/config.json` |
 | Konfiguration pro Repository | `.devcontainer/dck.toml` |
 | Erkennung | `dck doctor --json` |
 
-**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.5.2` enthält Herdr 0.9.5, herdr-peers 2.4.2, coding-agents-kit 1.6.2 und DeepWorkPlan Vim 1.1.4.
+**Stabil seit `v1.0.0`.** Die öffentliche Schnittstelle folgt semantischer Versionierung und ändert sich inkompatibel nur in einer neuen Major-Version (und bei den Dateien mit einer neuen Schnittstellennummer): die `dck`-Verben mit ihren dokumentierten Flags und Exit-Codes (`0` ok, `1` fehlgeschlagen, `2` Aufruf, `3` Konfiguration, `4` Umgebung, `5` abgelehnt), die Schemas von `dck.toml`, Host-Profil und `dck doctor --json` (Schnittstelle 2) sowie der Render-Vertrag — die Dateien, die `dck init` schreibt und verwaltet, die `dck:managed`-Markierungen und Benutzerblöcke, die es bewahrt, und die Umgebung, die der Entrypoint liest. Ab `v0.3.7` bricht nichts: Führen Sie `dck init` und `dck rebuild` aus, damit das Image die aktuellen fixierten Versionen enthält. Das Image von `v1.5.3` enthält Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1 und DeepWorkPlan Vim 1.1.4.
 
 ## Layer
 
@@ -151,6 +151,10 @@ Release 1.5.1 ist ein Patch: Die Schicht `dailybot` wechselt zur Dailybot CLI 3.
 ## Ab devcontainer-kit 1.5.2 (Schnittstelle 2)
 
 Release 1.5.2 ist ein Patch: Das Image wechselt zu coding-agents-kit 1.6.2, DeepWorkPlan Vim 1.1.4 und der Dailybot-CLI 3.31.4, jeweils gegen den Digest ihres Releases geprüft, und das Repository nutzt selbst Pack 8.1.5 und AI Diff Reviewer 3.4.4. Schnittstelle 2, herdr-peers 2.4.2, Herdr 0.9.5 und die eigene Oberfläche von dck bleiben unverändert. Führen Sie `dck init` und `dck rebuild` aus, damit das Image die neuen fixierten Versionen enthält.
+
+## Ab devcontainer-kit 1.5.3 (Schnittstelle 2)
+
+Release 1.5.3 ist ein Patch: Das Image wechselt zu coding-agents-kit 1.7.1 und herdr-peers 2.4.3, jeweils gegen den Digest ihres Releases geprüft, und das Repository nutzt selbst Pack 8.1.7 und AI Diff Reviewer 3.4.5. Die `agents`-Schicht installiert coding-agents-kit wie bisher und stellt dessen neue Kinds `qwen` und `*-local` nicht bereit. Schnittstelle 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, die fixierte Dailybot-CLI-Version und die eigene Oberfläche von dck bleiben unverändert. Führen Sie `dck init` und `dck rebuild` aus, damit das Image die neuen fixierten Versionen enthält.
 
 ## Sicherheitsvorgaben
 
