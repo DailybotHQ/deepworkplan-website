@@ -127,6 +127,24 @@ describe('public install surfaces', { timeout: SCAN_TIMEOUT }, () => {
       `owner/repo@tag pins the skills CLI ignores:\n${ignored.join('\n')}`
     ).toEqual([]);
   });
+
+  it('never pass --force to skills add', () => {
+    // The skills CLI 1.11.0 (what an unpinned `npx skills` resolves to)
+    // rejects `--force` on `add` with SKILLS_UNKNOWN_OPTION and overwrites an
+    // existing install by default, so a public line that passes it is broken.
+    const forced: string[] = [];
+    const force = /skills(?:@[\w.-]+)? add [^\n`'"\\|]*?--force\b/g;
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8');
+      for (const match of text.matchAll(force)) {
+        forced.push(`${relative(ROOT, file)}: ${match[0]}`);
+      }
+    }
+    expect(
+      forced,
+      `skills add lines that pass --force:\n${forced.join('\n')}`
+    ).toEqual([]);
+  });
 });
 
 describe('LLM guidance files', () => {
