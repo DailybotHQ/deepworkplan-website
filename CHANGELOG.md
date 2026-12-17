@@ -9,6 +9,13 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.101] - 2026-12-17
+
+### Changed
+
+- chore: dogfood vendored skills to dailybot v3.25.7, ai-diff-reviewer v3.4.5
+- fix: install release skills without --force on skills CLI 1.11.0
+
 ## [5.0.100] - 2026-12-07
 
 ### Changed
@@ -1752,7 +1759,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.100...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.101...HEAD
+[5.0.101]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.101
 [5.0.100]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.100
 [5.0.99]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.99
 [5.0.98]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.98
