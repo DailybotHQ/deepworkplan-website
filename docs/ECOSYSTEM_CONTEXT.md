@@ -107,7 +107,7 @@ volume; `v1.4.3` moves the image to Herdr 0.9.5 and herdr-peers 2.2.1; `v1.4.4` 
 The products move from 0.x to **1.0.0** once their public interface is stable:
 from then on an incompatible change ships only in a new major version, and
 additions arrive in minor versions. herdr-peers `v2.4.3` (CLI verbs, exit
-codes, protocol 1, the `lanes-v1` and `lead-v1` contracts),
+codes, protocol 2, the `lanes-v1` and `lead-v1` contracts),
 coding-agents-kit `v1.7.1` (the `ak` command surface, interface 1, the JSON
 schemas), deepworkplan-vim `v1.1.4` (installer, addon surface, editor
 commands, `dwpvim.json`, keybindings) and devcontainer-kit `v1.5.3` (the `dck`
