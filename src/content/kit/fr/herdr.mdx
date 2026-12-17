@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) place des agents de code dans des panneaux, sur votre machine et sur les machines qu’il atteint via SSH. Cet addon permet à un Deep Work Plan d’utiliser ces agents comme **pairs** : un plan peut confier une tâche délimitée à un agent situé dans un autre panneau, recevoir exactement une réponse autorisée et conserver une trace de l’échange.
 
-C’est un addon facultatif de **DWP v8** (pack `v8.1.5`). La méthodologie fonctionne de la même manière sans lui : si l’addon est absent ou désactivé, chaque tâche s’exécute dans la session courante, exactement comme avant.
+C’est un addon facultatif de **DWP v8** (pack `v8.1.7`). La méthodologie fonctionne de la même manière sans lui : si l’addon est absent ou désactivé, chaque tâche s’exécute dans la session courante, exactement comme avant.
 
 Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dépôt est le harness, le loop engineering et l’efficacité mesurée. Les addons et les intégrations peuvent étendre le harness et la boucle ; la méthodologie fonctionne seule.
 
@@ -20,11 +20,11 @@ Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dép�
 
 ## Ce qu’il intègre
 
-L’addon est un intégrateur léger. Le travail est effectué par **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, une skill autonome sous licence MIT, épinglée à **`v2.4.2`**, utile même sans Deep Work Plan. Elle définit ce que Herdr laisse lui-même ouvert : qui peut répondre, comment la réponse retrouve son chemin d’une machine à l’autre, comment deux agents évitent de se répondre indéfiniment, et où se trouve la trace de « j’ai demandé, il a répondu ».
+L’addon est un intégrateur léger. Le travail est effectué par **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, une skill autonome sous licence MIT, épinglée à **`v2.4.3`**, utile même sans Deep Work Plan. Elle définit ce que Herdr laisse lui-même ouvert : qui peut répondre, comment la réponse retrouve son chemin d’une machine à l’autre, comment deux agents évitent de se répondre indéfiniment, et où se trouve la trace de « j’ai demandé, il a répondu ».
 
 | Élément | Valeur |
 |---|---|
-| Produit | `DailybotHQ/herdr-peers`, tag `v2.4.2`, protocole 2 |
+| Produit | `DailybotHQ/herdr-peers`, tag `v2.4.3`, protocole 2 |
 | Clé de registre | `herdr` dans `.dwp/config.json` |
 | Transport | interactif : un pair dans un panneau Herdr |
 | Fournit | `subagents`, `cancel_children` |
@@ -37,7 +37,7 @@ L’addon est un intégrateur léger. Le travail est effectué par **[herdr-peer
 Installez herdr-peers ainsi que la skill officielle de Herdr, dont il dépend. Chaque machine dont les agents doivent répondre a également besoin de la skill.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
@@ -143,6 +143,8 @@ La version v2.2.1 conserve le protocole 2 sans changement du format des messages
 La version v2.3.0 conserve le protocole 2. `herdr-peers autopilot start … --resume` consigne dans un fichier privé le démarrage fait par l’humain (ses options et les paramètres du helper), et `herdr-peers autopilot resume` relance le même autopilot lorsqu’il n’est pas en cours d’exécution, si bien qu’une ligne dans un fichier de démarrage du shell le ramène après un redémarrage de la machine ou de Herdr. `resume` ne prend aucune option et ne réécrit jamais l’enregistrement ; `autopilot stop`, ou un `start` ultérieur sans `--resume`, l’oublie. herdr-peers n’installe aucun élément d’ouverture de session. L’épinglage de la skill officielle de Herdr passe à `v0.9.5`.
 
 La version v2.4.0 conserve le protocole 2 ; tout champ nouveau est additif. Avec coding-agents-kit 1.6.0 ou ultérieur, dont `ak ps --json` répond `sessions-v1`, chaque agent lancé via `ak` porte son compte sur la carte : `herdr-peers fleet` l’affiche et `fleet ui` montre la part d’utilisation restante, signale les lectures basses et critiques et liste sous Attention une lecture critique toute récente. Les noms de profils ne quittent jamais leur machine, et sans le kit le compte est inconnu plutôt qu’illimité. `herdr-peers plans --json` gagne une liste `pending` de plans ouverts ou bloqués modifiés au cours des 14 derniers jours qu’aucun registre de lead ne nomme, et `fleet` et `fleet ui` les affichent ; le balayage est en lecture seule et borné. Deux nouvelles options de démarrage, chacune valant autorisation de l’humain, étendent la boucle : `--handoff` confie le travail d’un agent dont le compte approche de sa limite à un nouvel agent sur un autre compte, via un fichier de passation vérifié dont le contenu n’entre jamais dans un prompt, un enregistrement ou un journal ; `--adopt` demande à l’unique agent inactif d’un plan en attente approuvé et démarré de revendiquer son lead, ou lance un nouvel agent via `ak pick` pour un plan orphelin. Les deux sont plafonnées conjointement avec les revives, et aucun message de pair ne peut demander une passation, une adoption ou un lancement. Les versions v2.4.1 et v2.4.2 ne modifient aucun comportement livré ; elles font passer l’outillage propre du dépôt aux versions du pack et du reviewer de cette vague.
+
+La version v2.4.3 conserve le protocole 2 et tous les formats de message. La relance en prose de l’autopilot, envoyée à un agent qui a terminé son tour en posant une question en prose, ne prétend plus avoir l’approbation du développeur : elle indique qu’elle vient de l’autopilot, n’approuve rien et n’ajoute aucune autorité, et demande à l’agent de laisser en attente, listé à la fin, tout ce qui dépasse la tâche et l’autorité qu’il détient déjà. La nouvelle tentative après une limite d’utilisation poursuit le plan dans l’autorité déjà enregistrée et précise qu’elle n’en ajoute aucune.
 
 ## Notes
 

@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev), kodlama agent'larını hem kendi makinenizde hem de SSH üzerinden eriştiği makinelerde bölmelere yerleştirir. Bu eklenti, bir Deep Work Plan'ın bu agent'ları **eş** (peer) olarak kullanmasını sağlar: bir plan, sınırları belirli bir görevi başka bir bölmedeki bir agent'a devredebilir, tam olarak bir yetkili yanıt alabilir ve bu alışverişin kaydını tutabilir.
 
-Bu, **DWP v8**'nin (pack `v8.1.5`) isteğe bağlı bir eklentisidir. Metodoloji onsuz da aynı şekilde çalışır: eklenti yoksa ya da devre dışıysa, her görev tıpkı önceden olduğu gibi mevcut oturumda çalışır.
+Bu, **DWP v8**'nin (pack `v8.1.7`) isteğe bağlı bir eklentisidir. Metodoloji onsuz da aynı şekilde çalışır: eklenti yoksa ya da devre dışıysa, her görev tıpkı önceden olduğu gibi mevcut oturumda çalışır.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
@@ -20,11 +20,11 @@ Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harne
 
 ## Neyi entegre eder
 
-Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** yapar: **`v2.4.2`** sürümüne sabitlenmiş, Deep Work Plan olmadan da kullanışlı, bağımsız bir MIT skill'i. Herdr'ın kendisinin açık bıraktığı noktaları tanımlar: kimin yanıt verebileceğini, yanıtın makineler arasında geri dönüş yolunu nasıl bulduğunu, iki agent'ın birbirine sonsuza dek yanıt vermekten nasıl kaçındığını ve "sordum, yanıtladı" kaydının nerede tutulduğunu.
+Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** yapar: **`v2.4.3`** sürümüne sabitlenmiş, Deep Work Plan olmadan da kullanışlı, bağımsız bir MIT skill'i. Herdr'ın kendisinin açık bıraktığı noktaları tanımlar: kimin yanıt verebileceğini, yanıtın makineler arasında geri dönüş yolunu nasıl bulduğunu, iki agent'ın birbirine sonsuza dek yanıt vermekten nasıl kaçındığını ve "sordum, yanıtladı" kaydının nerede tutulduğunu.
 
 | Öğe | Değer |
 |---|---|
-| Ürün | `DailybotHQ/herdr-peers`, `v2.4.2` etiketi, protokol 2 |
+| Ürün | `DailybotHQ/herdr-peers`, `v2.4.3` etiketi, protokol 2 |
 | Kayıt defteri anahtarı | `.dwp/config.json` içinde `herdr` |
 | Taşıma | etkileşimli: bir Herdr bölmesindeki eş |
 | Sağladıkları | `subagents`, `cancel_children` |
@@ -37,7 +37,7 @@ Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/Dail
 herdr-peers'ı ve onun bağımlı olduğu Herdr'ın resmî skill'ini kurun. Agent'larının yanıt vermesi gereken her makinede de bu skill bulunmalıdır.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
@@ -143,6 +143,8 @@ v2.2.1, mesaj biçimini değiştirmeden protokol 2'yi korur. coding-agents-kit y
 v2.3.0, protokol 2'yi korur. `herdr-peers autopilot start … --resume`, insanın başlatmasını (seçeneklerini ve yardımcının ayarlarını) özel bir dosyaya kaydeder; `herdr-peers autopilot resume` ise aynı autopilot çalışmıyorsa onu yeniden başlatır. Böylece bir kabuk başlangıç dosyasındaki tek satır, onu bir yeniden başlatmadan veya Herdr yeniden başlatıldıktan sonra geri getirir. `resume` hiçbir seçenek almaz ve kaydı asla yeniden yazmaz; `autopilot stop` veya sonradan `--resume` olmadan yapılan bir `start` kaydı unutturur. herdr-peers hiçbir oturum açma öğesi kurmaz. Resmi Herdr skill'inin sabitlenmiş sürümü `v0.9.5`'e geçer.
 
 v2.4.0, protokol 2'yi korur; her yeni alan eklemelidir. `ak ps --json` komutu `sessions-v1` ile yanıt veren coding-agents-kit 1.6.0 veya sonrasıyla, `ak` üzerinden başlatılan her agent haritada kendi hesabını taşır: `herdr-peers fleet` onu yazdırır, `fleet ui` ise kalan kullanım payını gösterir, düşük ve kritik okumaları işaretler ve yeni bir kritik okumayı Attention altında listeler. Profil adları asla kendi makinelerinden çıkmaz; kit olmadan hesap sınırsız değil, bilinmiyor olarak görünür. `herdr-peers plans --json`, son 14 günde değişmiş ve hiçbir lead kaydının adlandırmadığı açık veya engellenmiş planlardan oluşan bir `pending` listesi kazanır; `fleet` ve `fleet ui` bunları gösterir. Tarama salt okunurdur ve sınırlıdır. Her biri insanın verdiği bir izin olan iki yeni başlatma seçeneği döngüyü genişletir: `--handoff`, hesabı sınırına yaklaşan bir agent'ın işini, içeriği asla bir isteme, kayda veya günlüğe girmeyen denetlenmiş bir devir dosyası aracılığıyla başka bir hesaptaki tek bir yeni agent'a devreder; `--adopt`, onaylanmış ve başlamış bekleyen bir planın tek boşta agent'ından lead'liği üstlenmesini ister ya da sahipsiz kalmış bir plan için `ak pick` üzerinden tek bir yeni agent başlatır. İkisi de revive'larla birlikte ortak sınırlara tabidir ve hiçbir peer mesajı devir, sahiplenme veya başlatma isteyemez. v2.4.1 ve v2.4.2 sürümleri sunulan davranışı değiştirmez; deponun kendi araçlarını dalganın paket ve reviewer sürümlerine taşır.
+
+v2.4.3 sürümü protokol 2’yi ve her mesaj biçimini korur. Autopilot’un, turunu düz metinle soru sorarak bitiren bir agent’a gönderdiği düz metin dürtmesi artık geliştiricinin onayını iddia etmez: autopilot’tan geldiğini, hiçbir şeyi onaylamadığını ve hiçbir yetki eklemediğini söyler ve agent’tan görevin ve zaten sahip olduğu yetkinin ötesine geçen her şeyi beklemede bırakıp sonda listelemesini ister. Kullanım sınırı sonrası yeniden deneme, planı zaten kayıtlı yetki içinde sürdürür ve hiçbir yetki eklemediğini belirtir.
 
 ## Notlar
 

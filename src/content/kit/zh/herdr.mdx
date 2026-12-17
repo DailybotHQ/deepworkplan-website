@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) 把编码代理放进窗格中，既可在你的机器上，也可在它通过 SSH 连接到的机器上。这个附加组件让 Deep Work Plan 把这些代理当作**对等方**来使用：计划可以把一项有边界的任务交给另一个窗格中的代理，接收恰好一条获授权的回复，并保留这次交互的记录。
 
-它是 **DWP v8**（pack `v8.1.5`）的一个可选附加组件。没有它，方法论的运作方式完全相同：附加组件缺失或被禁用时，每项任务都在当前会话中运行，与以往完全一样。
+它是 **DWP v8**（pack `v8.1.7`）的一个可选附加组件。没有它，方法论的运作方式完全相同：附加组件缺失或被禁用时，每项任务都在当前会话中运行，与以往完全一样。
 
 Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loop engineering 和可测量的效率。插件与集成可以扩展 harness 和循环；方法论本身即可独立运作。
 
@@ -20,11 +20,11 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 
 ## 它集成了什么
 
-该附加组件是一个轻量的集成层。实际工作由 **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** 完成，它是一个独立的 MIT 技能，固定在 **`v2.4.2`**，脱离 Deep Work Plan 也能使用。它定义了 Herdr 本身留白的部分：谁可以回答，答复如何跨机器返回，两个代理如何避免无休止地互相回答，以及“我提问、它回答”的记录存放在哪里。
+该附加组件是一个轻量的集成层。实际工作由 **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** 完成，它是一个独立的 MIT 技能，固定在 **`v2.4.3`**，脱离 Deep Work Plan 也能使用。它定义了 Herdr 本身留白的部分：谁可以回答，答复如何跨机器返回，两个代理如何避免无休止地互相回答，以及“我提问、它回答”的记录存放在哪里。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/herdr-peers`，标签 `v2.4.2`，协议 2 |
+| 产品 | `DailybotHQ/herdr-peers`，标签 `v2.4.3`，协议 2 |
 | 注册表键 | `.dwp/config.json` 中的 `herdr` |
 | 传输方式 | 交互式：Herdr 窗格中的一个对等方 |
 | 提供 | `subagents`、`cancel_children` |
@@ -37,7 +37,7 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 安装 herdr-peers 及其所依赖的 Herdr 官方技能。凡是其代理需要作答的机器，也都需要安装该技能。
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.2 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
@@ -143,6 +143,8 @@ v2.2.1 版保持协议 2，消息格式不变。当 coding-agents-kit 缺失或�
 v2.3.0 版保持协议 2。`herdr-peers autopilot start … --resume` 把人类这次的启动（其选项和辅助程序的设置）记录到一个私有文件里，而 `herdr-peers autopilot resume` 会在 autopilot 未运行时重新启动同一个 autopilot，因此在 shell 启动文件里写上一行，就能在重启电脑或重启 Herdr 后把它恢复。`resume` 不接受任何选项，也绝不改写该记录；`autopilot stop`，或之后一次不带 `--resume` 的 `start`，会忘掉它。herdr-peers 不安装任何登录项。官方 Herdr 技能的固定版本移至 `v0.9.5`。
 
 v2.4.0 版保持协议 2；每个新字段都是增量添加的。使用 coding-agents-kit 1.6.0 或更高版本时（其 `ak ps --json` 返回 `sessions-v1`），每个通过 `ak` 启动的 agent 都会在地图上带上其账户：`herdr-peers fleet` 会打印它，`fleet ui` 则显示剩余用量占比，标出 low 和 critical 读数，并把新出现的 critical 读数列在 Attention 之下。配置名称绝不会离开其所在的机器；没有该 kit 时，账户是未知，而不是不限量。`herdr-peers plans --json` 新增一个 `pending` 列表，列出最近 14 天内有过改动、但没有任何 lead 记录指名的未完成或受阻的计划，`fleet` 和 `fleet ui` 会显示它们；该扫描只读且有界。两个新的启动选项扩展了循环，每一个都代表人类的授权：`--handoff` 把账户接近限额的 agent 的工作，移交给另一个账户上的一个新 agent，交接经由一个经过检查的交接文件完成，其内容绝不会进入任何提示、记录或日志；`--adopt` 请一个已批准、已开始的 pending 计划中唯一的空闲 agent 认领其 lead，或者为孤立的计划通过 `ak pick` 启动一个新 agent。两者与 revive 共用同一上限，任何对等方消息都不能请求交接、认领或启动。v2.4.1 和 v2.4.2 版未改变任何已发布的行为；它们把仓库自身的工具升级到本轮发布的技能包和审查器版本。
+
+v2.4.3 版保持协议 2 及所有消息格式不变。autopilot 发给以散文提问结束其回合的 agent 的散文提醒，不再声称已获得开发者的批准：它说明自己来自 autopilot，不批准任何事项，也不增加任何权限，并要求 agent 将超出任务及其已有权限的一切事项保留为待定，并在末尾列出。达到用量上限后的重试在已记录的权限范围内继续执行计划，并说明不增加任何权限。
 
 ## 备注
 

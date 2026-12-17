@@ -28,6 +28,10 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Skill-Release v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Skill-Release v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Skill-Release v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "LOOP_ENGINEERING.md (normativ, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering im Spezifikationsreader"
@@ -95,6 +99,10 @@ Release 8.1.0 ist additiv. Ein Plan läuft nun innerhalb des eigenen Loops eines
 
 Release 8.1.1 ist ein Patch aus einem unabhängigen Audit der Loop-Oberflächen. Ein v8-Plan liest sich nicht mehr als abgeschlossen, solange seine abgesicherte Schließung noch aussteht; `plan_status` und `next_action` teilen sich eine Abschlussprüfung. Ein Festhängen wird nun anhand eines Fortschritts-Fingerabdrucks gemessen, der als additives Feld `progress` von `dwp-next-action/v1` offengelegt wird, sodass Weigerungen und fehlgeschlagene Gate-Läufe nicht mehr als Fortschritt aussehen. Außerhalb von Herdr erhält jeder `loop.sh`-Lauf eine Sitzungsidentität, sodass der nächste Lauf eine Übergabe annehmen kann, und das Leerlauf-Budget des Loops steht standardmäßig auf dem `autonomy.stall_budget` des Plans. Läufe bis zum Abschluss wurden headless mit `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` und Antigravitys `agy -p` verifiziert; ein Lauf der Gemini-CLI wird nicht behauptet, weil sich das Testkonto nicht anmelden konnte. Die Agentenerstellung schreibt die abstrakte Stufe nicht mehr als `model:` eines Agenten, und verify warnt bei einem Agenten, der sie trägt. Der Deskriptor des AI Diff Reviewer wechselt zu v3.4.1. Release 8.1.2 ändert nur den Deskriptor von Dailybot, der mit unveränderter Schnittstelle und 18 Fähigkeiten auf v3.25.2 wechselt. Release 8.1.3 lässt den Schritt für die nächste Aktion in den Needs eines Abschlusses eine Invariante nennen, die nie ausgewertet oder vor dem Start der Aufgabe ausgewertet wurde, und stellt klar, dass die Bereitschaftsprüfung des Schedulers Aufgaben nur ordnet, während authorize und complete die Haltepunkte sind; keine Schnittstellenänderung. Release 8.1.4 zählt jede offene Delegation als eigenen Punkt der noch ausstehenden Schließung und lässt alle Addon-Deskriptoren zu den finalen Releases der Welle wechseln: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 und deepworkplan-vim v1.1.2. 8.1.5 lässt die Addon-Deskriptoren zu den nachfolgenden Patches wechseln: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 und AI Diff Reviewer v3.4.4.
 
+## Release 8.1.6: Verifikationslücken geschlossen
+
+Release 8.1.6 schließt Verifikationslücken. `ledger.py gate` erfasst beobachtete Evidenz nur noch für den Check, den das `gate_intent` der Aufgabe für das Kriterium deklariert, verglichen als Shell-Wörter; jeder andere Befehl wird abgelehnt und nichts wird erfasst, und die Konformitätsprüfung schlägt bei einem Journal fehl, das bereits einen solchen Lauf enthält. Ein v8-Plan wird nie als fertig gemeldet, solange sein Final Review aussteht: Das `done` des Next-Action-Schritts trägt das additive Feld `final_review` (`owed` oder `recorded`), und solange das Review aussteht, startet `loop.sh` den Agenten einmal mit einem Final-Review-Prompt und endet mit Exit-Code 7, statt den Plan als abgeschlossen zu melden. Ein Consumer, der diese Ausgabe gegen eine ältere Kopie des Schemas `dwp-next-action/v1` validiert, muss diese Kopie aktualisieren. `materialize` eines v8-Vertrags verlangt `analysis_results/HUMAN_NOTE.md`, die wörtliche Anfrage, und das geführte Review ist vor der Materialisierung definiert. Die Portabilitätsaussagen nennen ihre Evidenzstufe je Agent, und die Release-Automatisierung installiert mit der skills-CLI 1.11.0, die `--force` ablehnt. Release 8.1.7 hebt die Addon-Deskriptoren auf coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 und Dailybot v3.25.7.
+
 Die letzte v7-Version war **7.12.2**.
 
-Installierte Skill-Version: **8.1.5**.
+Installierte Skill-Version: **8.1.7**.

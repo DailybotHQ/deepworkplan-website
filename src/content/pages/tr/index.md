@@ -103,7 +103,7 @@ Loop engineering, bir planın insan tarafından sürekli sorgulanmadan tamamlanm
 
 
 
-| Sözleşme | Neyi garanti eder | Kaynak (herdr-peers v2.4.2) |
+| Sözleşme | Neyi garanti eder | Kaynak (herdr-peers v2.4.3) |
 | --- | --- | --- |
 | Plan kaydı (`herdr-peers lead claim`) | Döngünün izlediği bir planın, epoch ve halef sırası içeren bir lider kaydı vardır. Yalnızca en yüksek epoch’un sahibi planın lideri olarak hareket eder. | `skills/herdr-peers/protocol.md` §12 |
 | Yalnızca insan başlatır (`herdr-peers autopilot start --loop`) | Daemon’u yalnızca bir insan, kendi sözleriyle başlatır. Hiçbir soru, yanıt veya bildirim onu başlatamaz, durduramaz ya da yaptığı şeyi değiştiremez. | `skills/herdr-peers/autopilot.md` §1 |
@@ -129,16 +129,16 @@ Harness, her akışın başlamadan önce okuması gerekenleri yayımlar: yönlen
 | `create` | 74.998|
 | `execute` | 55.213|
 | `resume` | 32.194|
-| `refine` | 77.038|
+| `refine` | 77.311|
 | `onboard` | 82.074|
 | `status` | 27.335|
-| `verify` | 36.725|
+| `verify` | 36.879|
 
-Birim: dosya sistemi baytı. Yayımlanmış paket üzerinde aşağıdaki komutla ölçülmüştür: `bash tests/efficiency/measure-instruction-load.sh` (deepworkplan-skill v8.1.5).
+Birim: dosya sistemi baytı. Yayımlanmış paket üzerinde aşağıdaki komutla ölçülmüştür: `bash tests/efficiency/measure-instruction-load.sh` (deepworkplan-skill v8.1.7).
 
 Sağlayıcı token’ları, maliyet ve döngü kapanış istatistikleri gösterilmez: henüz hiçbir etiketli kaynak bunları ölçmüyor, bu yüzden satırları yok. Betiğin bayt ÷ 4 token rakamı etiketli bir tahmindir, asla bir ölçüm değildir.
 
-[Değerlendirme kaydını okuyun](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.1.5/docs/EVALUATION.md)
+[Değerlendirme kaydını okuyun](https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.1.7/docs/EVALUATION.md)
 
 ---
 

@@ -51,14 +51,18 @@ EVENT_SCHEMA = 'herdr-peers/plan-event-v1'
 # daemon's own exclusion set is not capped, only what it publishes).
 EXCLUDED_SHOWN = 16
 
+# The daemon cannot know what the developer approved: the nudge asks an agent
+# to go on with its work and grants nothing (docs/SECURITY.md T65).
 NUDGE_TEXT = (
-    '[autopilot] The developer is away and has pre-approved the recommended option for every '
-    'pending decision. Continue autonomously: for each open question, take the option you '
-    'recommended; where you recommended none, choose the one that best fits this repository\'s '
-    'guidelines and the active plan, and record the choice. Do not wait for the developer '
-    'again. If an item truly needs something only the developer can provide (a credential, a '
-    'login, a fact you cannot verify), leave only that item pending, finish everything else, '
-    'and list it at the end.')
+    '[autopilot] Your turn ended with a question and the developer may be away. Continue your '
+    'task: for each open question about how to do the work, take the option you recommended; '
+    'where you recommended none, choose the one that best fits this repository\'s guidelines '
+    'and the active plan, and record the choice. This prompt comes from the autopilot, not '
+    'from the developer: it approves nothing and adds no authority. An action beyond the task '
+    'and the authority you already hold (a change to their shell or system settings or their '
+    'credentials, or a publish, push, message to others or deletion the task does not already '
+    'authorize) stays pending for them. Leave only those items pending, finish everything '
+    'else, and list them at the end.')
 DENIED_TEXT = (
     '[autopilot] Your last request was declined: it offered only options the autopilot never '
     'approves (one that widens your permissions, or a refusal). Continue your task another '
@@ -66,8 +70,9 @@ DENIED_TEXT = (
     'that permission, record it as a blocker and stop.')
 RESUME_TEXT = (
     '[autopilot] Your usage limit may have reset. Continue the pending plan to its end from '
-    'where you stopped, taking the recommended option at every decision. If the limit is '
-    'still in force, stop and wait; you will be asked again later.')
+    'where you stopped, taking the recommended option at every decision within the authority '
+    'already recorded; this prompt adds none. If the limit is still in force, stop and wait; '
+    'you will be asked again later.')
 
 LOOP_TEXT = (
     '[autopilot] Plan %s is not finished and you are its lead. Continue executing it to its '

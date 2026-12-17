@@ -28,6 +28,10 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Skill रिलीज़ v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Skill रिलीज़ v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Skill रिलीज़ v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "LOOP_ENGINEERING.md (v8 का मानक दस्तावेज़)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "विशिष्टता रीडर में Loop engineering"
@@ -95,6 +99,10 @@ Deep Work Plan v8 चार विचारों को जोड़ता ह�
 
 रिलीज़ 8.1.1 loop सतहों के एक स्वतंत्र ऑडिट से निकला patch है। अब कोई v8 योजना तब पूर्ण नहीं दिखती जब उसका guarded closure अभी बाकी हो; `plan_status` और `next_action` एक ही पूर्णता जाँच साझा करते हैं। ठहराव अब एक progress fingerprint से मापा जाता है, जो `dwp-next-action/v1` के अतिरिक्त `progress` field के रूप में उपलब्ध है, इसलिए अस्वीकृतियाँ और विफल gate runs अब प्रगति जैसे नहीं दिखते। Herdr के बाहर हर `loop.sh` run को एक session पहचान मिलती है, ताकि अगला run handoff स्वीकार कर सके, और loop का निष्क्रिय बजट default रूप से योजना के `autonomy.stall_budget` पर रहता है। पूरी होने तक चले headless runs `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` और Antigravity के `agy -p` के साथ सत्यापित किए गए; Gemini CLI run का दावा नहीं किया जाता, क्योंकि परीक्षण खाता sign in नहीं कर सका। Agent authoring अब abstract tier को एजेंट के `model:` के रूप में नहीं लिखता, और verify ऐसा करने वाले एजेंट पर चेतावनी देता है। AI Diff Reviewer descriptor v3.4.1 पर जाता है। रिलीज़ 8.1.2 केवल Dailybot descriptor बदलती है, जो उसी interface और 18 क्षमताओं के साथ v3.25.2 पर जाता है। रिलीज़ 8.1.3 अगली-कार्रवाई चरण से, किसी पूर्णता की ज़रूरतों में, ऐसा invariant बताने को कहती है जिसका कभी मूल्यांकन नहीं हुआ या task शुरू होने से पहले हुआ था, और स्पष्ट करती है कि scheduler की ready जाँच केवल tasks को क्रम देती है, जबकि authorize और complete ही रुकने के बिंदु हैं; कोई interface परिवर्तन नहीं। रिलीज़ 8.1.4 हर खुले delegation को बाकी closure की एक अलग मद के रूप में गिनती है और हर addon descriptor को इस रिलीज़ लहर की अंतिम रिलीज़ पर ले जाती है: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 और deepworkplan-vim v1.1.2। 8.1.5 addon descriptors को बाद के पैच पर ले जाती है: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 और AI Diff Reviewer v3.4.4।
 
+## रिलीज़ 8.1.6: सत्यापन की कमियाँ दूर
+
+रिलीज़ 8.1.6 सत्यापन की कमियाँ दूर करती है। `ledger.py gate` अब देखे गए प्रमाण केवल उस जाँच के लिए दर्ज करता है जिसे task का `gate_intent` उस मानदंड के लिए घोषित करता है, और तुलना shell शब्दों के रूप में होती है; कोई भी दूसरा कमांड अस्वीकार होता है और कुछ भी दर्ज नहीं होता, और जिस journal में पहले से ऐसा run है उस पर conformance विफल होता है। कोई v8 योजना तब तक कभी पूरी नहीं बताई जाती जब तक उसका Final Review बाकी है: next-action चरण के `done` में अतिरिक्त `final_review` फ़ील्ड (`owed` या `recorded`) होता है, और जब तक review बाकी है, `loop.sh` योजना को पूरा बताने के बजाय agent को एक बार Final Review prompt के साथ चलाता है और कोड 7 के साथ बाहर निकलता है। जो consumer इस आउटपुट को `dwp-next-action/v1` schema की किसी पुरानी प्रति से validate करता है, उसे वह प्रति ताज़ा करनी होगी। किसी v8 contract का `materialize` अब `analysis_results/HUMAN_NOTE.md` यानी शब्दशः अनुरोध माँगता है, और guided review materialization से पहले परिभाषित है। portability के दावे हर agent के लिए अपना प्रमाण-स्तर बताते हैं, और release automation skills CLI 1.11.0 से install करता है, जो `--force` अस्वीकार करता है। रिलीज़ 8.1.7 addon descriptors को coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 और Dailybot v3.25.7 पर ले जाती है।
+
 v7 की अंतिम रिलीज़ **7.12.2** थी।
 
-इंस्टॉल किए गए skill की रिलीज़: **8.1.5**.
+इंस्टॉल किए गए skill की रिलीज़: **8.1.7**.
