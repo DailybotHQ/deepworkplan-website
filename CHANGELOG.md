@@ -9,6 +9,12 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.103] - 2026-12-17
+
+### Changed
+
+- chore: bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+
 ## [5.0.102] - 2026-12-17
 
 ### Changed
@@ -1770,7 +1776,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.102...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.103...HEAD
+[5.0.103]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.103
 [5.0.102]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.102
 [5.0.101]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.101
 [5.0.100]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.100
