@@ -9,6 +9,17 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.102] - 2026-12-17
+
+### Changed
+
+- docs: describe herdr-peers v2.4.3 as protocol 2 in the stable interfaces
+- chore: pin pack v8.1.8
+- chore: pin devcontainer-kit v1.5.3
+- chore: pin coding-agents-kit v1.7.1
+- fix: drop --force from public skills install lines for skills CLI 1.11.0
+- chore: pin pack v8.1.7, herdr-peers v2.4.3, AI Diff Reviewer v3.4.5 and Dailybot v3.25.7
+
 ## [5.0.101] - 2026-12-17
 
 ### Changed
@@ -1759,7 +1770,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.101...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.102...HEAD
+[5.0.102]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.102
 [5.0.101]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.101
 [5.0.100]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.100
 [5.0.99]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.99
