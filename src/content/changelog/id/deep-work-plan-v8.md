@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Rilis skill v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Rilis skill v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Rilis skill v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Rilis skill v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (normatif, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering di pembaca spesifikasi"
@@ -95,6 +101,10 @@ Rilis 8.1.0 bersifat aditif. Rencana kini berjalan hingga selesai di dalam loop 
 
 Rilis 8.1.1 adalah patch hasil audit independen atas permukaan loop. Rencana v8 tidak lagi terbaca selesai selama penutupan terjaganya masih terutang; `plan_status` dan `next_action` berbagi satu pemeriksaan penyelesaian. Stall kini diukur dengan sidik jari kemajuan, yang diekspos sebagai field aditif `progress` dari `dwp-next-action/v1`, sehingga penolakan dan run gate yang gagal tidak lagi tampak seperti kemajuan. Di luar Herdr, setiap run `loop.sh` mendapat identitas sesi sehingga run berikutnya dapat menerima handoff, dan anggaran idle loop secara default mengikuti `autonomy.stall_budget` milik rencana. Run headless hingga selesai diverifikasi dengan `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick`, dan `agy -p` milik Antigravity; run Gemini CLI tidak diklaim karena akun uji tidak dapat masuk. Authoring agen tidak lagi menulis tier abstrak sebagai `model:` agen, dan verify memperingatkan agen yang melakukannya. Deskriptor AI Diff Reviewer naik ke v3.4.1. Rilis 8.1.2 hanya mengubah deskriptor Dailybot, yang naik ke v3.25.2 dengan antarmuka yang sama dan 18 kemampuan. Rilis 8.1.3 membuat langkah tindakan berikutnya menyebut, dalam `needs` sebuah penyelesaian, invarian yang tidak pernah dievaluasi atau dievaluasi sebelum tugas dimulai, dan menyatakan bahwa pemeriksaan ready milik scheduler hanya memberi peringkat pada tugas, sedangkan authorize dan complete adalah titik hentinya; tidak ada perubahan antarmuka. Rilis 8.1.4 menghitung setiap delegasi yang masih terbuka sebagai butir tersendiri dari penutupan yang terutang dan menaikkan semua deskriptor addon ke rilis final gelombang ini: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0, dan deepworkplan-vim v1.1.2. 8.1.5 menaikkan deskriptor addon ke patch lanjutan: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6, dan AI Diff Reviewer v3.4.4.
 
+## Rilis 8.1.6: celah verifikasi ditutup
+
+Rilis 8.1.6 menutup celah verifikasi. `ledger.py gate` mencatat bukti teramati hanya untuk pemeriksaan yang dideklarasikan `gate_intent` tugas untuk kriteria tersebut, dibandingkan sebagai kata-kata shell; perintah lain apa pun ditolak dan tidak ada yang dicatat, dan pemeriksaan kesesuaian gagal untuk jurnal yang sudah memuat eksekusi seperti itu. Rencana v8 tidak pernah dilaporkan selesai selama Final Review-nya masih terutang: `done` pada langkah aksi berikutnya membawa field aditif `final_review` (`owed` atau `recorded`), dan selama review itu masih terutang, `loop.sh` menjalankan agen sekali dengan prompt Final Review lalu keluar dengan kode 7 alih-alih melaporkan rencana selesai. Konsumen yang memvalidasi keluaran ini terhadap salinan lama skema `dwp-next-action/v1` harus memperbarui salinan tersebut. `materialize` untuk kontrak v8 mewajibkan `analysis_results/HUMAN_NOTE.md`, yaitu permintaan apa adanya, dan review terpandu didefinisikan sebelum materialisasi. Klaim portabilitas menyatakan tingkat buktinya per agen, dan otomatisasi rilis memasang dengan skills CLI 1.11.0, yang menolak `--force`. Rilis 8.1.7 memindahkan deskriptor addon ke coding-agents-kit v1.7.0, devcontainer-kit v1.5.2, dan Dailybot v3.25.7. Rilis 8.1.8 hanya mengubah pin deskriptor: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1, dan devcontainer-kit v1.5.3.
+
 Rilis v7 terakhir adalah **7.12.2**.
 
-Rilis skill yang terpasang: **8.1.5**.
+Rilis skill yang terpasang: **8.1.8**.

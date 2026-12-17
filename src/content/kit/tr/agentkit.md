@@ -10,7 +10,7 @@ order: 8
 
 Her terminal kodlama agent'ının bir oturumu sürdürmek için kendi bayrakları, ikinci bir hesabı ayrı tutmak için kendi yolu, kendi başsız (headless) modu ve izin istemlerini atlamak için kendi anahtarı vardır. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)**, hepsinin üzerine tek bir komut yüzeyi koyar: `ak <kind> [@profile]`.
 
-Bu eklenti, kiti **DWP v8**'ye (paket `v8.1.5`) **başsız** devretme taşıması olarak entegre eder. İsteğe bağlıdır: o olmadan her görev, tıpkı önceden olduğu gibi mevcut oturumda çalışır. Kitin kendisi, Deep Work Plan olmadan da çalışan bir MIT ürünüdür.
+Bu eklenti, kiti **DWP v8**'ye (paket `v8.1.8`) **başsız** devretme taşıması olarak entegre eder. İsteğe bağlıdır: o olmadan her görev, tıpkı önceden olduğu gibi mevcut oturumda çalışır. Kitin kendisi, Deep Work Plan olmadan da çalışan bir MIT ürünüdür.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # başkalarına kiralanmış he
 ## Kurulum
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Gereksinimler: macOS veya Linux üzerinde `bash` ve `python3` 3.9 veya daha yenisi; başka hiçbir şey. Windows `install.ps1` kullanır. `v1.6.2` sürümüne sabitleyin: `v0.2.0` ve `v0.2.1` desteklenmez. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın.
+Gereksinimler: macOS veya Linux üzerinde `bash` ve `python3` 3.9 veya daha yenisi; başka hiçbir şey. Windows `install.ps1` kullanır. `v1.7.1` sürümüne sabitleyin: `v0.2.0` ve `v0.2.1` desteklenmez. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın.
 
 | Öğe | Değer |
 |---|---|
-| Ürün | `DailybotHQ/coding-agents-kit`, `v1.6.2` etiketi, arayüz 1 |
+| Ürün | `DailybotHQ/coding-agents-kit`, `v1.7.1` etiketi, arayüz 1 |
 | Kayıt defteri anahtarı | `.dwp/config.json` içinde `agentkit` |
 | Taşıma | başsız: her delege için ayrılmış bir git worktree'de bir `ak run` |
 | Sağladıkları | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ Her değişiklik eklemelidir; yeni bayraklar olmadan `ak run` zarfı, her CLI'ı
 - Yeni şemalar `sessions-v1`, `fanout-v1` ve `run-envelope-v1`; `usage-v1` içinde isteğe bağlı `last_known` ve `pick-v2` içinde isteğe bağlı `class` anahtarları.
 
 Kit v1.6.2, çalışma zamanı değişikliği içermeyen bir bakım sürümüdür.
+
+## coding-agents-kit 1.7.0'dan itibaren (arayüz 1)
+
+Bir minor sürüm; arayüz 1 değişmez.
+
+- **Qwen Code** (`ak qwen`): `QWEN_HOME` üzerinden profiller, otonomi bayrağı olarak `--yolo`, opt-out altında `--approval-mode default` ve npm bütünlüğüne sabitlenmiş `ak install qwen`.
+- **Yerel modeller**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` ve `qwen-local`, her CLI’ı LM Studio (varsayılan adres), Ollama, llama.cpp veya vLLM tarafından sunulan bir modele yönlendirir. `LOCAL_LLM_MODEL` modeli adlandırır, model asla varsayılmaz; `LOCAL_LLM_HOST` ise sunucuyu değiştirir.
+- **Tür takma adları** (`AGENTKIT_KIND_ALIASES`): her komutun kabul ettiği, herhangi bir tür için kendi adlarınız; bir takma ad asla bir türü veya CLI’ı gölgelemez.
+- **Omarchy**: `@default`, Omarchy’nin Claude, Codex ve Grok için seçtiği abonelik hesabını izler ve `ak doctor` bir Omarchy bölümü gösterir; `AGENTKIT_OMARCHY=0` bunu kapatır. `ak update`, sistemdekinin gölgeleyeceği bir kopya kurmak yerine bir dağıtım paketine ait CLI’ı atlar.
+
+Kit v1.7.1 bir yamadır: yerel model türleri varsayılan olarak en fazla 8192 çıktı token’ı ister (`LOCAL_LLM_MAX_TOKENS`, önceden 4096) ve kitin içerdiği skill’ler pack 8.1.7, herdr-peers 2.4.3 ve AI Diff Reviewer 3.4.5 sürümlerine geçer. Arayüz 1 değişmez.
 
 ## Varsayılan olarak özerklik, her zaman üstün gelen bir devre dışı bırakma seçeneğiyle
 

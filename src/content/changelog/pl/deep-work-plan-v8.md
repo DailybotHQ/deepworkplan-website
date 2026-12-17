@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Wydanie skilla v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Wydanie skilla v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Wydanie skilla v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Wydanie skilla v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (normatywny, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering w czytniku specyfikacji"
@@ -95,6 +101,10 @@ Wydanie 8.1.0 jest addytywne. Plan wykonuje się teraz do końca wewnątrz włas
 
 Wydanie 8.1.1 to poprawka wynikająca z niezależnego audytu powierzchni pętli. Plan v8 nie odczytuje się już jako ukończony, dopóki jego strzeżone zamknięcie jeszcze nie nastąpiło; `plan_status` i `next_action` korzystają z jednego wspólnego sprawdzenia ukończenia. Utknięcie jest teraz mierzone odciskiem postępu, udostępnianym jako addytywne pole `progress` w `dwp-next-action/v1`, więc odmowy i nieudane przebiegi bramek nie wyglądają już jak postęp. Poza Herdr każdy przebieg `loop.sh` otrzymuje tożsamość sesji, dzięki czemu następny przebieg może przyjąć przekazanie, a budżet bezczynności pętli przyjmuje domyślnie wartość `autonomy.stall_budget` planu. Przebiegi headless do końca zweryfikowano z `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` i `agy -p` w Antigravity; przebiegu z CLI Geminia nie deklaruje się, ponieważ konto testowe nie mogło się zalogować. Tworzenie agentów nie zapisuje już warstwy abstrakcyjnej jako `model:` agenta, a verify ostrzega w przypadku agenta, który ją ma. Deskryptor AI Diff Reviewer przechodzi do v3.4.1. Wydanie 8.1.2 zmienia jedynie deskryptor Dailybot, który przechodzi do v3.25.2 z niezmienionym interfejsem i 18 możliwościami. Wydanie 8.1.3 sprawia, że krok następnej akcji wskazuje w potrzebach ukończenia niezmiennik, którego nigdy nie oceniono lub oceniono przed rozpoczęciem zadania, oraz określa, że sprawdzenie gotowości w harmonogramie jedynie porządkuje zadania, a punktami zatrzymania są authorize i complete; bez zmian interfejsu. Wydanie 8.1.4 liczy każde otwarte delegowanie jako osobną pozycję zaległego zamknięcia i przenosi wszystkie deskryptory addonów do końcowych wydań fali: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 i deepworkplan-vim v1.1.2. 8.1.5 przenosi deskryptory addonów do kolejnych poprawek: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 i AI Diff Reviewer v3.4.4.
 
+## Wydanie 8.1.6: zamknięte luki weryfikacji
+
+Wydanie 8.1.6 zamyka luki weryfikacji. `ledger.py gate` zapisuje zaobserwowane dowody tylko dla sprawdzenia, które `gate_intent` zadania deklaruje dla kryterium, porównywanego jako słowa powłoki; każde inne polecenie jest odrzucane i nic nie zostaje zapisane, a kontrola zgodności nie przechodzi dla dziennika, który zawiera już takie uruchomienie. Plan v8 nigdy nie jest zgłaszany jako ukończony, dopóki jego Final Review pozostaje zaległy: `done` kroku następnej akcji zawiera addytywne pole `final_review` (`owed` lub `recorded`), a dopóki przegląd jest zaległy, `loop.sh` raz uruchamia agenta z promptem Final Review i kończy się kodem 7 zamiast zgłosić ukończenie planu. Konsument, który waliduje to wyjście względem wcześniejszej kopii schematu `dwp-next-action/v1`, musi odświeżyć tę kopię. `materialize` kontraktu v8 wymaga `analysis_results/HUMAN_NOTE.md`, czyli dosłownej prośby, a przegląd prowadzony jest zdefiniowany przed materializacją. Deklaracje przenośności podają poziom dowodów dla każdego agenta, a automatyzacja wydań instaluje pakiet za pomocą skills CLI 1.11.0, które odrzuca `--force`. Wydanie 8.1.7 przenosi deskryptory addonów na coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 i Dailybot v3.25.7. Wydanie 8.1.8 zmienia wyłącznie przypięte wersje w deskryptorach: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 i devcontainer-kit v1.5.3.
+
 Ostatnim wydaniem v7 było **7.12.2**.
 
-Zainstalowane wydanie skilla: **8.1.5**.
+Zainstalowane wydanie skilla: **8.1.8**.

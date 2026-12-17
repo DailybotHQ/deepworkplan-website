@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Skill v8.1.5 sürümü"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Skill v8.1.6 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Skill v8.1.7 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill v8.1.8 sürümü"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (v8 normatif)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Belirtim okuyucusunda Loop engineering"
@@ -95,6 +101,10 @@ Paketin v7.11.0 sağlamlaştırması ve v7.12.x plan kaydı ve bildirim sürüml
 
 8.1.1 sürümü, döngü yüzeylerinin bağımsız bir denetiminden çıkan bir yamadır. Bir v8 planı, korumalı kapanışı hâlâ bekliyorken artık tamamlanmış görünmez; `plan_status` ve `next_action` tek bir tamamlanma denetimini paylaşır. Takılma artık bir ilerleme parmak iziyle ölçülür ve `dwp-next-action/v1` içindeki eklemeli `progress` alanıyla sunulur; böylece retler ve başarısız kapı çalıştırmaları artık ilerleme gibi görünmez. Herdr dışında her `loop.sh` çalıştırması bir oturum kimliği alır; böylece sonraki çalıştırma bir devri kabul edebilir ve döngünün boşta kalma bütçesi varsayılan olarak planın `autonomy.stall_budget` değerini kullanır. Tamamlanana kadar headless çalıştırmalar `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` ve Antigravity'nin `agy -p` aracıyla doğrulandı; test hesabı oturum açamadığı için Gemini CLI çalıştırması iddia edilmez. Ajan yazımı artık soyut katmanı bir ajanın `model:` alanına yazmaz ve verify bunu yapan bir ajan için uyarır. AI Diff Reviewer tanımlayıcısı v3.4.1'e geçer. 8.1.2 sürümü yalnızca Dailybot tanımlayıcısını değiştirir; tanımlayıcı aynı arayüz ve 18 yetenekle v3.25.2'ye geçer. 8.1.3 sürümü, sonraki eylem adımının bir tamamlanmanın ihtiyaçlarında hiç değerlendirilmemiş ya da görev başlamadan önce değerlendirilmiş bir değişmezi adlandırmasını sağlar ve zamanlayıcının hazır denetiminin görevleri yalnızca sıraladığını, durma noktalarının ise authorize ve complete olduğunu belirtir; arayüz değişikliği yoktur. 8.1.4 sürümü, her açık devretmeyi bekleyen kapanışın ayrı bir kalemi olarak sayar ve tüm addon tanımlayıcılarını dalganın son sürümlerine geçirir: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 ve deepworkplan-vim v1.1.2. 8.1.5 sürümü, addon tanımlayıcılarını sonraki yamalara geçirir: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 ve AI Diff Reviewer v3.4.4.
 
+## 8.1.6 sürümü: doğrulama boşlukları kapatıldı
+
+8.1.6 sürümü doğrulama boşluklarını kapatır. `ledger.py gate`, gözlenen kanıtı yalnızca görevin `gate_intent` alanının ölçüt için bildirdiği kontrol için kaydeder ve karşılaştırmayı shell sözcükleri olarak yapar; başka herhangi bir komut reddedilir ve hiçbir şey kaydedilmez, böyle bir çalıştırmayı zaten içeren bir journal ise uygunluk denetiminden geçemez. Bir v8 planı, Final Review’u borçlu kaldığı sürece asla bitmiş olarak bildirilmez: sonraki eylem adımının `done` çıktısı eklemeli `final_review` alanını (`owed` veya `recorded`) taşır ve inceleme hâlâ borçluyken `loop.sh`, planı tamamlanmış olarak bildirmek yerine agent’ı bir kez Final Review istemiyle çalıştırır ve 7 koduyla çıkar. Bu çıktıyı `dwp-next-action/v1` şemasının daha eski bir kopyasına göre doğrulayan bir tüketici o kopyayı yenilemelidir. Bir v8 sözleşmesinin `materialize` adımı, birebir isteği içeren `analysis_results/HUMAN_NOTE.md` dosyasını gerektirir ve rehberli inceleme materyalizasyondan önce tanımlanır. Taşınabilirlik iddiaları her agent için kanıt düzeyini belirtir ve sürüm otomasyonu kurulumu `--force` seçeneğini reddeden skills CLI 1.11.0 ile yapar. 8.1.7 sürümü addon tanımlayıcılarını coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 ve Dailybot v3.25.7 sürümlerine taşır. 8.1.8 sürümü yalnızca tanımlayıcıların sabitlediği sürümleri değiştirir: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 ve devcontainer-kit v1.5.3.
+
 Son v7 sürümü **7.12.2** idi.
 
-Yüklü skill sürümü: **8.1.5**.
+Yüklü skill sürümü: **8.1.8**.

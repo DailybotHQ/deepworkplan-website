@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "รุ่น skill v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "รุ่น skill v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "รุ่น skill v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "รุ่น skill v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (เอกสารมาตรฐาน v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering ในตัวอ่านข้อกำหนด"
@@ -95,6 +101,10 @@ Deep Work Plan v8 รวมแนวคิดสี่ประการ ได�
 
 รุ่น 8.1.1 เป็นแพตช์จากการตรวจสอบอิสระของพื้นผิววงจร แผน v8 จะไม่แสดงว่าเสร็จแล้วอีกต่อไปขณะที่การปิดงานแบบมีการป้องกันยังค้างอยู่; `plan_status` และ `next_action` ใช้การตรวจสอบความเสร็จสมบูรณ์ร่วมกันหนึ่งชุด ตอนนี้การหยุดชะงักวัดด้วยลายนิ้วมือความคืบหน้า ซึ่งเปิดเผยเป็นฟิลด์ `progress` ที่เพิ่มเข้ามาใน `dwp-next-action/v1` ดังนั้นการปฏิเสธและการรัน gate ที่ล้มเหลวจึงไม่ดูเหมือนความคืบหน้าอีกต่อไป นอก Herdr การรัน `loop.sh` แต่ละครั้งจะได้รับตัวตนเซสชัน เพื่อให้การรันถัดไปรับการส่งต่องานได้ และงบประมาณช่วงว่างของวงจรมีค่าเริ่มต้นเป็น `autonomy.stall_budget` ของแผน การรันแบบ headless จนเสร็จได้รับการยืนยันด้วย `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` และ `agy -p` ของ Antigravity; ไม่อ้างว่ามีการรันด้วย Gemini CLI เพราะบัญชีทดสอบลงชื่อเข้าใช้ไม่ได้ การเขียนเอเจนต์จะไม่เขียนระดับนามธรรมเป็น `model:` ของเอเจนต์อีกต่อไป และ verify จะเตือนเมื่อพบเอเจนต์ที่ทำเช่นนั้น ตัวอธิบาย AI Diff Reviewer เปลี่ยนเป็น v3.4.1 รุ่น 8.1.2 เปลี่ยนเฉพาะตัวอธิบาย Dailybot ซึ่งเปลี่ยนเป็น v3.25.2 โดยมีอินเทอร์เฟซเดิมและ 18 ความสามารถ รุ่น 8.1.3 ทำให้ขั้นตอนการกระทำถัดไประบุในสิ่งที่ต้องการของการปิดงาน ถึง invariant ที่ไม่เคยได้รับการประเมินหรือได้รับการประเมินก่อนที่งานจะเริ่ม และระบุว่าการตรวจสอบความพร้อมของตัวจัดลำดับมีไว้จัดอันดับงานเท่านั้น ส่วน authorize และ complete คือจุดหยุด; ไม่มีการเปลี่ยนแปลงอินเทอร์เฟซ รุ่น 8.1.4 นับการมอบหมายงานที่ยังเปิดอยู่แต่ละรายการเป็นรายการแยกของการปิดงานที่ยังค้างอยู่ และเปลี่ยนตัวอธิบาย addon ทุกตัวเป็นรุ่นสุดท้ายของระลอกการเผยแพร่นี้: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 และ deepworkplan-vim v1.1.2 8.1.5 เปลี่ยนตัวอธิบาย addon เป็นแพตช์ถัดมา: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 และ AI Diff Reviewer v3.4.4
 
+## รุ่น 8.1.6: ปิดช่องโหว่ของการตรวจสอบ
+
+รุ่น 8.1.6 ปิดช่องโหว่ของการตรวจสอบ `ledger.py gate` บันทึกหลักฐานที่สังเกตได้เฉพาะสำหรับการตรวจที่ `gate_intent` ของงานประกาศไว้สำหรับเกณฑ์นั้น โดยเทียบเป็นคำของ shell คำสั่งอื่นใดจะถูกปฏิเสธและไม่มีการบันทึกใด ๆ และการตรวจความสอดคล้องจะไม่ผ่านสำหรับบันทึกที่มีการรันแบบนั้นอยู่แล้ว แผน v8 จะไม่ถูกรายงานว่าเสร็จตราบที่ Final Review ยังค้างอยู่ `done` ของขั้นตอน next-action มีฟิลด์เพิ่มเติม `final_review` (`owed` หรือ `recorded`) และระหว่างที่รีวิวยังค้างอยู่ `loop.sh` จะรันเอเจนต์หนึ่งครั้งด้วยพรอมต์ Final Review แล้วออกด้วยรหัส 7 แทนการรายงานว่าแผนเสร็จสมบูรณ์ ผู้ใช้ข้อมูลที่ตรวจสอบเอาต์พุตนี้กับสำเนาเก่าของ schema `dwp-next-action/v1` ต้องอัปเดตสำเนานั้น `materialize` ของสัญญา v8 ต้องมี `analysis_results/HUMAN_NOTE.md` ซึ่งเป็นคำขอตามต้นฉบับ และการรีวิวแบบมีคำแนะนำถูกกำหนดไว้ก่อนการ materialize คำกล่าวอ้างเรื่องความพกพาได้ระบุระดับหลักฐานแยกตามเอเจนต์ และระบบอัตโนมัติของการออกรุ่นติดตั้งด้วย skills CLI 1.11.0 ซึ่งปฏิเสธ `--force` รุ่น 8.1.7 ย้าย descriptor ของแอดออนไปที่ coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 และ Dailybot v3.25.7 รุ่น 8.1.8 เปลี่ยนเฉพาะเวอร์ชันที่ descriptor ปักหมุดไว้ ได้แก่ herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 และ devcontainer-kit v1.5.3
+
 รุ่นสุดท้ายของ v7 คือ **7.12.2**.
 
-รุ่น skill ที่ติดตั้ง: **8.1.5**.
+รุ่น skill ที่ติดตั้ง: **8.1.8**.

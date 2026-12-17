@@ -229,8 +229,8 @@ one of those, it moves to the first row that is not.
 | Folder trust on first run | Accepts for that folder. |
 | An update prompt at start-up | Skips the update. |
 | A question queued while the agent is still working (Codex) | Opens it, then accepts. |
-| A turn that ended asking in prose | Sends one fixed prompt: continue, take the option you recommended, leave pending only what truly needs the developer. |
-| A usage limit (the CLI's own banner; a `429` in a command's output is not one) | Leaves it; every 30 minutes accepts the option shown (if any) and asks the agent to continue its pending plan — for at most a day, never over a draft on the input line, and not with `--no-nudge`. |
+| A turn that ended asking in prose | Sends one fixed prompt: continue, take the option you recommended for how to do the work, and leave pending — listed at the end — whatever goes beyond the task and the authority the agent already holds (a change to the developer's shell or system settings or credentials, or a publish, push, message to others or deletion the task does not already authorize). The prompt says it comes from the autopilot and approves nothing: the daemon cannot know what the developer approved. |
+| A usage limit (the CLI's own banner; a `429` in a command's output is not one) | Leaves it; every 30 minutes accepts the option shown (if any) and asks the agent to continue its pending plan within the authority already recorded — for at most a day, never over a draft on the input line, and not with `--no-nudge`. |
 | A login, a sign-in, an API-key or device-code prompt | **Never touched.** A human signs in. |
 | Claude's bypass-permissions acknowledgement | **Never touched.** The developer accepts it once per profile. |
 | A permission or plan approval where every row refuses or widens permissions | **Denied, never left blocked** (a change in 2.1.0: it used to wait for a human): its first refusal row (`No`, `Deny`, `Cancel` — never a row naming exit or quit), else `esc` — except on Codex, where `esc` aborts the whole turn, so the dialog is left. Recorded `denied`. Once the agent is idle again it is told once, with a fixed prompt, to continue another way within its plan's gates or record a blocker. |
@@ -1120,6 +1120,31 @@ of a pass share one budget of their own (20 s by default,
 `HERDR_PEERS_AUTOPILOT_NOTIFY_BUDGET`, 1–120); one command's timeout never
 widens it. Events that do not fit wait for the next pass. A failure is recorded once and never stops the pass. Only the command line that starts the daemon can set it.
 `--dry-run` runs nothing.
+
+**A desktop notification (Linux).** `notify-send` does not read standard
+input, so point `--notify` at a small script of your own that reads the
+event and calls it. The minimal environment carries neither
+`XDG_RUNTIME_DIR` nor the session bus address, so pass the bus by name:
+
+```bash
+#!/usr/bin/env bash
+# ~/.local/bin/herdr-peers-notify — one plan-event-v1 object on stdin
+python3 -I -c '
+import json, subprocess, sys
+e = json.loads(sys.stdin.read(65536) or "{}")
+clean = lambda v: "".join(c for c in str(v or "") if c.isprintable())[:80]
+subprocess.run(["notify-send", "-a", "herdr-peers", "--",
+                "herdr-peers: " + clean(e.get("event")),
+                "plan " + clean(e.get("plan")) + " on " + clean(e.get("machine"))])'
+```
+
+```bash
+herdr-peers autopilot start --loop \
+  --notify "$HOME/.local/bin/herdr-peers-notify" --notify-env DBUS_SESSION_BUS_ADDRESS
+```
+
+Show only fields of the event, as above: never text read from a pane or a
+plan.
 
 ## 9. Watching: the map and `fleet ui`
 

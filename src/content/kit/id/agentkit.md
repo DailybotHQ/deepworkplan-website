@@ -10,7 +10,7 @@ order: 8
 
 Setiap coding agent terminal memiliki flag sendiri untuk melanjutkan sesi, caranya sendiri untuk memisahkan akun kedua, mode headless-nya sendiri, dan sakelarnya sendiri untuk melewati prompt izin. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** menyatukan semuanya di bawah satu permukaan perintah: `ak <kind> [@profile]`.
 
-Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.1.5`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
+Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.1.8`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
 
 Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harness, loop engineering, dan efisiensi terukur. Addon dan integrasi dapat memperluas harness dan loop; metodologinya tetap berfungsi sendiri.
 
@@ -67,15 +67,15 @@ Pekerjaan hanya berpindah di antara akun yang Anda deklarasikan untuk rencana, d
 ## Instalasi
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.6.2`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
+Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.7.1`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, antarmuka 1 |
+| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, antarmuka 1 |
 | Kunci registri | `agentkit` di `.dwp/config.json` |
 | Transport | headless: satu `ak run` per agen delegasi di dalam worktree git khusus |
 | Menyediakan | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ Setiap perubahan bersifat aditif; tanpa flag baru, envelope `ak run`, argv yang 
 - Skema baru `sessions-v1`, `fanout-v1`, dan `run-envelope-v1`; kunci opsional `last_known` di `usage-v1` dan `class` di `pick-v2`.
 
 Kit v1.6.2 adalah rilis pemeliharaan tanpa perubahan runtime.
+
+## Mulai coding-agents-kit 1.7.0 (antarmuka 1)
+
+Rilis minor; antarmuka 1 tidak berubah.
+
+- **Qwen Code** (`ak qwen`): profil melalui `QWEN_HOME`, `--yolo` sebagai flag otonominya, `--approval-mode default` saat opt-out aktif, dan `ak install qwen` yang dipin ke integritas npm.
+- **Model lokal**: `claude-local`, `codex-local`, `opencode-local`, `pi-local`, dan `qwen-local` mengarahkan setiap CLI ke model yang disajikan oleh LM Studio (alamat bawaan), Ollama, llama.cpp, atau vLLM. `LOCAL_LLM_MODEL` menyebut modelnya, yang tidak pernah diasumsikan, dan `LOCAL_LLM_HOST` memindahkan server.
+- **Alias jenis** (`AGENTKIT_KIND_ALIASES`): nama Anda sendiri untuk jenis apa pun, diterima oleh setiap perintah; alias tidak pernah menutupi jenis atau CLI.
+- **Omarchy**: `@default` mengikuti akun langganan yang dipilih Omarchy untuk Claude, Codex, dan Grok, dan `ak doctor` menampilkan bagian Omarchy; `AGENTKIT_OMARCHY=0` mematikannya. `ak update` melewati CLI milik paket distribusi alih-alih memasang salinan yang tertutupi oleh versi sistem.
+
+Kit v1.7.1 adalah patch: jenis model lokal meminta hingga 8192 token keluaran secara bawaan (`LOCAL_LLM_MAX_TOKENS`, sebelumnya 4096), dan skill yang dibawa kit beralih ke pack 8.1.7, herdr-peers 2.4.3, dan AI Diff Reviewer 3.4.5. Antarmuka 1 tidak berubah.
 
 ## Otonomi secara default, dengan opt-out yang selalu menang
 

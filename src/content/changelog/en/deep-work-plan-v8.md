@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Skill release v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Skill release v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Skill release v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Skill release v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (normative, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering in the specification reader"
@@ -95,6 +101,10 @@ Release 8.1.0 is additive. A plan now runs to done inside one agent's own loop: 
 
 Release 8.1.1 is a patch from an independent audit of the loop surfaces. A v8 plan no longer reads as completed while its guarded closure is still owed; `plan_status` and `next_action` share one completion check. A stall is now measured by a progress fingerprint, exposed as the additive `progress` field of `dwp-next-action/v1`, so refusals and failing gate runs no longer look like progress. Outside Herdr each `loop.sh` run gets a session identity, so the next run can accept a handoff, and the loop's idle budget defaults to the plan's `autonomy.stall_budget`. Headless runs to done were verified with `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` and Antigravity's `agy -p`; a Gemini CLI run is not claimed, because the test account could not sign in. Agent authoring no longer writes the abstract tier as an agent's `model:`, and verify warns about an agent that does. The AI Diff Reviewer descriptor moves to v3.4.1. Release 8.1.2 changes only the Dailybot descriptor, which moves to v3.25.2 with the same interface and 18 capabilities. Release 8.1.3 makes the next-action step name, in a completion's needs, an invariant that was never evaluated or was evaluated before the task started, and states that the scheduler's ready check only ranks tasks while authorize and complete are the stops; no interface changes. Release 8.1.4 counts each open delegation as its own owed closure item and moves every addon descriptor to the wave's final releases: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 and deepworkplan-vim v1.1.2. 8.1.5 moves the addon descriptors to the follow-up patches: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 and AI Diff Reviewer v3.4.4.
 
+## Release 8.1.6: verification gaps closed
+
+Release 8.1.6 closes verification gaps. `ledger.py gate` records observed evidence only for the check the task's `gate_intent` declares for the criterion, compared as shell words; any other command is refused and nothing is recorded, and conformance fails a journal that already holds such a run. A v8 plan is never reported finished while its Final Review is owed: the next-action step's `done` carries the additive `final_review` field (`owed` or `recorded`), and while the review is still owed `loop.sh` runs the agent once with a Final Review prompt and exits 7 instead of reporting the plan complete. A consumer that validates this output against an earlier copy of the `dwp-next-action/v1` schema must refresh that copy. `materialize` of a v8 contract requires `analysis_results/HUMAN_NOTE.md`, the verbatim request, and the guided review is defined before materialization. The portability claims state their evidence level per agent, and the release automation installs with the skills CLI 1.11.0, which rejects `--force`. Release 8.1.7 moves the addon descriptors to coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 and Dailybot v3.25.7. Release 8.1.8 changes only descriptor pins: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 and devcontainer-kit v1.5.3.
+
 The final v7 release was **7.12.2**.
 
-Installed skill release: **8.1.5**.
+Installed skill release: **8.1.8**.

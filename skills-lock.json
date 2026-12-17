@@ -17,17 +17,17 @@
       "sourceType": "github"
     },
     "deepworkplan": {
-      "commit": "ebda4d8b05e382f0518d1c9ece51fdaac1e0695b",
-      "computedHash": "692b1b377061da3ddd0395851502ce60bea6b8cff44730a511b3bba2a0edf134",
-      "ref": "v8.1.5",
+      "commit": "eb6488e5374d3739e283f7c5c4ae29bc7a2b672b",
+      "computedHash": "75ecede6dbaa6948d4c68889af8fcbd510845399733f1c17d8f23ab13acce9cc",
+      "ref": "v8.1.8",
       "skillPath": "skills/deepworkplan/SKILL.md",
       "source": "DailybotHQ/deepworkplan-skill",
       "sourceType": "github"
     },
     "herdr-peers": {
-      "commit": "5d8176145c5c5764ca449f02d9824eb08c1daee9",
-      "computedHash": "f2cbecc1a338d421b1baf0849c112d45cd0d0f6bb9c37e6aeb4a7283f10626de",
-      "ref": "v2.4.2",
+      "commit": "a24e201658a9712db3bf6f8a8c5abe413e96e0b4",
+      "computedHash": "5771c3832068571ad7ac63c9aa757164a7f4a5d38a26c14b87570930d571a66a",
+      "ref": "v2.4.3",
       "skillPath": "skills/herdr-peers/SKILL.md",
       "source": "DailybotHQ/herdr-peers",
       "sourceType": "github"

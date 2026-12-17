@@ -28,6 +28,12 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.4"
   - label: "Bản phát hành skill v8.1.5"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.5"
+  - label: "Bản phát hành skill v8.1.6"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.6"
+  - label: "Bản phát hành skill v8.1.7"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
+  - label: "Bản phát hành skill v8.1.8"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
   - label: "LOOP_ENGINEERING.md (chuẩn tắc, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering trong trình đọc đặc tả"
@@ -95,6 +101,10 @@ Bản phát hành 8.1.0 chỉ bổ sung. Giờ đây một kế hoạch chạy �
 
 Bản phát hành 8.1.1 là bản vá từ một đợt kiểm toán độc lập các bề mặt vòng lặp. Kế hoạch v8 không còn hiển thị là đã hoàn thành khi phần đóng có bảo vệ vẫn còn nợ; `plan_status` và `next_action` dùng chung một phép kiểm tra hoàn thành. Đình trệ giờ được đo bằng một dấu vân tay tiến độ, được cung cấp qua trường bổ sung `progress` của `dwp-next-action/v1`, nên các lần từ chối và các lần chạy cổng thất bại không còn trông như tiến độ. Bên ngoài Herdr, mỗi lần chạy `loop.sh` nhận một danh tính phiên để lần chạy tiếp theo có thể nhận bàn giao, và ngân sách nhàn rỗi của vòng lặp mặc định theo `autonomy.stall_budget` của kế hoạch. Các lần chạy headless đến khi xong đã được xác minh với `claude -p`, `codex exec`, `cursor-agent -p`, `ak run claude --pick` và `agy -p` của Antigravity; không khẳng định lần chạy Gemini CLI nào, vì tài khoản thử nghiệm không đăng nhập được. Việc soạn tác nhân không còn ghi tầng trừu tượng làm `model:` của tác nhân, và verify cảnh báo tác nhân nào làm vậy. Bộ mô tả AI Diff Reviewer chuyển lên v3.4.1. Bản phát hành 8.1.2 chỉ thay đổi bộ mô tả Dailybot, chuyển lên v3.25.2 với cùng giao diện và 18 khả năng. Bản phát hành 8.1.3 khiến bước hành động tiếp theo nêu, trong `needs` của một lần hoàn thành, bất biến nào chưa từng được đánh giá hoặc được đánh giá trước khi tác vụ bắt đầu, và nêu rõ rằng phép kiểm tra sẵn sàng của bộ lập lịch chỉ xếp hạng tác vụ, còn authorize và complete mới là điểm dừng; không có thay đổi giao diện. Bản phát hành 8.1.4 tính mỗi lần ủy quyền còn mở là một mục riêng của phần đóng còn nợ và chuyển mọi bộ mô tả addon lên các bản phát hành cuối cùng của đợt: herdr-peers v2.4.2, coding-agents-kit v1.6.1, devcontainer-kit v1.5.0 và deepworkplan-vim v1.1.2. 8.1.5 chuyển các bộ mô tả addon lên các bản vá tiếp theo: coding-agents-kit v1.6.2, devcontainer-kit v1.5.1, deepworkplan-vim v1.1.4, Dailybot v3.25.6 và AI Diff Reviewer v3.4.4.
 
+## Bản phát hành 8.1.6: khép lại các lỗ hổng kiểm chứng
+
+Bản phát hành 8.1.6 khép lại các lỗ hổng kiểm chứng. `ledger.py gate` chỉ ghi nhận bằng chứng quan sát được cho phép kiểm tra mà `gate_intent` của tác vụ khai báo cho tiêu chí đó, so sánh theo từng từ của shell; mọi lệnh khác đều bị từ chối và không có gì được ghi nhận, và kiểm tra tuân thủ thất bại với một nhật ký đã chứa lần chạy như vậy. Một kế hoạch v8 không bao giờ được báo là đã xong khi Final Review của nó vẫn còn nợ: `done` của bước hành động tiếp theo mang trường bổ sung `final_review` (`owed` hoặc `recorded`), và khi review vẫn còn nợ, `loop.sh` chạy agent một lần với prompt Final Review rồi thoát với mã 7 thay vì báo kế hoạch đã hoàn tất. Bên tiêu thụ nào xác thực đầu ra này theo một bản sao cũ của schema `dwp-next-action/v1` phải làm mới bản sao đó. `materialize` của một hợp đồng v8 yêu cầu `analysis_results/HUMAN_NOTE.md`, tức yêu cầu nguyên văn, và review có hướng dẫn được định nghĩa trước bước materialize. Các tuyên bố về tính di động nêu rõ mức bằng chứng theo từng agent, và tự động hóa phát hành cài đặt bằng skills CLI 1.11.0, phiên bản từ chối `--force`. Bản phát hành 8.1.7 chuyển các descriptor addon sang coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 và Dailybot v3.25.7. Bản phát hành 8.1.8 chỉ thay đổi các phiên bản được ghim trong descriptor: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 và devcontainer-kit v1.5.3.
+
 Bản phát hành v7 cuối cùng là **7.12.2**.
 
-Bản phát hành skill đã cài đặt: **8.1.5**.
+Bản phát hành skill đã cài đặt: **8.1.8**.

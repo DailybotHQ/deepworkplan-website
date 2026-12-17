@@ -10,7 +10,7 @@ order: 8
 
 Mỗi coding agent trên terminal đều có các cờ riêng để tiếp tục một phiên, cách riêng để tách biệt tài khoản thứ hai, chế độ headless riêng và công tắc riêng để bỏ qua các lời nhắc cấp quyền. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** đặt một bề mặt lệnh duy nhất lên tất cả chúng: `ak <kind> [@profile]`.
 
-Addon này tích hợp bộ kit vào **DWP v8** (gói `v8.1.5`) làm phương thức truyền ủy thác **headless**. Addon là tùy chọn: khi không có nó, mọi tác vụ đều chạy trong phiên hiện tại, đúng như trước đây. Bản thân bộ kit là một sản phẩm MIT hoạt động được mà không cần Deep Work Plan.
+Addon này tích hợp bộ kit vào **DWP v8** (gói `v8.1.8`) làm phương thức truyền ủy thác **headless**. Addon là tùy chọn: khi không có nó, mọi tác vụ đều chạy trong phiên hiện tại, đúng như trước đây. Bản thân bộ kit là một sản phẩm MIT hoạt động được mà không cần Deep Work Plan.
 
 Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harness, loop engineering và hiệu quả đo được. Addon và các tích hợp có thể mở rộng harness và vòng lặp; phương pháp vẫn hoạt động độc lập.
 
@@ -67,15 +67,15 @@ Công việc chỉ di chuyển giữa các tài khoản bạn đã khai báo cho
 ## Cài đặt
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Yêu cầu: `bash` trên macOS hoặc Linux, và `python3` 3.9 trở lên; không gì khác. Windows dùng `install.ps1`. Hãy ghim `v1.6.2`: `v0.2.0` và `v0.2.1` không được hỗ trợ. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó.
+Yêu cầu: `bash` trên macOS hoặc Linux, và `python3` 3.9 trở lên; không gì khác. Windows dùng `install.ps1`. Hãy ghim `v1.7.1`: `v0.2.0` và `v0.2.1` không được hỗ trợ. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó.
 
 | Mục | Giá trị |
 |---|---|
-| Sản phẩm | `DailybotHQ/coding-agents-kit`, tag `v1.6.2`, giao diện 1 |
+| Sản phẩm | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, giao diện 1 |
 | Khóa registry | `agentkit` trong `.dwp/config.json` |
 | Phương thức truyền | headless: một `ak run` cho mỗi agent được ủy thác, trong một git worktree riêng |
 | Cung cấp | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ Mọi thay đổi đều chỉ bổ sung; khi không dùng các cờ mới, enve
 - Các schema mới `sessions-v1`, `fanout-v1` và `run-envelope-v1`; các khóa tùy chọn `last_known` trong `usage-v1` và `class` trong `pick-v2`.
 
 Kit v1.6.2 là bản bảo trì, không thay đổi runtime.
+
+## Từ coding-agents-kit 1.7.0 (giao diện 1)
+
+Một bản phát hành minor; giao diện 1 không đổi.
+
+- **Qwen Code** (`ak qwen`): profile qua `QWEN_HOME`, `--yolo` làm cờ tự hành, `--approval-mode default` khi bật opt-out, và `ak install qwen` được ghim theo tính toàn vẹn của npm.
+- **Mô hình cục bộ**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` và `qwen-local` chuyển mỗi CLI tới một mô hình do LM Studio (địa chỉ mặc định), Ollama, llama.cpp hoặc vLLM phục vụ. `LOCAL_LLM_MODEL` chỉ định mô hình, không bao giờ được giả định, và `LOCAL_LLM_HOST` đổi máy chủ.
+- **Bí danh kind** (`AGENTKIT_KIND_ALIASES`): tên riêng của bạn cho bất kỳ kind nào, được mọi lệnh chấp nhận; bí danh không bao giờ che khuất một kind hay một CLI.
+- **Omarchy**: `@default` đi theo tài khoản thuê bao mà Omarchy đã chọn cho Claude, Codex và Grok, và `ak doctor` hiển thị một mục Omarchy; `AGENTKIT_OMARCHY=0` tắt tính năng này. `ak update` bỏ qua một CLI thuộc về gói của bản phân phối thay vì cài một bản sao bị bản của hệ thống che khuất.
+
+Kit v1.7.1 là một bản vá: các kind mô hình cục bộ mặc định yêu cầu tối đa 8192 token đầu ra (`LOCAL_LLM_MAX_TOKENS`, trước đây là 4096), và các skill đi kèm kit chuyển sang pack 8.1.7, herdr-peers 2.4.3 và AI Diff Reviewer 3.4.5. Giao diện 1 không đổi.
 
 ## Tự chủ theo mặc định, với lựa chọn opt-out luôn được ưu tiên
 

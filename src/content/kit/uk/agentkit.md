@@ -10,7 +10,7 @@ order: 8
 
 Кожен термінальний агент для програмування має власні прапорці для продовження сесії, власний спосіб відокремити другий обліковий запис, власний headless-режим і власний перемикач для пропуску запитів дозволів. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** накладає на всіх них одну командну поверхню: `ak <kind> [@profile]`.
 
-Цей аддон інтегрує kit у **DWP v8** (пакет `v8.1.5`) як **headless**-транспорт делегування. Він опційний: без нього кожне завдання виконується в поточній сесії, як і раніше. Сам kit — це продукт за ліцензією MIT, який працює без Deep Work Plan.
+Цей аддон інтегрує kit у **DWP v8** (пакет `v8.1.8`) як **headless**-транспорт делегування. Він опційний: без нього кожне завдання виконується в поточній сесії, як і раніше. Сам kit — це продукт за ліцензією MIT, який працює без Deep Work Plan.
 
 Deep Work Plan має чотири опори: Spec-first; репозиторій — це harness; Loop engineering; виміряна ефективність. Доповнення та інтеграції можуть розширювати harness і цикл; методологія працює й без них.
 
@@ -67,15 +67,15 @@ ak pick codex --owner local:w1:p1 --count 2      # пропустити облі
 ## Встановлення
 
 ```bash
-git clone --branch v1.6.2 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Вимоги: `bash` на macOS або Linux і `python3` 3.9 або новіший; більше нічого. Windows використовує `install.ps1`. Закріпіть `v1.6.2`: `v0.2.0` і `v0.2.1` не підтримуються. Перевірте реліз за його ресурсом `SHA256SUMS`.
+Вимоги: `bash` на macOS або Linux і `python3` 3.9 або новіший; більше нічого. Windows використовує `install.ps1`. Закріпіть `v1.7.1`: `v0.2.0` і `v0.2.1` не підтримуються. Перевірте реліз за його ресурсом `SHA256SUMS`.
 
 | Елемент | Значення |
 |---|---|
-| Продукт | `DailybotHQ/coding-agents-kit`, тег `v1.6.2`, інтерфейс 1 |
+| Продукт | `DailybotHQ/coding-agents-kit`, тег `v1.7.1`, інтерфейс 1 |
 | Ключ реєстру | `agentkit` у `.dwp/config.json` |
 | Транспорт | headless: один `ak run` на делегата в окремому git worktree |
 | Надає | `subagents`, `cancel_children`, `model_routing` |
@@ -112,6 +112,17 @@ ak doctor
 - Нові схеми `sessions-v1`, `fanout-v1` і `run-envelope-v1`; необов’язкові ключі `last_known` у `usage-v1` і `class` у `pick-v2`.
 
 Kit v1.6.2 — це реліз супроводу без змін у рантаймі.
+
+## Починаючи з coding-agents-kit 1.7.0 (інтерфейс 1)
+
+Мінорний реліз; інтерфейс 1 не змінюється.
+
+- **Qwen Code** (`ak qwen`): профілі через `QWEN_HOME`, `--yolo` як прапорець автономії, `--approval-mode default` за відмови від автономії та `ak install qwen` із прив’язкою до цілісності npm.
+- **Локальні моделі**: `claude-local`, `codex-local`, `opencode-local`, `pi-local` і `qwen-local` спрямовують кожен CLI до моделі, яку обслуговує LM Studio (адреса за замовчуванням), Ollama, llama.cpp або vLLM. `LOCAL_LLM_MODEL` задає модель, яка ніколи не припускається, а `LOCAL_LLM_HOST` змінює сервер.
+- **Псевдоніми видів** (`AGENTKIT_KIND_ALIASES`): власні назви для будь-якого виду, які приймає кожна команда; псевдонім ніколи не перекриває вид чи CLI.
+- **Omarchy**: `@default` слідує за обліковим записом підписки, який Omarchy вибрав для Claude, Codex і Grok, а `ak doctor` показує розділ Omarchy; `AGENTKIT_OMARCHY=0` вимикає це. `ak update` пропускає CLI, що належить пакету дистрибутива, замість того щоб встановлювати копію, яку перекриває системна.
+
+Kit v1.7.1 — патч: види для локальних моделей за замовчуванням запитують до 8192 вихідних токенів (`LOCAL_LLM_MAX_TOKENS`, раніше 4096), а вбудовані в kit skills переходять на pack 8.1.7, herdr-peers 2.4.3 і AI Diff Reviewer 3.4.5. Інтерфейс 1 не змінюється.
 
 ## Автономія за замовчуванням із відмовою, яка завжди перемагає
 
