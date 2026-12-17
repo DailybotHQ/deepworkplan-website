@@ -105,7 +105,7 @@ jobs:
         #
         # INTENTIONAL EXCLUSION: `deepworkplan` is NOT refreshed here. The
         # DWP skill in this repo is repo-adapted (onboarded kit + local
-        # wiring); a blind `skills add --force` would overwrite that
+        # wiring); a blind `skills add` would overwrite that
         # adaptation. Update `.agents/skills/deepworkplan/` only via an
         # explicit, reviewed change that re-adapts it to this repository.
         #
@@ -160,8 +160,14 @@ jobs:
             # Two `-y` / `--yes` flags below — both required in a non-TTY
             # environment: `npx --yes` skips the "install the package?"
             # prompt, `skills add ... -y` skips the interactive agent picker.
-            echo "::group::${skill_name}: npx skills add ${repo}@${tag}"
-            npx --yes skills add "${repo}@${tag}" --skill "$skill_name" --force -y
+            # The CLI is pinned: skills 1.11.0 dropped `--force` from `add`
+            # (it now overwrites an existing install by default), and an
+            # unpinned `npx skills` can change behaviour under a release.
+            # The tree-URL source pins the tag; `owner/repo@<ref>` is not
+            # honoured by every CLI version.
+            local source="https://github.com/${repo}/tree/${tag}"
+            echo "::group::${skill_name}: npx skills@1.11.0 add ${source}"
+            npx --yes skills@1.11.0 add "$source" --skill "$skill_name" -y
             echo "::endgroup::"
             # Invariant: what got installed MUST equal what we asked for.
             local vendored
