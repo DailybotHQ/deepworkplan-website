@@ -23,11 +23,11 @@ Traitez la skill comme non fiable tant que vous ne l'avez pas vérifiée. Chaque
 ```bash
 git clone https://github.com/DailybotHQ/deepworkplan-skill.git
 cd deepworkplan-skill
-git checkout v8.1.8
-# Download the checksums for the release you intend to install (current release v8.1.8):
+git checkout v8.2.0
+# Download the checksums for the release you intend to install (current release v8.2.0):
 curl -fsSL -o SHA256SUMS \
-  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.8/SHA256SUMS
-# Expected SHA256SUMS digest: 64021234266f0c38e8781ba2725003d44126b742a94c27e026316cef06f78efa
+  https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.2.0/SHA256SUMS
+# Expected SHA256SUMS digest: 03cc8031b4a0110a1e882abb8ca55a137e9b1380346cb7348553a20d98c240a1
 ./setup.sh --verify        # une sortie non nulle signifie qu'un fichier ne correspond pas — arrêtez
 ```
 

@@ -12,7 +12,7 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 `DailybotHQ/deepworkplan-skill` 安装：
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 当前 8.x 技能包默认使用 v8 契约（`plan-contract/v8`）创建新计划。v7、v6 和 v5 的计划保留其记录的代际；只有通过明确的 `refine` 迁移才会进行迁移。
@@ -59,7 +59,7 @@ onboard 流程向仓库叠加的各项能力。其中七个是可选的，绝非
 - **Design system** —— 一份限定于界面范围的 `DESIGN.md`（位于 `docs/DESIGN.md`，从 `AGENTS.md` 引用），从仓库真实的设计来源推理而来，并为可视化 UI、带样式的 CLI 输出与会话式消息提供配置档，使代理生成契合品牌的界面输出；检测到设计系统时提供该提案是必须的，而安装以明确接受为前提——可视化配置档在检测到时受到强烈推荐，CLI 与会话式配置档在检测到时被推荐且始终先询问。
 - **AI Diff Reviewer** —— 必备的本地审查：接入时安装 [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 与 `.review/extension.md`，且每份 Final Review 的安全审查环节都会运行它；可选的 Flow B 添加一个共享同一扩展的 CI PR 合并门控——明确提供，绝不未经请求安装。
 - **[Herdr](/zh/kit/herdr)** —— 交互式委托：计划把一项有界任务交给另一个 Herdr 窗格中的编码代理，并记录其唯一一次获授权的回复。
-- **[DeepWorkPlan Vim](/zh/kit/vim)** —— Deep Work Plan 的终端编辑器，提供命令索引、只读计划浏览器和 Markdown 查看器。
+- **[DeepWorkPlan Vim](/zh/kit/vim)** —— 用于审阅编程代理更改了什么的终端编辑器：文件浏览器、查找器和并排 git 差异。
 - **[Agentkit](/zh/kit/agentkit)** —— 一个 `ak` 命令覆盖所有终端编码代理，并以无头方式委托有界的计划任务。
 
 ### 生态系统
@@ -67,12 +67,12 @@ onboard 流程向仓库叠加的各项能力。其中七个是可选的，绝非
 **方法论可以独立运作。附加组件让它更强。** 每个附加组件都是 Deep Work Plan 技能中的一个轻量集成层，按 tag 固定到一个拥有独立仓库、发布版本和接口版本的产品。每个产品都可以脱离 Deep Work Plan 独立运行，且不需要任何附加组件。
 
 - **Deep Work Plan 技能** — 创建、执行、验证、恢复和完善计划。无需任何附加组件。
-- **[herdr](/zh/kit/herdr)** — 在任意机器上的 Herdr 窗格中协作的对等方：交互式委派，仅允许一次经授权的回复。固定于：`herdr-peers@v2.4.3`。
-- **[agentkit](/zh/kit/agentkit)** — 一个 ak 命令适用于所有终端编码代理：默认自主运行并可选择退出，并在 worktree 中进行无界面委派。固定于：`coding-agents-kit@v1.7.1`。
-- **[devcontainer](/zh/kit/devcontainer)** — 用一个模板生成每个仓库自己的开发容器：代理经由 ak 运行，Herdr 双向互通，仅在选择启用时才放入 SSH 密钥。固定于：`devcontainer-kit@v1.5.3`。
-- **[vim](/zh/kit/vim)** — 终端编辑器，带有只读的计划浏览器和 Markdown 查看器。固定于：`deepworkplan-vim@v1.1.4`。
+- **[herdr](/zh/kit/herdr)** — 在任意机器上的 Herdr 窗格中协作的对等方：交互式委派，仅允许一次经授权的回复。固定于：`herdr-peers@v2.6.0`。
+- **[agentkit](/zh/kit/agentkit)** — 一个 ak 命令适用于所有终端编码代理：默认自主运行并可选择退出，并在 worktree 中进行无界面委派。固定于：`coding-agents-kit@v1.8.0`。
+- **[devcontainer](/zh/kit/devcontainer)** — 用一个模板生成每个仓库自己的开发容器：代理经由 ak 运行，Herdr 双向互通，仅在选择启用时才放入 SSH 密钥。固定于：`devcontainer-kit@v1.6.0`。
+- **[vim](/zh/kit/vim)** — 用于审阅代理更改了什么的终端编辑器：文件浏览器、查找器和并排差异。固定于：`deepworkplan-vim@v2.0.1`。
 
-附加组件注册表和描述文件随 Deep Work Plan v8 发布： `v8.1.8`
+附加组件注册表和描述文件随 Deep Work Plan v8 发布： `v8.2.0`
 
 ### 示例
 

@@ -12,7 +12,7 @@ Kit, metodolojiyi uygulamada çalıştırmak için ihtiyacınız olan her şeydi
 `DailybotHQ/deepworkplan-skill` üzerinden kurulur:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 Güncel 8.x paketi yeni planları varsayılan olarak v8 sözleşmesiyle (`plan-contract/v8`) oluşturur. v7, v6 ve v5 planları kayıtlı nesillerini korur; geçiş yalnızca açık bir `refine` geçişiyle yapılır.
@@ -57,7 +57,7 @@ Onboarding akışının bir depoya katmanladığı yetenekler. Yedisi isteğe ba
 - **Design system** — deponun gerçek tasarım kaynağından akıl yürütülen, arayüz kapsamlı bir `DESIGN.md` (`docs/DESIGN.md` konumunda, `AGENTS.md`'den başvurulan); görsel UI, stilize CLI çıktısı ve konuşma tabanlı mesajlaşma için profillerle; böylece ajanlar markaya uygun arayüz çıktısı üretir; bir tasarım sistemi saptandığında teklif zorunludur ama kurulum kabul ile sınırlıdır — görsel profil saptandığında güçlü biçimde önerilir, CLI ve konuşma profilleri saptandığında önerilir ve her zaman sorulur.
 - **AI Diff Reviewer** — gerekli yerel inceleme: onboarding, [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md` kurar ve her Final Review'in güvenlik incelemesi onu çalıştırır; isteğe bağlı Flow B, aynı uzantıyı paylaşan bir CI PR birleştirme kapısı ekler — açıkça sunulur, istenmeden asla kurulmaz.
 - **[Herdr](/tr/kit/herdr)** — etkileşimli devretme: bir plan, sınırlı bir görevi başka bir Herdr panelindeki bir kodlama ajanına devreder ve onun tek yetkili yanıtını kaydeder.
-- **[DeepWorkPlan Vim](/tr/kit/vim)** — Deep Work Plan için terminal düzenleyicisi; bir komut dizini, salt okunur bir plan tarayıcısı ve bir Markdown görüntüleyicisi içerir.
+- **[DeepWorkPlan Vim](/tr/kit/vim)** — Kodlama ajanlarının neyi değiştirdiğini incelemek için terminal düzenleyicisi: dosya gezgini, dosya bulucu ve yan yana git farkı.
 - **[Agentkit](/tr/kit/agentkit)** — her terminal kodlama ajanı için tek bir `ak` komutu ve sınırlı plan görevlerinin arayüzsüz (headless) devredilmesi.
 
 ### Ekosistem
@@ -65,12 +65,12 @@ Onboarding akışının bir depoya katmanladığı yetenekler. Yedisi isteğe ba
 **Metodoloji tek başına çalışır. Eklentiler onu güçlendirir.** Her eklenti, Deep Work Plan skill'i içinde ince bir entegrasyon katmanıdır; kendi deposu, sürümü ve arayüz sürümü olan bir ürüne etiketle sabitlenir. Her ürün Deep Work Plan olmadan çalışır ve hiçbir eklenti zorunlu değildir.
 
 - **Deep Work Plan skill'i** — Planları oluşturur, yürütür, doğrular, sürdürür ve iyileştirir. Hiçbir eklenti gerektirmez.
-- **[herdr](/tr/kit/herdr)** — Herhangi bir makinede Herdr panellerindeki eşler: tek bir yetkili yanıtla etkileşimli devretme. Sabitlenen sürüm `herdr-peers@v2.4.3`.
-- **[agentkit](/tr/kit/agentkit)** — Her terminal kodlama ajanı için tek bir ak komutu: devre dışı bırakılabilen varsayılan özerklik ve bir worktree içinde başsız devretme. Sabitlenen sürüm `coding-agents-kit@v1.7.1`.
-- **[devcontainer](/tr/kit/devcontainer)** — Tek bir şablondan her deponun kendi geliştirme konteyneri: ajanlar ak üzerinden, iki yönlü Herdr, SSH anahtarları yalnızca açıkça etkinleştirilirse. Sabitlenen sürüm `devcontainer-kit@v1.5.3`.
-- **[vim](/tr/kit/vim)** — Salt okunur bir plan tarayıcısı ve bir Markdown görüntüleyicisi içeren terminal düzenleyicisi. Sabitlenen sürüm `deepworkplan-vim@v1.1.4`.
+- **[herdr](/tr/kit/herdr)** — Herhangi bir makinede Herdr panellerindeki eşler: tek bir yetkili yanıtla etkileşimli devretme. Sabitlenen sürüm `herdr-peers@v2.6.0`.
+- **[agentkit](/tr/kit/agentkit)** — Her terminal kodlama ajanı için tek bir ak komutu: devre dışı bırakılabilen varsayılan özerklik ve bir worktree içinde başsız devretme. Sabitlenen sürüm `coding-agents-kit@v1.8.0`.
+- **[devcontainer](/tr/kit/devcontainer)** — Tek bir şablondan her deponun kendi geliştirme konteyneri: ajanlar ak üzerinden, iki yönlü Herdr, SSH anahtarları yalnızca açıkça etkinleştirilirse. Sabitlenen sürüm `devcontainer-kit@v1.6.0`.
+- **[vim](/tr/kit/vim)** — Ajanların neyi değiştirdiğini incelemek için terminal düzenleyicisi: gezgin, bulucu ve yan yana fark. Sabitlenen sürüm `deepworkplan-vim@v2.0.1`.
 
-Eklenti kayıt defteri ve tanımlayıcılar Deep Work Plan v8 ile sunulur: `v8.1.8`
+Eklenti kayıt defteri ve tanımlayıcılar Deep Work Plan v8 ile sunulur: `v8.2.0`
 
 ### Örnekler
 

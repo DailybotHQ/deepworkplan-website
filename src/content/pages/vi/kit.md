@@ -12,7 +12,7 @@ Bộ kit là mọi thứ bạn cần để chạy phương pháp luận trong th
 `DailybotHQ/deepworkplan-skill`:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 Gói 8.x hiện tại mặc định tạo kế hoạch mới bằng hợp đồng v8 (`plan-contract/v8`). Các kế hoạch v7, v6 và v5 giữ nguyên thế hệ đã ghi nhận; việc di chuyển chỉ diễn ra qua một lần di chuyển `refine` rõ ràng.
@@ -59,7 +59,7 @@ Các năng lực mà luồng onboard bổ sung vào một repo. Bảy addon là 
 - **Design system** — một `DESIGN.md` giới hạn ở bề mặt giao diện (tại `docs/DESIGN.md`, được tham chiếu từ `AGENTS.md`) được suy luận từ nguồn thiết kế thực của repo, với các profile cho UI trực quan, đầu ra CLI có phong cách và nhắn tin hội thoại, để agent sinh ra đầu ra giao diện đúng thương hiệu; khi một hệ thống thiết kế được phát hiện, đề xuất là bắt buộc nhưng việc cài đặt được kiểm soát bằng sự chấp nhận — profile trực quan được khuyến nghị mạnh mẽ khi được phát hiện, các profile CLI và hội thoại được khuyến nghị khi được phát hiện và luôn được hỏi.
 - **AI Diff Reviewer** — đánh giá cục bộ bắt buộc: onboarding cài [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, và bước rà soát bảo mật của mọi Final Review chạy nó; Flow B tùy chọn thêm cổng merge PR CI dùng chung extension, được đề xuất rõ ràng và không bao giờ được cài khi chưa được yêu cầu.
 - **[Herdr](/vi/kit/herdr)** — ủy quyền tương tác: một kế hoạch giao một tác vụ có giới hạn cho một coding agent trong một pane Herdr khác và ghi lại phản hồi được ủy quyền duy nhất của nó.
-- **[DeepWorkPlan Vim](/vi/kit/vim)** — trình soạn thảo terminal cho Deep Work Plan, với chỉ mục lệnh, trình duyệt kế hoạch chỉ đọc và trình xem Markdown.
+- **[DeepWorkPlan Vim](/vi/kit/vim)** — trình soạn thảo terminal để xem lại những gì các agent lập trình đã thay đổi: trình duyệt tệp, trình tìm tệp và diff git cạnh nhau.
 - **[Agentkit](/vi/kit/agentkit)** — một lệnh `ak` cho mọi coding agent trên terminal, và ủy quyền headless cho các tác vụ kế hoạch có giới hạn.
 
 ### Hệ sinh thái
@@ -67,12 +67,12 @@ Các năng lực mà luồng onboard bổ sung vào một repo. Bảy addon là 
 **Phương pháp hoạt động độc lập. Tiện ích bổ sung khuếch đại nó.** Mỗi addon là một lớp tích hợp mỏng bên trong skill Deep Work Plan, được ghim theo tag vào một sản phẩm có repository, bản phát hành và phiên bản giao diện riêng. Mọi sản phẩm đều hoạt động mà không cần Deep Work Plan, và không addon nào là bắt buộc.
 
 - **Skill Deep Work Plan** — Tạo, thực thi, xác minh, tiếp tục và tinh chỉnh kế hoạch. Không cần addon nào.
-- **[herdr](/vi/kit/herdr)** — Các agent ngang hàng trong các pane của Herdr, trên bất kỳ máy nào: ủy thác tương tác với đúng một phản hồi được ủy quyền. Ghim tại `herdr-peers@v2.4.3`.
-- **[agentkit](/vi/kit/agentkit)** — Một lệnh ak duy nhất cho mọi agent lập trình trên terminal: tự chủ theo mặc định với lựa chọn opt-out, và ủy thác headless trong một worktree. Ghim tại `coding-agents-kit@v1.7.1`.
-- **[devcontainer](/vi/kit/devcontainer)** — Dev container riêng của mỗi repository từ một template: agent qua ak, Herdr hai chiều, khóa SSH chỉ khi chủ động bật. Ghim tại `devcontainer-kit@v1.5.3`.
-- **[vim](/vi/kit/vim)** — Trình soạn thảo terminal, với trình duyệt kế hoạch chỉ đọc và trình xem Markdown. Ghim tại `deepworkplan-vim@v1.1.4`.
+- **[herdr](/vi/kit/herdr)** — Các agent ngang hàng trong các pane của Herdr, trên bất kỳ máy nào: ủy thác tương tác với đúng một phản hồi được ủy quyền. Ghim tại `herdr-peers@v2.6.0`.
+- **[agentkit](/vi/kit/agentkit)** — Một lệnh ak duy nhất cho mọi agent lập trình trên terminal: tự chủ theo mặc định với lựa chọn opt-out, và ủy thác headless trong một worktree. Ghim tại `coding-agents-kit@v1.8.0`.
+- **[devcontainer](/vi/kit/devcontainer)** — Dev container riêng của mỗi repository từ một template: agent qua ak, Herdr hai chiều, khóa SSH chỉ khi chủ động bật. Ghim tại `devcontainer-kit@v1.6.0`.
+- **[vim](/vi/kit/vim)** — Trình soạn thảo terminal để xem lại những gì các agent đã thay đổi: trình duyệt tệp, trình tìm tệp và diff cạnh nhau. Ghim tại `deepworkplan-vim@v2.0.1`.
 
-Registry addon và các descriptor được phân phối trong Deep Work Plan v8: `v8.1.8`
+Registry addon và các descriptor được phân phối trong Deep Work Plan v8: `v8.2.0`
 
 ### Ví dụ
 

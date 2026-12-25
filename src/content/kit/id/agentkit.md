@@ -10,7 +10,7 @@ order: 8
 
 Setiap coding agent terminal memiliki flag sendiri untuk melanjutkan sesi, caranya sendiri untuk memisahkan akun kedua, mode headless-nya sendiri, dan sakelarnya sendiri untuk melewati prompt izin. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** menyatukan semuanya di bawah satu permukaan perintah: `ak <kind> [@profile]`.
 
-Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.1.8`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
+Addon ini mengintegrasikan kit tersebut ke dalam **DWP v8** (paket `v8.2.0`) sebagai transport delegasi **headless**. Addon ini opsional: tanpanya, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya. Kit itu sendiri adalah produk MIT yang bekerja tanpa Deep Work Plan.
 
 Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harness, loop engineering, dan efisiensi terukur. Addon dan integrasi dapat memperluas harness dan loop; metodologinya tetap berfungsi sendiri.
 
@@ -19,6 +19,7 @@ Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harne
 - **Satu tata bahasa untuk setiap CLI.** `ak claude`, `ak codex`, `ak cursor`, `ak opencode`, `ak pi`, `ak cline`, `ak grok`, dan `ak antigravity`, ditambah rute penyedia (Z.AI GLM, Azure OpenAI, xAI, dan Gemini API), dengan flag sesi yang sama: `-c` melanjutkan, `-r <id>` memulihkan.
 - **Profil.** `ak claude @work` menjalankan akun kedua di home-nya sendiri, terpisah dari akun pertama.
 - **Eksekusi headless.** `ak run <kind> -- "<prompt>"` menjalankan satu prompt secara non-interaktif dan mengembalikan kode keluar yang terdokumentasi, opsional sebagai satu objek JSON.
+- **Gambar dan audio.** `ak image`, `ak audio`, dan `ak media` memungkinkan agen atau skrip apa pun memperoleh file media dari akun Codex ([cara kerjanya](#gambar-dan-audio)).
 - **Doctor.** `ak doctor --json` melaporkan CLI mana yang terinstal, profil-profilnya, dan nama kunci yang telah disetel — tidak pernah nilainya.
 - **Instalasi terverifikasi.** `ak install <cli>` menginstal CLI yang belum ada dari kanal resmi vendornya pada versi yang dipatok, diperiksa terhadap sha256 yang dipatok atau integrity dari registri npm.
 - **Nama yang familier.** Dua preset alias, nonaktif sampai Anda mengaktifkannya: `classic` (`claudex`, `codexx`, `cursorx`, `opencodex`, `pix`, `clinex`, `grokx`) dan `providers` (`claude-glm`, `codex-azure`, `codex-xai`, `pi-glm`, …), masing-masing berupa satu `ak <kind>`.
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # melewati akun yang di-lease k
 
 Pekerjaan hanya berpindah di antara akun yang Anda deklarasikan untuk rencana, dalam batas ketentuan setiap vendor: tidak ada agen yang membuat akun, memperbarui login, atau memakai reset Codex. Pack Deep Work Plan membaca verdict melalui helper-nya sendiri dan mengubahnya menjadi lanjutkan, bersiap, atau serahkan; tanpa kit, atau dengan kit yang lebih lama, kapasitas dilaporkan sebagai tidak diketahui, tidak pernah sebagai ok.
 
+## Gambar dan audio
+
+Sejak kit 1.8.0, agen atau skrip apa pun dapat meminta gambar dan audio kepada akun Codex. Codex membuatnya dengan login-nya sendiri; `ak` memeriksa file, menempatkannya di lokasi yang Anda minta, dan mencetak path-nya. Saat ini Codex adalah satu-satunya agen yang membuat media.
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # akun mana yang dapat membuat media, dan apa yang kurang
+```
+
+**Yang Anda perlukan**
+
+- Gambar: akun Codex yang login dengan ChatGPT.
+- Audio: juga plugin Sound (`audiogen`), dipasang satu kali di setiap profil: buka `ak codex @work`, lalu `/plugins`, dan pilih Sound. `ak` tidak pernah memasang plugin atau login atas nama Anda.
+- `ffmpeg`, untuk setiap format selain PNG dan WAV.
+
+**Yang bisa diharapkan**
+
+- `ak` membuktikan bahwa sebuah file utuh dan formatnya sesuai dengan namanya. Ia tidak menilai tampilan atau bunyinya: periksa sendiri hasilnya.
+- File yang sudah ada tidak pernah diganti tanpa `--overwrite`. `--skip-existing` mempertahankan file yang valid dan hanya membuat yang belum ada.
+- Setiap pembuatan dihitung terhadap batas akun itu sendiri, jadi tidak ada yang dicoba ulang secara otomatis.
+- Agen yang membuat media hanya dapat menulis di folder pekerjaan privat, apa pun postur izinnya.
+- Satu permintaan menerima hingga 8 gambar, 8 file referensi (`--ref`), dan 180 detik audio. `ak media batch FILE` menjalankan hingga 32 pekerjaan, paling banyak 4 sekaligus.
+- `--new-voice` mengizinkan agen membuat dan menyimpan satu suara di akun. Tanpa flag ini, permintaan yang membutuhkan suara baru berhenti sebagai `blocked`.
+
+Untuk meminta kepada agen Codex yang sudah terbuka di panel lain, `ak media brief` menulis permintaannya dan `ak media verify` memeriksa file yang dikembalikannya. Semua opsi ada di [panduan media](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md) milik kit.
+
 ## Instalasi
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.7.1`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
+Persyaratan: `bash` di macOS atau Linux, dan `python3` 3.9 atau lebih baru; tidak ada yang lain. Windows menggunakan `install.ps1`. Patok `v1.8.0`: `v0.2.0` dan `v0.2.1` tidak didukung. Verifikasi rilis dengan aset `SHA256SUMS`-nya.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, antarmuka 1 |
+| Produk | `DailybotHQ/coding-agents-kit`, tag `v1.8.0`, antarmuka 1 |
 | Kunci registri | `agentkit` di `.dwp/config.json` |
 | Transport | headless: satu `ak run` per agen delegasi di dalam worktree git khusus |
 | Menyediakan | `subagents`, `cancel_children`, `model_routing` |
@@ -123,6 +152,15 @@ Rilis minor; antarmuka 1 tidak berubah.
 - **Omarchy**: `@default` mengikuti akun langganan yang dipilih Omarchy untuk Claude, Codex, dan Grok, dan `ak doctor` menampilkan bagian Omarchy; `AGENTKIT_OMARCHY=0` mematikannya. `ak update` melewati CLI milik paket distribusi alih-alih memasang salinan yang tertutupi oleh versi sistem.
 
 Kit v1.7.1 adalah patch: jenis model lokal meminta hingga 8192 token keluaran secara bawaan (`LOCAL_LLM_MAX_TOKENS`, sebelumnya 4096), dan skill yang dibawa kit beralih ke pack 8.1.7, herdr-peers 2.4.3, dan AI Diff Reviewer 3.4.5. Antarmuka 1 tidak berubah.
+
+## Mulai coding-agents-kit 1.8.0 (antarmuka 1)
+
+Rilis minor; antarmuka 1 tidak berubah, karena kunci dan flag hanya ditambahkan.
+
+- **Perintah media**: `ak image`, `ak audio`, dan `ak media`, dijelaskan di [Gambar dan audio](#gambar-dan-audio), serta skill `agentkit-media` (`ak --skill media`).
+- **`ak run --resume ID`** memberi sesi headless satu giliran lagi, untuk Claude, Codex, Cursor, OpenCode, Pi, Grok, Antigravity, dan Qwen Code. Envelope eksekusi kini memuat `session_id` yang akan dilanjutkan.
+- **Lebih banyak cara menjalankan**: `--with <options> -- "<prompt>"` meneruskan opsi milik CLI itu sendiri, `--image FILE` melampirkan gambar (Codex), `--prompt-file FILE` membaca prompt dari file, dan `ak <kind> --headless` adalah cara lain untuk menulis `ak run <kind>`.
+- **Model**: `--model`, `--class`, dan kebijakan model kini juga mencakup Cursor, Grok, dan Antigravity.
 
 ## Otonomi secara default, dengan opt-out yang selalu menang
 

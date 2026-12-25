@@ -10,7 +10,7 @@ order: 8
 
 Chaque agent de code en terminal a ses propres options pour reprendre une session, sa propre manière d’isoler un second compte, son propre mode headless et son propre interrupteur pour ignorer les demandes d’autorisation. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** place une seule surface de commandes au-dessus de tous : `ak <kind> [@profile]`.
 
-Cet addon intègre le kit dans **DWP v8** (pack `v8.1.8`) comme transport de délégation **headless**. Il est facultatif : sans lui, chaque tâche s’exécute dans la session courante, exactement comme avant. Le kit lui-même est un produit MIT qui fonctionne sans Deep Work Plan.
+Cet addon intègre le kit dans **DWP v8** (pack `v8.2.0`) comme transport de délégation **headless**. Il est facultatif : sans lui, chaque tâche s’exécute dans la session courante, exactement comme avant. Le kit lui-même est un produit MIT qui fonctionne sans Deep Work Plan.
 
 Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dépôt est le harness, le loop engineering et l’efficacité mesurée. Les addons et les intégrations peuvent étendre le harness et la boucle ; la méthodologie fonctionne seule.
 
@@ -19,6 +19,7 @@ Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dép�
 - **Une grammaire pour chaque CLI.** `ak claude`, `ak codex`, `ak cursor`, `ak opencode`, `ak pi`, `ak cline`, `ak grok` et `ak antigravity`, ainsi que des routes de fournisseur (Z.AI GLM, Azure OpenAI, xAI et l’API Gemini), avec les mêmes options de session : `-c` continue, `-r <id>` reprend.
 - **Des profils.** `ak claude @work` exécute un second compte dans son propre répertoire personnel, séparé du premier.
 - **Des exécutions headless.** `ak run <kind> -- "<prompt>"` exécute un prompt de manière non interactive et renvoie un code de sortie documenté, éventuellement sous la forme d’un unique objet JSON.
+- **Images et audio.** `ak image`, `ak audio` et `ak media` permettent à n’importe quel agent ou script d’obtenir des fichiers multimédias depuis un compte Codex ([fonctionnement](#images-et-audio)).
 - **Un diagnostic.** `ak doctor --json` indique quelles CLI sont installées, les profils, et les noms des clés définies — jamais leurs valeurs.
 - **Des installations vérifiées.** `ak install <cli>` installe une CLI manquante depuis le canal officiel de son éditeur, dans une version épinglée, contrôlée par un sha256 épinglé ou par l’intégrité du registre npm.
 - **Des noms familiers.** Deux presets d’alias, désactivés tant que vous ne les activez pas : `classic` (`claudex`, `codexx`, `cursorx`, `opencodex`, `pix`, `clinex`, `grokx`) et `providers` (`claude-glm`, `codex-azure`, `codex-xai`, `pi-glm`, …), chacun équivalant à `ak <kind>`.
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # écarter les comptes réserv�
 
 Le travail ne circule qu’entre les comptes que vous avez déclarés pour le plan, dans le respect des conditions de chaque fournisseur : aucun agent ne crée de compte, ne renouvelle une connexion ni ne dépense une réinitialisation Codex. Le pack Deep Work Plan lit le verdict via son propre helper et le traduit en continuer, préparer ou passer la main ; sans le kit, ou avec une version plus ancienne, la capacité est signalée comme inconnue, jamais comme ok.
 
+## Images et audio
+
+Depuis le kit 1.8.0, n’importe quel agent ou script peut demander des images et de l’audio à un compte Codex. Codex les génère avec sa propre connexion ; `ak` contrôle les fichiers, les place là où vous l’avez demandé et affiche leurs chemins. Codex est aujourd’hui le seul agent qui génère.
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # quels comptes peuvent générer, et ce qui manque
+```
+
+**Ce qu’il vous faut**
+
+- Images : un compte Codex connecté via ChatGPT.
+- Audio : en plus, le plugin Sound (`audiogen`), installé une fois dans chaque profil : ouvrez `ak codex @work`, puis `/plugins`, et choisissez Sound. `ak` n’installe jamais de plugin et ne se connecte jamais à votre place.
+- `ffmpeg`, pour tous les formats sauf PNG et WAV.
+
+**À quoi s’attendre**
+
+- `ak` vérifie qu’un fichier est complet et dans le format qu’indique son nom. Il ne juge ni l’aspect ni le son : contrôlez vous-même le résultat.
+- Un fichier existant n’est jamais remplacé sans `--overwrite`. `--skip-existing` conserve les fichiers valides et ne crée que ceux qui manquent.
+- Chaque génération est décomptée des limites propres au compte ; rien n’est donc relancé automatiquement.
+- L’agent qui génère ne peut écrire que dans un dossier de tâche privé, quelle que soit la posture de permissions.
+- Une demande accepte jusqu’à 8 images, 8 fichiers de référence (`--ref`) et 180 secondes d’audio. `ak media batch FILE` exécute jusqu’à 32 tâches, 4 au maximum à la fois.
+- `--new-voice` autorise l’agent à créer et à enregistrer une voix dans le compte. Sans cette option, une demande qui nécessite une nouvelle voix s’arrête avec l’état `blocked`.
+
+Pour solliciter un agent Codex déjà ouvert dans un autre panneau, `ak media brief` rédige la demande et `ak media verify` contrôle les fichiers qu’il renvoie. Toutes les options figurent dans le [guide multimédia](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md) du kit.
+
 ## Installation
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Prérequis : `bash` sous macOS ou Linux, et `python3` 3.9 ou ultérieur ; rien d’autre. Windows utilise `install.ps1`. Épinglez `v1.7.1` : `v0.2.0` et `v0.2.1` ne sont pas prises en charge. Vérifiez une version à l’aide de son asset `SHA256SUMS`.
+Prérequis : `bash` sous macOS ou Linux, et `python3` 3.9 ou ultérieur ; rien d’autre. Windows utilise `install.ps1`. Épinglez `v1.8.0` : `v0.2.0` et `v0.2.1` ne sont pas prises en charge. Vérifiez une version à l’aide de son asset `SHA256SUMS`.
 
 | Élément | Valeur |
 |---|---|
-| Produit | `DailybotHQ/coding-agents-kit`, tag `v1.7.1`, interface 1 |
+| Produit | `DailybotHQ/coding-agents-kit`, tag `v1.8.0`, interface 1 |
 | Clé de registre | `agentkit` dans `.dwp/config.json` |
 | Transport | headless : un `ak run` par délégué dans un worktree git dédié |
 | Fournit | `subagents`, `cancel_children`, `model_routing` |
@@ -123,6 +152,15 @@ Une version mineure ; l’interface 1 ne change pas.
 - **Omarchy** : `@default` suit le compte d’abonnement qu’Omarchy a sélectionné pour Claude, Codex et Grok, et `ak doctor` affiche une section Omarchy ; `AGENTKIT_OMARCHY=0` la désactive. `ak update` ignore une CLI appartenant à un paquet de la distribution au lieu d’installer une copie que celle du système masquerait.
 
 Le kit v1.7.1 est un correctif : les types de modèle local demandent par défaut jusqu’à 8192 jetons de sortie (`LOCAL_LLM_MAX_TOKENS`, auparavant 4096), et les skills que le kit embarque passent au pack 8.1.7, à herdr-peers 2.4.3 et à AI Diff Reviewer 3.4.5. L’interface 1 ne change pas.
+
+## À partir de coding-agents-kit 1.8.0 (interface 1)
+
+Une version mineure ; l’interface 1 ne change pas, car seules des clés et des options sont ajoutées.
+
+- **Commandes multimédias** : `ak image`, `ak audio` et `ak media`, décrites dans [Images et audio](#images-et-audio), et le skill `agentkit-media` (`ak --skill media`).
+- **`ak run --resume ID`** donne un tour de plus à une session headless, pour Claude, Codex, Cursor, OpenCode, Pi, Grok, Antigravity et Qwen Code. L’enveloppe d’exécution contient désormais le `session_id` à reprendre.
+- **D’autres façons d’exécuter** : `--with <options> -- "<prompt>"` transmet les options propres à la CLI, `--image FILE` joint une image (Codex), `--prompt-file FILE` lit le prompt dans un fichier, et `ak <kind> --headless` est une autre façon d’écrire `ak run <kind>`.
+- **Modèles** : `--model`, `--class` et la politique de modèles couvrent désormais aussi Cursor, Grok et Antigravity.
 
 ## L’autonomie par défaut, avec un retrait qui l’emporte toujours
 

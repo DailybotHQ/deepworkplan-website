@@ -34,6 +34,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "Skill v8.1.8 发布"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
+  - label: "Skill v8.2.0 发布"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.2.0"
   - label: "LOOP_ENGINEERING.md（v8 规范）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "规范阅读器中的 Loop engineering"
@@ -105,6 +107,16 @@ Deep Work Plan v8 汇集四个理念：spec-first 开发、仓库作为智能体
 
 8.1.6 版本补上了验证缺口。`ledger.py gate` 只为任务的 `gate_intent` 针对该标准声明的检查记录观测证据，并按 shell 单词比较；任何其他命令都会被拒绝，且不记录任何内容；已经包含此类运行的日志无法通过一致性检查。只要 Final Review 仍未完成，v8 计划就绝不会被报告为已完成：下一步动作的 `done` 带有增量字段 `final_review`（`owed` 或 `recorded`）；评审仍未完成时，`loop.sh` 会用 Final Review 提示运行一次代理并以退出码 7 结束，而不是报告计划已完成。用 `dwp-next-action/v1` 模式的旧副本校验此输出的使用方必须更新该副本。v8 合约的 `materialize` 需要 `analysis_results/HUMAN_NOTE.md`，即原样记录的请求，并且引导式评审在 materialize 之前定义。可移植性声明按代理注明其证据级别，发布自动化使用拒绝 `--force` 的 skills CLI 1.11.0 进行安装。8.1.7 版本将附加组件描述符移至 coding-agents-kit v1.7.0、devcontainer-kit v1.5.2 和 Dailybot v3.25.7。8.1.8 版本只更改描述符固定的版本：herdr-peers v2.4.3、AI Diff Reviewer v3.4.5、coding-agents-kit v1.7.1 和 devcontainer-kit v1.5.3。
 
+## 8.2.0 版本：图片与音频，以及新的编辑器
+
+8.2.0 版本支持四个附加组件产品的新版本；合约和模式均无变更。描述符固定 coding-agents-kit v1.8.0、herdr-peers v2.6.0、deepworkplan-vim v2.0.1 和 devcontainer-kit v1.6.0。
+
+- **计划中的图片与音频。** 指明了要产出哪些文件的任务，可以让 Codex 账户用 `ak image` 或 `ak audio` 生成它们，也可以通过 Herdr 请求对等代理。这需要计划的 `agent_delegation` 授权，以及一个以 ChatGPT 登录的 Codex 账户；音频还需要 Sound 插件。工具包检查的是文件是否完整，而不是它看起来或听起来是否合适。
+- **后续轮次。** 只要任务尚未关闭，主导者就可以用 `ak run --resume` 在同一个 worktree 中向无头被委派者发送更正。
+- **DeepWorkPlan Vim 2** 是一款用于审阅代理更改了什么的新编辑器，采用 MIT 许可证，不含任何插件。它没有计划浏览器、通道视图或 Markdown 预览，因此代理只有在得到明确同意后才会升级已安装的版本 1。
+- **Windows。** herdr-peers 的辅助程序及其 autopilot 可在 Windows 上原生运行。
+- **更清晰的警告。** 如果已安装的 `vim` 或 `devcontainer` 产品的接口不受 pack 支持，现在会给出相应的警告；此前则毫无提示。
+
 v7 的最后一个版本是 **7.12.2**。
 
-已安装的技能版本：**8.1.8**。
+已安装的技能版本：**8.2.0**。

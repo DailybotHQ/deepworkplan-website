@@ -12,6 +12,34 @@ while [ -L "$src" ]; do
 done
 here=$(cd -P "$(dirname "$src")" && pwd)
 
+# Git Bash on Windows. `python3` there is often the Microsoft Store's placeholder,
+# so a candidate must run; HERDR_PEERS_PYTHON may be a command with arguments (`py -3`).
+case ${OSTYPE:-} in msys* | cygwin*)
+  python=()
+  for candidate in "${HERDR_PEERS_PYTHON:-}" "py -3" python3 python; do
+    [ -n "$candidate" ] || continue
+    if command -v "$candidate" >/dev/null 2>&1; then python=("$candidate"); else read -r -a python <<<"$candidate"; fi
+    "${python[@]}" -c 'import sys; sys.exit(sys.version_info < (3, 9))' </dev/null >/dev/null 2>&1 && break
+    python=()
+  done
+  if [ ${#python[@]} -eq 0 ]; then
+    echo "herdr-peers: no working Python found; Python >= 3.9 is required" >&2
+    exit 6
+  fi
+  # Windows loses the parent of a program Git Bash runs by exec: name this script's
+  # ancestors as Git Bash knows them, so the helper can tell which pane it runs in.
+  chain='' pid=$$
+  while [ "${pid:-0}" -gt 1 ] 2>/dev/null; do
+    { read -r winpid <"/proc/$pid/winpid" && read -r pid <"/proc/$pid/ppid"; } 2>/dev/null || break
+    chain="$chain $winpid"
+  done
+  export HERDRPEERS_MSYS_CHAIN="${chain# }"
+  # The text of a message is not a path: `ask … /compact` must arrive as written.
+  case ${1:-} in ask | reply | notify) export MSYS2_ARG_CONV_EXCL='*' ;; esac
+  exec "${python[@]}" -B "$(cygpath -w "$here/herdr_peers.py")" "$@"
+  ;;
+esac
+
 py=${HERDR_PEERS_PYTHON:-python3}
 if ! command -v "$py" >/dev/null 2>&1; then
   echo "herdr-peers: $py not found; python3 >= 3.9 is required" >&2

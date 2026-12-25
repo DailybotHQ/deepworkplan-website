@@ -1,13 +1,13 @@
 ---
 title: DeepWorkPlan Vim
-description: "L'editor da terminale pensato per Deep Work Plan: Neovim 0.12+ con browser dei piani, visualizzatore Markdown e indice dei comandi, a un'installazione."
+description: "Un editor da terminale veloce per rivedere ciò che gli agenti hanno modificato: esploratore, ricerca e diff git affiancato su Neovim 0.12, senza plugin."
 kind: addon
 lang: it
 order: 6
 software:
   applicationCategory: DeveloperApplication
   operatingSystem: [macOS, Linux, WSL]
-  license: https://www.gnu.org/licenses/gpl-3.0.html
+  license: https://opensource.org/license/mit
   installUrl: https://deepworkplan.com/vim/install.sh
   sameAs:
     - https://github.com/DailybotHQ/deepworkplan-vim
@@ -18,229 +18,186 @@ import VimInDwpLoop from '@/components/diagrams/kit/VimInDwpLoop.astro';
 
 # DeepWorkPlan Vim
 
-**DeepWorkPlan Vim** è l’editor da terminale di Deep Work Plan: una configurazione Neovim per le persone, e per gli agenti di programmazione, che lavorano in un terminale. I Suoi piani, la documentazione e un indice di tutti i comandi sono a un tasto di distanza.
+**DeepWorkPlan Vim** è un editor da terminale veloce per percorrere un repository, vedere che cosa è cambiato, leggere ogni diff e tenerlo o scartarlo. Funziona su Neovim 0.12 o successivo, è scritto in Lua nativo e non ha alcun plugin.
 
-È un prodotto separato, offerto come addon facoltativo `vim` di Deep Work Plan v8 (pack `v8.1.8`). Deep Work Plan funziona con qualsiasi editor o con nessuno, e l’editor non richiede Deep Work Plan: lo si aggiunge a una macchina da solo e funziona come editor che esista o meno un piano. Questa pagina descrive la release **v1.1.4**, una release minor della linea stabile iniziata con `v1.0.0`: da `v1.0.0` in poi, l’installer e i suoi flag (con le corrispondenti variabili `DWP_VIM_*`), la superficie dell’addon (`addon/surface.json`, interfaccia 1), i comandi dell’editor `:DwpPlans`, `:DwpLanes`, `:DwpCommands` e `:DwpConfig`, le chiavi di `dwpvim.json` e le scorciatoie da tastiera fissate dal contratto di mappatura cambiano in modo incompatibile solo in una nuova versione major.
+È un prodotto separato, offerto come addon facoltativo `vim` di Deep Work Plan v8 (pack `v8.2.0`). Nessuno dei due ha bisogno dell’altro: Deep Work Plan funziona con qualsiasi editor o con nessuno, e questo editor non richiede alcuna skill e non legge piani. Questa pagina descrive la release **v2.0.1**, un nuovo editor scritto da zero. Se usa la versione 1, legga [Se proviene dalla versione 1](#coming-from-version-1) prima di aggiornare.
 
 Deep Work Plan ha quattro pilastri: prima la specifica, il repository è la harness, loop engineering ed efficienza misurata. Addon e integrazioni possono estendere la harness e il loop; la metodologia funziona da sola.
 
-## Perché un editor da terminale per Deep Work Plan
+## Perché un editor da terminale per il lavoro con gli agenti
 
-Un Deep Work Plan è una cartella di Markdown in `.dwp/plans/`: un obiettivo, task atomici, validation gate e un registro continuo. Le persone lo rivedono, gli agenti lo eseguono, e gli uni e gli altri lo fanno spesso da un terminale. Un editor pensato per questo lavoro tiene vicine tre cose: il piano stesso, la documentazione che lo circonda e i tasti che permettono di passare dall’uno all’altra.
+Gli agenti di programmazione modificano molti file in una volta, e qualcuno deve leggere il risultato. DeepWorkPlan Vim mette l’albero dei file, i file modificati e un diff affiancato a uno o due tasti di distanza, nello stesso terminale in cui girano gli agenti.
 
-DeepWorkPlan Vim è quell’editor. L’obiettivo è un piccolo VS Code nel terminale: navigare tra i file, vedere quali file sono cambiati, rivedere il diff e approvare o scartare le modifiche, in modo amichevole e leggero, con gli agenti al primo posto e lo stato del piano sempre in vista. È una configurazione Neovim curata — language server, completamento, formattazione, ricerca fuzzy, un albero dei file e temi di colore selezionati, caricati in modo differito — più le poche superfici che ne fanno l’editor per Deep Work Plan.
+In un Deep Work Plan, questo è il momento tra un task finito e uno accettato: si legge ciò che ha fatto l’agente, si tengono le modifiche buone e si scarta il resto.
 
 <VimInDwpLoop lang="it" class="not-prose my-10" />
 
-## Il tour: un indice dei comandi che non può invecchiare
+## Che cosa si ottiene
 
-Prema `SPC h h` (Spazio è il tasto leader), oppure esegua `:DwpCommands`, e l’editor elenca ogni mappatura che possiede con una descrizione di una riga. L’elenco è generato dalle mappature attive, quindi una mappatura definita ovunque compare nell’indice senza essere registrata, e l’indice non può diventare obsoleto.
+`SPC` è il tasto leader, Spazio.
 
-Questo è l’intero tour: avvii `nvim`, poi prema Spazio, `h`, `h`.
+| Che cosa fare | Tasti | Che cosa si vede |
+|---|---|---|
+| Percorrere le cartelle | `SPC e` | L’esploratore dei file, ancorato a sinistra, con lo stato git di ogni file |
+| Trovare un file | `SPC f f` o `Ctrl-p` | Un selettore fuzzy con anteprima; `SPC f o` elenca i file recenti |
+| Cercare nel testo | `SPC f w` | Le corrispondenze durante la digitazione |
+| Rivedere le modifiche | `SPC g s` | I file modificati; Invio apre il diff affiancato |
+| Eseguire il commit | `SPC g c` | Un buffer di commit; `SPC g f` esegue il pull (solo fast-forward) e `SPC g P` il push |
+| Aprire un terminale | `SPC t t`, `SPC t f` | Un terminale in una finestra divisa, oppure flottante |
+| Copiare, incollare, annullare | `SPC c`, `SPC v`, `SPC z` | Gli appunti di sistema; `SPC c` copia la selezione |
+| Salvare, uscire | `SPC s`, `SPC q q` | `SPC q q` non esce se una modifica non è salvata; `SPC q w` salva tutto ed esce |
+| Cambiare il tema | `SPC T t` | Il tema chiaro o quello scuro |
+
+- **Veloce.** La configurazione aggiunge pochi millisecondi a Neovim senza configurazione, circa 3 ms nella CI del progetto.
+- **Nulla da scaricare all’avvio.** Ogni funzione è Lua nel repository, sopra le API integrate di Neovim.
+- **Attento al Suo lavoro.** Un’eliminazione, una sovrascrittura e uno scarto chiedono prima conferma, e mettere in stage o scartare agisce su un solo file o un solo blocco di modifiche alla volta.
+
+## Rivedere ciò che ha modificato un agente
+
+1. Prema `SPC g s`. Il pannello raggruppa i file modificati in file in stage, non in stage e non tracciati.
+2. Prema Invio su un file per leggerne il diff in due finestre, una accanto all’altra. `q` torna all’elenco.
+3. Nell’elenco, prema `s` per mettere in stage il file, `u` per toglierlo dallo stage o `d` per scartarlo. Lo scarto chiede prima conferma.
+4. Per decidere modifica per modifica, si sposti tra i blocchi con `]c` e `[c`, poi ne metta uno in stage con `SPC g h s` o lo scarti con `SPC g h r`.
+5. Esegua il commit con `SPC g c`.
+
+L’editor non tocca un file, e dice perché, quando agire su di esso potrebbe far perdere del lavoro: per esempio, quando il file ha modifiche non salvate o un conflitto non risolto. Un push non è mai forzato, e un pull non esegue mai un merge.
+
+## Ogni tasto, ricercabile
+
+Prema `SPC h h` per elencare ogni mappatura. Digiti per filtrare e prema Invio per eseguire quella scelta. I tasti sono un [contratto documentato](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/KEYBINDINGS.md), e un test lo confronta con l’editor in esecuzione, quindi le persone e gli agenti possono farvi affidamento.
 
 <VimCommandIndex lang="it" class="not-prose my-10" />
 
-## Che cosa si ottiene
+## Language server
 
-Cinque funzioni, ciascuna a un tasto di distanza.
+Completamento, definizioni, riferimenti, rinomina, azioni sul codice e diagnostiche provengono dal client di Neovim stesso, per nove language server. L’editor non scarica server: usa quelli presenti nel Suo sistema. `:DwpLsp` mostra quali sono presenti e come installare gli altri, e `install.sh --lsp` li chiede al gestore di pacchetti.
 
-| Funzione | Tasti | Che cosa fa |
-|---|---|---|
-| Indice dei comandi generato | `SPC h h` | Ogni mappatura della configurazione, generata dalle mappature attive. |
-| Gesti in stile VS Code | `<C-a>`, `SPC y` | Selezionare l’intero file con un tasto e copiare negli appunti di sistema. Anche un semplice `y` finisce lì, perché gli appunti sono quelli di sistema; dove non esiste alcuno strumento per gli appunti (un container, una sessione SSH), la copia viaggia tramite OSC 52. |
-| Browser dei piani di Deep Work Plan | `SPC P` | Una barra laterale sui piani del Suo repository, raggruppati per stato e con barre di avanzamento; un clic su un piano ne apre il lettore. |
-| Visualizzatore Markdown | `SPC m p`, `SPC m r` | Anteprima del Markdown nel browser, oppure rendering nel buffer. |
-| Installer verificato | — | Un installer autonomo per macOS, Linux e WSL, con un percorso manuale documentato per Windows. |
+## Impostazioni
 
-## I piani senza lasciare l’editor
-
-`SPC P`, `:DwpPlans` o un clic sul segmento della riga di stato apre la barra laterale dei piani. Copre ogni cartella `.dwp/plans/` della directory corrente e della directory di configurazione di Neovim e ordina i piani partendo da quelli che richiedono più attenzione. Nell’editor le etichette sono `Working`, `Needs attention`, `Ready`, `Not started` e `Done`. Ogni piano mostra una barra di avanzamento.
-
-Faccia clic su un piano, oppure prema Invio su di esso, per aprire il lettore: l’obiettivo in una frase, lo stato e l’avanzamento, l’elenco dei task con quella corrente evidenziata e collegamenti in linguaggio semplice ai file del piano stesso. La riga di stato mostra il piano attivo in tempo reale e la schermata iniziale elenca i primi tre. Queste superfici spiegano i piani; non scrivono mai in `.dwp/`.
-
-La barra laterale risponde al mouse e alla tastiera. La piccola freccia accanto a un piano mostra o nasconde i suoi task e i suoi file, e un clic su un task o su un file lo apre. `j`, `k`, i tasti freccia, `Ctrl-n` e `Ctrl-p` saltano da un piano all’altro, ignorando righe vuote e decorazioni. Ogni sezione mostra il proprio conteggio, i colori di stato segnano l’icona e la barra di avanzamento, i piani attivi hanno titoli in evidenza e quelli conclusi titoli attenuati, e un gruppo Done con più di sei piani si apre compresso. La finestra è di sola lettura e silenziosa: i tasti di modifica non fanno nulla invece di stampare un errore.
-
-Piani e albero dei file si alternano: aprire una barra laterale chiude l’altra, così si guarda una cosa alla volta. Il lettore si chiude insieme alla barra laterale dei piani. Se aprire una barra laterale chiuda l’altra lo decide la chiave `sidebars.exclusive` in `dwpvim.json`.
-
-Un piano orchestratore — un lead che coordina corsie in altri repository — ha anche una vista delle corsie in sola lettura: `:DwpLanes`, o `L` nella barra laterale dei piani. Legge le tabelle delle corsie del piano e mostra lo stato in tempo reale di ogni corsia da `herdr-peers lanes`; se nessun Herdr è raggiungibile, lo segnala e mostra solo le tabelle. Vedi [Eseguire molti agenti](/methodology/06-orchestration).
-
-Per leggere sul posto i file Markdown di un piano, `SPC m p` mostra l’anteprima del buffer corrente nel browser e `SPC m r` lo renderizza nel buffer. Entrambi funzionano solo nei buffer Markdown.
-
-## Da DeepWorkPlan Vim 1.1.0 (interfaccia 1)
-
-La release 1.1.0 aggiunge viste in sola lettura, puramente additive, di ciò che registra il pack 8.0.0. Ognuna compare solo quando i dati esistono: un piano v7 appare esattamente come prima, e l’editor non scrive mai lo stato del piano.
-
-- **La coda dei piani.** La barra laterale dei piani e il lettore mostrano la coda dei piani del pack (`.dwp/queue.json`, schema `dwp-queue-v1`): la posizione di ogni piano nella coda e il suo stato.
-- **Blocchi strutturati.** Un piano bloccato porta un badge con la classe del suo blocco (C1–C7) e chi lo risolve (`resolver: lead` o `human`; un blocco senza risolutore spetta alla persona).
-- **Postura di autonomia.** Accanto all’obiettivo, il lettore mostra il blocco `autonomy` di un contratto `plan-contract/v8` — budget di stallo, brain, pannelli interrogabili, destinatari delle notifiche e avvio della coda — applicando a ogni chiave assente il valore predefinito registrato nella specifica.
-
-Il suo harness include il pack 8.0.0 e herdr-peers 2.1.0, ciascuno verificato file per file rispetto al `SHA256SUMS` della propria release.
-
-## La dashboard
-
-La schermata iniziale è propria di DeepWorkPlan Vim. Mostra il logo di Deep Work Plan inciso in caratteri braille con un minuscolo VIM sotto la P, un riconoscimento «powered by Dailybot» più in basso e, a destra, una scena incisa: il faro di Deep Work Plan e una nave che naviga nel suo mare. Il fascio di luce pulsa lentamente finché la dashboard è sullo schermo; imposti `vim.g.dwp_greeter_pulse = false` per disattivarlo.
-
-La scena esiste in sei altezze, scelte in base alle righe che la finestra lascia libere. In una finestra più stretta il logotipo si impila sopra la scena oppure compare da solo. Le finestre larghe mostrano affiancati le scorciatoie e «Your plans», quelle strette li impilano. Prema Invio per attivare la riga sotto il cursore; `SPC P` apre la barra laterale dei piani.
-
-## Configurare le barre laterali
-
-Un file `dwpvim.json` stabilisce da che lato si trovano le due barre laterali e quanto sono larghe. Il file nella directory dell’editor (`~/.config/nvim`) vale per ogni progetto, e un `.dwpvim.json` nella directory da cui avvia Neovim lo sostituisce per quel progetto. Le impostazioni vengono lette all’avvio, quindi riavvii Neovim dopo aver modificato un file.
+Le impostazioni si trovano in `dwpvim.json`, nella directory dell’editor (`~/.config/nvim`). Un `.dwpvim.json` in un progetto le sostituisce per quel progetto.
 
 ```json
 {
-  "tree":  { "side": "left", "width": 40 },
-  "plans": { "side": "left", "width": 48 },
-  "sidebars": { "exclusive": true }
+  "explorer": { "auto_open": "no_args", "width": 40 },
+  "theme": { "variant": "light" }
 }
 ```
 
 | Chiave | Valori | Predefinito | Che cosa fa |
 |---|---|---|---|
-| `tree.side` | `"left"` o `"right"` | `"left"` | Lato dell’albero dei file (`SPC n`) |
-| `tree.width` | numero intero, da 20 a 120 | `40` | Larghezza massima dell’albero; si restringe comunque al contenuto |
-| `plans.side` | `"left"` o `"right"` | `"left"` | Lato della barra laterale dei piani (`SPC P`) |
-| `plans.width` | numero intero, da 20 a 120 | `48` | Larghezza massima della barra laterale dei piani |
-| `sidebars.exclusive` | `true` o `false` | `true` | Una sola barra laterale alla volta; con `false` restano aperte entrambe |
+| `explorer.auto_open` | `"always"`, `"no_args"` o `"never"` | `"always"` | Quando l’esploratore si apre da solo |
+| `explorer.width` | numero intero, da 20 a 120 | `32` | Larghezza dell’esploratore, in colonne |
+| `explorer.show_hidden` | `true` o `false` | `false` | Se i file nascosti sono elencati all’avvio |
+| `theme.variant` | `"dark"` o `"light"` | `"dark"` | Il tema all’avvio |
+| `picker.preview` | `true` o `false` | `true` | La finestra di anteprima della ricerca dei file |
 
-Un file mancante non è un problema. Un file che non è JSON valido, una chiave sconosciuta o un valore non valido vengono ignorati e segnalati, mai fatali. Esegua `:DwpConfig` per vedere ogni valore in vigore, il file da cui proviene e gli eventuali problemi rilevati.
-
-## Un editor più leggero
-
-La versione 0.6.0 rimuove ciò che nessuno usava, così ci sono meno plugin da fissare e meno pacchetti da installare e aggiornare al primo avvio:
-
-- Undici language server di Mason sono ritirati: efm, diagnosticls, tailwindcss, grammarly, bashls e i server per astro, svelte, Vue 2, Angular, SQL e Vim script.
-- nvim-lint è rimosso, perché non è mai stato configurato alcun linter.
-- Le voci del formatter prettier sono rimosse, perché nulla installava prettier. `:Format` mantiene biome, black, shfmt e stylua.
-- marksman resta per seguire i link, completare link e intestazioni e per la struttura del documento, con le sue diagnostiche silenziate. Markdown resta senza formatter di proposito.
-
-Sono abilitati solo i server elencati dalla configurazione, anche quando Mason ne conserva altri da una configurazione precedente. Ogni plugin, server e strumento, con il motivo per cui è presente, è elencato in [PLUGINS.md](https://github.com/DailybotHQ/deepworkplan-vim/blob/v1.1.4/docs/PLUGINS.md).
+Un valore errato viene ignorato con un avviso e non ferma mai l’editor. `:DwpConfig` mostra ogni valore in vigore e da dove proviene, e `:DwpConfig reload` applica una modifica senza riavviare. Un file di progetto non può indicare un programma da eseguire. Tutte le chiavi sono nel [riferimento della configurazione](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/CONFIGURATION.md).
 
 ## Installazione
 
-L’installazione è composta da tre comandi: scarichi lo script, lo verifichi con lo SHA-256 del file servito da questo sito, poi lo esegua. L’installer fissa la propria release, quindi installa esattamente `v1.1.4`, la release descritta in questa pagina, a meno che non [scelga un’altra versione](#choose-a-version).
+L’installazione è composta da tre comandi: scarichi lo script, lo verifichi con lo SHA-256 del file servito da questo sito, poi lo esegua. L’installer fissa la propria release, quindi installa esattamente `v2.0.1`, a meno che non [scelga un’altra versione](#choose-a-version).
 
 <VimInstall lang="it" />
 
 In ordine, l’installer:
 
-1. Controlla il sistema operativo e il gestore di pacchetti e installa git, curl e un interprete Lua se ne manca qualcuno (nessuno con `--skip-packages`).
-2. Risolve la versione: la propria release, oppure quella richiesta da `--version`.
+1. Controlla il sistema operativo e il gestore di pacchetti e installa git e curl se mancano (nulla con `--skip-packages`).
+2. Risolve la versione: la propria release, oppure quella richiesta.
 3. Con `--nvim X.Y.Z`, installa quella release di Neovim in `~/.local/opt`, verificata con lo SHA-256 pubblicato da Neovim.
-4. Chiede prima di toccare una configurazione Neovim esistente. Senza terminale, si ferma e non cambia nulla, a meno che `--yes` non gli indichi di spostare da parte quella configurazione.
-5. Clona il repository in `~/.config/nvim` oppure lo aggiorna se è già presente.
-6. Esegue il `lua install.lua` del repository.
-7. Installa i plugin in modalità headless e li verifica, quindi non serve chiudere e riaprire. Con `--strict`, un’installazione dei plugin non riuscita o incompleta è un errore.
+4. Chiede prima di toccare un’altra configurazione Neovim. Senza terminale, si ferma e lascia intatta quella configurazione, a meno che `--yes` non gli indichi di spostarla da parte.
+5. Clona il repository in `~/.config/nvim`, oppure lo aggiorna lì e conserva il Suo `dwpvim.json`.
+6. Con `--tools`, chiede al gestore di pacchetti ripgrep e `fd`; con `--lsp`, i language server. L’editor funziona anche senza.
+7. Avvia l’editor installato ed esegue il suo controllo di stato. Con `--strict`, un problema in questa fase è un errore.
 
-Lo script servito qui è una copia identica byte per byte di `install.sh` al tag `v1.1.4`. Il suo checksum è servito accanto, all’indirizzo `https://deepworkplan.com/vim/install.sh.sha256`, quindi può verificare il download con `shasum -a 256 -c install.sh.sha256` (su Linux, `sha256sum -c install.sh.sha256`). Per una verifica da una seconda origine, lo confronti con la riga di `install.sh` in `SHA256SUMS` nella release su GitHub. Esegua `bash install.sh --help` per elencare tutte le opzioni.
+Lo script servito qui è una copia identica byte per byte di `install.sh` al tag `v2.0.1`. Il suo checksum è servito accanto, all’indirizzo `https://deepworkplan.com/vim/install.sh.sha256`. Per una verifica da una seconda origine, lo confronti con la riga di `install.sh` in `SHA256SUMS` nella release su GitHub. Esegua `bash install.sh --help` per elencare tutte le opzioni.
+
+<a id="coming-from-version-1" class="scroll-mt-24"></a>
+
+## Se proviene dalla versione 1
+
+L’installer aggiorna una versione 1 non modificata **sul posto, senza chiedere**. Se ne ha modificato i file o vi ha eseguito dei commit, prima chiede, oppure si ferma senza cambiare nulla. Prima di eseguirlo, tenga presente che cosa cambia:
+
+- **I tasti sono nuovi.** Ogni mappatura è stata ridefinita; `SPC h h` le elenca.
+- **Le viste di Deep Work Plan non ci sono più.** Il browser dei piani, il lettore dei piani e la vista delle corsie non sono nella versione 2, e nemmeno l’anteprima Markdown.
+- **Le impostazioni ripartono da zero.** Il Suo `dwpvim.json` viene conservato, ma le impostazioni della versione 1 non vengono lette; l’editor indica le chiavi che non conosce.
+- **Non ci sono plugin.** Ciò che la versione 1 ha scaricato resta nella directory dei dati, inutilizzato, e l’installer dice dove.
+
+Per restare alla versione 1, mantenga la release `v1.1.4`. L’installer della versione 2 non installa release precedenti: usi l’installer [pubblicato con quella release](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4).
 
 <a id="choose-a-version" class="scroll-mt-24"></a>
 
 ## Scegliere una versione
 
-Per impostazione predefinita l’installer installa la propria release, `v1.1.4`. Per sceglierne un’altra, imposti `DWP_VIM_VERSION` o passi `--version`: fanno la stessa cosa, quindi usi quello che si legge meglio; un’opzione prevale sull’ambiente. Ciascuno accetta:
+Passi `--version` o imposti `DWP_VIM_VERSION`; un’opzione prevale sull’ambiente. La release più vecchia che installa è la `2.0.0`.
 
 | Forma | Esempio | Installa |
 |---|---|---|
-| Versione esatta | `1.0.0` o `v1.0.0` | Quella release |
-| Versione minima | `'>=0.4.2'` | La release stabile più recente pari o superiore al minimo |
+| Versione esatta | `2.0.1` o `v2.0.1` | Quella release |
+| Versione minima | `'>=2.0.0'` | La release stabile più recente pari o superiore al minimo |
 | Più recente | `latest` | La release stabile più recente |
 
-Dopo il download e la verifica del checksum descritti sopra:
-
 ```bash
-
-# exact version
-DWP_VIM_VERSION=1.0.0 bash install.sh
-bash install.sh --version 1.0.0
-
-# minimum floor: the newest stable release at or above 0.4.2
-DWP_VIM_VERSION='>=0.4.2' bash install.sh
-
-# latest stable release
+bash install.sh --version 2.0.1
+DWP_VIM_VERSION='>=2.0.0' bash install.sh
 bash install.sh --version latest
 ```
 
-Metta il minimo tra virgolette, così che la shell non interpreti `>` come un reindirizzamento. Le versioni si risolvono solo in tag di release stabili. Per un ramo o un commit, imposti invece `DWP_VIM_REF` (`DWP_VIM_REF=main` segue `main`); una versione e un riferimento in disaccordo sono un errore.
+Metta il minimo tra virgolette, così che la shell non interpreti `>` come un reindirizzamento. Per un ramo o un commit, imposti invece `DWP_VIM_REF` (`DWP_VIM_REF=main` segue `main`).
 
 ### Container e CI
 
-In un’immagine o in un job di CI, dove non c’è un terminale e spesso nemmeno l’accesso root, scarichi e verifichi lo script, poi lo esegua in un solo passaggio con opzioni che rendono il risultato riproducibile:
+In un’immagine o in un job di CI, scarichi e verifichi lo script, poi lo esegua come utente non root con opzioni che rendono il risultato riproducibile:
 
 ```bash
 curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
 sha256sum -c install.sh.sha256 && \
-bash install.sh --version 1.0.0 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 ```
 
-- `--version 1.0.0` fissa la release dell’editor.
-- `--nvim 0.12.5` installa quella release di Neovim in `~/.local/opt/nvim-v0.12.5`, collegata come `~/.local/bin/nvim` e verificata con lo SHA-256 pubblicato da Neovim (Linux e macOS).
-- `--skip-packages` non installa alcun pacchetto di sistema: l’immagine deve già fornire git, curl e Lua.
-- `--strict` termina con un codice diverso da zero quando l’installazione headless dei plugin non riesce o lascia plugin mancanti. Verifica anche che ogni plugin, e pckr, sia al commit che la release fissa in `pckr/lockfile.lua`.
-
-Ogni opzione ha una variabile d’ambiente equivalente (`DWP_VIM_VERSION`, `DWP_VIM_NVIM`, `DWP_VIM_SKIP_PACKAGES=1`, `DWP_VIM_STRICT=1`). Aggiunga `--yes` solo quando l’immagine può già contenere una configurazione Neovim da spostare da parte.
+`--skip-packages` non installa alcun pacchetto di sistema, quindi l’immagine deve già fornire git, curl e tar. Ogni opzione ha una variabile d’ambiente equivalente, come `DWP_VIM_NVIM` o `DWP_VIM_STRICT=1`.
 
 ## Requisiti e piattaforme
 
 - Neovim 0.12 o successivo. Lo installi da sé, oppure lasci che l’installer aggiunga una release verificata con `--nvim X.Y.Z` (Linux e macOS).
-- Lua: `lua`, `lua5.4` o `luajit`. L’installer ne aggiunge uno se manca.
-- macOS, Linux e WSL eseguono l’installer. Windows ha un percorso manuale documentato nel README del repository: installare Neovim con winget, clonare il tag `v1.1.4` in `%LOCALAPPDATA%\nvim` ed eseguire `lua install.lua` da Git Bash.
-- Licenza GPL-3.0: libero da usare, studiare e modificare.
+- git e curl. L’installer li aggiunge se mancano.
+- macOS, Linux e WSL eseguono l’installer. Su Windows, installi Neovim con winget e cloni il tag `v2.0.1` in `%LOCALAPPDATA%\nvim`; quel clone è l’intera installazione.
 
-## Aggiornare, fissare la versione e disinstallare
+## Aggiornare e disinstallare
 
-Per aggiornare, esegua l’installer di una release più recente, oppure esegua `bash install.sh --version latest`. Rieseguirlo sposta un checkout esistente di DeepWorkPlan Vim alla release scelta, conserva i suoi rami e non azzera mai le modifiche locali: quando andrebbero perse modifiche o commit locali, si ferma e non cambia nulla.
+Per aggiornare, esegua l’installer di una release più recente, oppure esegua `bash install.sh --version latest`.
 
-Per fissare una release, usi `--version` (si veda [Scegliere una versione](#choose-a-version)); per un ramo o un commit, imposti `DWP_VIM_REF`. Preferisca una release: le release precedenti a `v0.4.0` non includono i gesti, il browser dei piani, il visualizzatore Markdown né questo installer.
-
-```bash
-
-# pin a specific release, here the previous one
-curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
-curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
-shasum -a 256 -c install.sh.sha256 && \
-bash install.sh --version 0.5.1
-```
-
-Per disinstallare, esegua `lua delete.lua` dalla directory di configurazione. Rimuove la configurazione, i plugin, i dati di Mason, la cache e lo stato e la copia del font fatta dall’installer, e lascia intatti il binario di Neovim e i pacchetti di sistema.
+Per disinstallare, esegua lo script fornito con l’editor. Elenca ciò che rimuoverà, chiede conferma e propone di ripristinare la configurazione che l’installer ha spostato da parte. Neovim resta installato.
 
 ```bash
-cd ~/.config/nvim && lua delete.lua
+bash ~/.config/nvim/uninstall.sh
 ```
 
 ## Domande
 
 ### Sovrascriverà la mia configurazione di Neovim?
 
-No, non senza la Sua approvazione. Quando trova una configurazione che non è DeepWorkPlan Vim, un’esecuzione interattiva chiede prima di spostarla in `~/.config/previous-deepworkplan-vim`. Senza terminale si ferma e non cambia nulla, a meno che non passi `--yes` per spostarla da parte senza intervento. Se quel percorso di backup esiste già, si ferma sempre e non cambia nulla.
+Non senza la Sua approvazione. Quando l’installer trova una configurazione che non è DeepWorkPlan Vim, chiede prima di spostarla in `~/.config/previous-deepworkplan-vim`. Senza terminale si ferma e lascia intatta quella configurazione, a meno che non passi `--yes`. Una versione 1 di DeepWorkPlan Vim già installata è un caso diverso: viene [aggiornata sul posto](#coming-from-version-1).
 
-### Funziona su Windows?
+### Può mostrare i miei Deep Work Plan?
 
-L’installer non funziona su Windows. Usi il percorso manuale del README del repository, oppure esegua l’installer dentro WSL.
+La versione 2 non ha viste dei piani. Un piano è Markdown in `.dwp/plans/`, quindi può aprirne i file dall’esploratore: lì prema `H` per mostrare i file nascosti. La ricerca dei file rispetta `.gitignore`, quindi non elenca i piani in un repository che ignora `.dwp/`. Per vedere a che punto è un piano, chieda al Suo agente [`/dwp-status`](/kit/dwp-status).
 
 ### Mi serve Deep Work Plan per usarlo?
 
-No. È prima di tutto un editor. Non installa né richiede la skill di Deep Work Plan; il browser dei piani semplicemente non ha nulla da elencare finché non esiste una cartella `.dwp/plans/`.
+No. È prima di tutto un editor, e non installa né richiede la skill di Deep Work Plan.
 
 ### Come lo usa l’addon vim?
 
-Deep Work Plan v8 offre l’editor come addon facoltativo `vim` durante l’onboarding. L’addon rileva un’installazione esistente in sola lettura, tramite il file `addon/surface.json` dell’editor, e offre l’installazione fissata e verificata tramite checksum solo con il Suo consenso. Non sovrascrive mai una configurazione Neovim esistente senza un’approvazione esplicita, e non è mai obbligatorio.
-
-### Come lo usano gli agenti di programmazione?
-
-È pensato per le persone e per gli agenti di programmazione che vivono in un terminale. Le sue combinazioni di tasti sono fissate da test di contratto, quindi la memoria muscolare, e ciò che un agente si aspetta, sopravvivono agli aggiornamenti.
-
-### Quale versione ottengo?
-
-L’installer installa la release a cui appartiene — oggi `v1.1.4` — a meno che non ne scelga un’altra con `--version` o `DWP_VIM_VERSION`: una versione esatta, un minimo `>=` o `latest`. `DWP_VIM_REF` accetta un ramo o un commit; `DWP_VIM_REF=main` segue `main`. Questa pagina descrive la release `v1.1.4`, che include tutte le funzioni elencate qui.
+Deep Work Plan v8 offre l’editor come addon facoltativo `vim` durante l’onboarding. L’addon rileva un’installazione esistente in sola lettura, tramite il file `addon/surface.json` dell’editor, e offre l’installazione fissata e verificata tramite checksum solo con il Suo consenso. Non è mai obbligatorio.
 
 ### Con quale licenza è distribuito e da dove deriva?
 
-GPL-3.0. Deriva da mu-vim di Andrés M Prieto e il riconoscimento resta nel repository.
+MIT. La versione 2 si è ispirata a [mu-vim](https://github.com/AndresMpa/mu-vim), di Andrés M Prieto, e non ne condivide il codice. Le versioni fino a `v1.1.4` derivavano da mu-vim e restano sotto GPL-3.0 ai rispettivi tag.
 
 ## Codice sorgente e licenza
 
-Il codice sorgente è nel [repository di DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim). È pubblico e con licenza GPL-3.0, derivato da [mu-vim](https://github.com/AndresMpa/mu-vim).
+Il codice sorgente è il [repository pubblico di DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim), con licenza MIT.
 
 ## Voci correlate del kit
 

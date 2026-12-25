@@ -10,7 +10,7 @@ order: 8
 
 每个终端编码代理都有自己的一套参数用于继续会话，有自己的方式隔离第二个账户，有自己的无头模式，也有自己用于跳过权限提示的开关。**[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** 在它们之上提供统一的命令界面：`ak <kind> [@profile]`。
 
-这个附加组件把该工具包集成进 **DWP v8**（技能包 `v8.1.8`），作为**无头**委派传输方式。它是可选的：没有它，每项任务都在当前会话中运行，与以往完全一样。工具包本身是一个 MIT 产品，脱离 Deep Work Plan 也能使用。
+这个附加组件把该工具包集成进 **DWP v8**（技能包 `v8.2.0`），作为**无头**委派传输方式。它是可选的：没有它，每项任务都在当前会话中运行，与以往完全一样。工具包本身是一个 MIT 产品，脱离 Deep Work Plan 也能使用。
 
 Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loop engineering 和可测量的效率。插件与集成可以扩展 harness 和循环；方法论本身即可独立运作。
 
@@ -19,6 +19,7 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 - **所有 CLI 共用一套语法。** `ak claude`、`ak codex`、`ak cursor`、`ak opencode`、`ak pi`、`ak cline`、`ak grok` 和 `ak antigravity`，以及各提供方路由（Z.AI GLM、Azure OpenAI、xAI 和 Gemini API），使用相同的会话参数：`-c` 继续，`-r <id>` 恢复。
 - **配置档。** `ak claude @work` 在独立的主目录中运行第二个账户，与第一个账户相互隔离。
 - **无头运行。** `ak run <kind> -- "<prompt>"` 以非交互方式运行一条提示，并返回有文档说明的退出码，也可选择以单个 JSON 对象返回。
+- **图片与音频。** `ak image`、`ak audio` 和 `ak media` 让任何代理或脚本都能通过 Codex 账户获取媒体文件（[工作方式](#图片与音频)）。
 - **诊断工具。** `ak doctor --json` 报告已安装哪些 CLI、有哪些配置档，以及已设置的密钥的名称——绝不报告其值。
 - **经校验的安装。** `ak install <cli>` 从供应商的官方渠道以固定版本安装缺失的 CLI，并对照固定的 sha256 或 npm 注册表的完整性信息进行校验。
 - **熟悉的名称。** 两个别名预设，在你启用之前保持关闭：`classic`（`claudex`、`codexx`、`cursorx`、`opencodex`、`pix`、`clinex`、`grokx`）和 `providers`（`claude-glm`、`codex-azure`、`codex-xai`、`pi-glm`、…），每个都对应一个 `ak <kind>`。
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # 跳过已租给他人的账�
 
 工作只在你为计划声明的账户之间转移，并遵守每个厂商的条款：任何代理都不会创建账户、续期登录或使用 Codex 的重置额度。Deep Work Plan 技能包通过自己的辅助程序读取判定结果，并把它转化为继续、准备或交接；没有该工具包，或工具包版本较旧时，容量报告为未知（unknown），绝不报告为 ok。
 
+## 图片与音频
+
+自工具包 1.8.0 起，任何代理或脚本都可以向 Codex 账户请求图片和音频。Codex 使用自己的登录进行生成；`ak` 检查文件，把它们放到你指定的位置，并打印其路径。目前只有 Codex 这一个代理能够生成。
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # 哪些账户能够生成，以及还缺什么
+```
+
+**你需要准备什么**
+
+- 图片：一个通过 ChatGPT 登录的 Codex 账户。
+- 音频：还需要 Sound 插件（`audiogen`），在每个配置档中各安装一次：打开 `ak codex @work`，输入 `/plugins`，然后选择 Sound。`ak` 从不替你安装插件或登录。
+- `ffmpeg`：除 PNG 和 WAV 之外的所有格式都需要它。
+
+**你可以预期什么**
+
+- `ak` 证明文件是完整的，并且格式与其文件名所示一致。它不评判画面或声音的好坏：请自行检查结果。
+- 没有 `--overwrite` 时，绝不会替换已有文件。`--skip-existing` 保留有效的文件，只生成缺失的文件。
+- 每次生成都计入该账户自身的限额，因此不会自动重试任何内容。
+- 无论权限姿态如何，负责生成的代理都只能在一个私有的作业文件夹中写入。
+- 一次请求最多可包含 8 张图片、8 个参考文件（`--ref`）和 180 秒音频。`ak media batch FILE` 最多运行 32 个作业，同时最多运行 4 个。
+- `--new-voice` 允许代理在账户中创建并保存一个声音。不带该参数时，需要新声音的请求会以 `blocked` 状态停止。
+
+如果要向已在另一个窗格中打开的 Codex 代理提出请求，`ak media brief` 会写出请求内容，`ak media verify` 会检查它返回的文件。全部选项见工具包的[媒体指南](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md)。
+
 ## 安装
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.7.1`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
+要求：macOS 或 Linux 上的 `bash`，以及 `python3` 3.9 或更新版本；仅此而已。Windows 使用 `install.ps1`。请固定 `v1.8.0`：`v0.2.0` 和 `v0.2.1` 不受支持。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.7.1`，接口 1 |
+| 产品 | `DailybotHQ/coding-agents-kit`，标签 `v1.8.0`，接口 1 |
 | 注册表键 | `.dwp/config.json` 中的 `agentkit` |
 | 传输方式 | 无头：每个被委派者在专用的 git worktree 中执行一次 `ak run` |
 | 提供 | `subagents`、`cancel_children`、`model_routing` |
@@ -123,6 +152,15 @@ ak doctor
 - **Omarchy**：`@default` 跟随 Omarchy 为 Claude、Codex 和 Grok 选定的订阅账户，`ak doctor` 会显示 Omarchy 部分；`AGENTKIT_OMARCHY=0` 可将其关闭。`ak update` 会跳过归发行版软件包所有的 CLI，而不是安装一份会被系统版本遮蔽的副本。
 
 工具包 v1.7.1 是一个补丁版本：本地模型类型默认最多请求 8192 个输出 token（`LOCAL_LLM_MAX_TOKENS`，原为 4096），工具包内置的技能升级到技能包 8.1.7、herdr-peers 2.4.3 和 AI Diff Reviewer 3.4.5。接口 1 不变。
+
+## coding-agents-kit 1.8.0 起（接口 1）
+
+这是一个次要版本；接口 1 不变，因为只新增了键和参数。
+
+- **媒体命令**：`ak image`、`ak audio` 和 `ak media`（见[图片与音频](#图片与音频)），以及 `agentkit-media` 技能（`ak --skill media`）。
+- **`ak run --resume ID`** 让无头会话再进行一轮，适用于 Claude、Codex、Cursor、OpenCode、Pi、Grok、Antigravity 和 Qwen Code。运行信封现在带有用于恢复会话的 `session_id`。
+- **更多运行方式**：`--with <options> -- "<prompt>"` 传递 CLI 自身的选项，`--image FILE` 附加一张图片（Codex），`--prompt-file FILE` 从文件读取提示，而 `ak <kind> --headless` 是 `ak run <kind>` 的另一种写法。
+- **模型**：`--model`、`--class` 和模型策略现在也涵盖 Cursor、Grok 和 Antigravity。
 
 ## 默认自主运行，退出选项始终优先
 

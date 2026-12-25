@@ -34,6 +34,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "Bản phát hành skill v8.1.8"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
+  - label: "Bản phát hành skill v8.2.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.2.0"
   - label: "LOOP_ENGINEERING.md (chuẩn tắc, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering trong trình đọc đặc tả"
@@ -105,6 +107,16 @@ Bản phát hành 8.1.1 là bản vá từ một đợt kiểm toán độc lậ
 
 Bản phát hành 8.1.6 khép lại các lỗ hổng kiểm chứng. `ledger.py gate` chỉ ghi nhận bằng chứng quan sát được cho phép kiểm tra mà `gate_intent` của tác vụ khai báo cho tiêu chí đó, so sánh theo từng từ của shell; mọi lệnh khác đều bị từ chối và không có gì được ghi nhận, và kiểm tra tuân thủ thất bại với một nhật ký đã chứa lần chạy như vậy. Một kế hoạch v8 không bao giờ được báo là đã xong khi Final Review của nó vẫn còn nợ: `done` của bước hành động tiếp theo mang trường bổ sung `final_review` (`owed` hoặc `recorded`), và khi review vẫn còn nợ, `loop.sh` chạy agent một lần với prompt Final Review rồi thoát với mã 7 thay vì báo kế hoạch đã hoàn tất. Bên tiêu thụ nào xác thực đầu ra này theo một bản sao cũ của schema `dwp-next-action/v1` phải làm mới bản sao đó. `materialize` của một hợp đồng v8 yêu cầu `analysis_results/HUMAN_NOTE.md`, tức yêu cầu nguyên văn, và review có hướng dẫn được định nghĩa trước bước materialize. Các tuyên bố về tính di động nêu rõ mức bằng chứng theo từng agent, và tự động hóa phát hành cài đặt bằng skills CLI 1.11.0, phiên bản từ chối `--force`. Bản phát hành 8.1.7 chuyển các descriptor addon sang coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 và Dailybot v3.25.7. Bản phát hành 8.1.8 chỉ thay đổi các phiên bản được ghim trong descriptor: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 và devcontainer-kit v1.5.3.
 
+## Bản phát hành 8.2.0: hình ảnh và âm thanh, cùng một trình soạn thảo mới
+
+Bản phát hành 8.2.0 hỗ trợ các bản phát hành mới của bốn sản phẩm addon; không có hợp đồng hay schema nào thay đổi. Các descriptor ghim coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 và devcontainer-kit v1.6.0.
+
+- **Hình ảnh và âm thanh trong một kế hoạch.** Một tác vụ nêu tên các tệp cần tạo có thể để một tài khoản Codex tạo chúng bằng `ak image` hoặc `ak audio`, hoặc yêu cầu một agent ngang hàng qua Herdr. Việc này cần quyền `agent_delegation` của kế hoạch và một tài khoản Codex đã đăng nhập bằng ChatGPT; âm thanh còn cần plugin Sound. Bộ kit kiểm tra rằng một tệp còn nguyên vẹn, chứ không phải rằng nó trông hay nghe đúng ý.
+- **Các lượt tiếp nối.** Khi tác vụ vẫn còn mở, một lead có thể gửi một chỉnh sửa cho một agent được ủy thác headless bằng `ak run --resume`, trong cùng worktree.
+- **DeepWorkPlan Vim 2** là một trình soạn thảo mới để xem lại những gì các agent đã thay đổi, theo giấy phép MIT và không có plugin. Nó không có trình duyệt kế hoạch, chế độ xem lane hay phần xem trước Markdown, nên một agent chỉ nâng cấp bản cài phiên bản 1 sau khi có lời đồng ý rõ ràng.
+- **Windows.** Công cụ hỗ trợ của herdr-peers và autopilot của nó chạy trực tiếp trên đó.
+- **Một cảnh báo rõ ràng hơn.** Một sản phẩm `vim` hoặc `devcontainer` đã cài mà pack không hỗ trợ giao diện của nó giờ đưa ra cảnh báo; trước đây nó im lặng.
+
 Bản phát hành v7 cuối cùng là **7.12.2**.
 
-Bản phát hành skill đã cài đặt: **8.1.8**.
+Bản phát hành skill đã cài đặt: **8.2.0**.

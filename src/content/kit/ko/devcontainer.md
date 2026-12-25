@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer 애드온
 
-사람, 편집기, 코딩 에이전트 모두가 사용할 수 있는, 재현 가능하고 격리된 개발 컨테이너를 리포지토리에 제공합니다. **DWP v8**(팩 `v8.1.8`)에서 이 애드온은 Deep Work Plan 없이도 동작하는 MIT 제품인 [**devcontainer-kit**](https://github.com/DailybotHQ/devcontainer-kit)을 통합합니다. 선택형이며, 리포지토리는 이것 없이도 완전히 적합합니다.
+사람, 편집기, 코딩 에이전트 모두가 사용할 수 있는, 재현 가능하고 격리된 개발 컨테이너를 리포지토리에 제공합니다. **DWP v8**(팩 `v8.2.0`)에서 이 애드온은 Deep Work Plan 없이도 동작하는 MIT 제품인 [**devcontainer-kit**](https://github.com/DailybotHQ/devcontainer-kit)을 통합합니다. 선택형이며, 리포지토리는 이것 없이도 완전히 적합합니다.
 
 Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하니스, Loop engineering, 측정된 효율입니다. 애드온과 통합 기능은 하니스와 루프를 확장할 수 있지만, 방법론은 단독으로도 작동합니다.
 
@@ -23,20 +23,20 @@ Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하
 ## 설치
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-요구 사항: Linux 또는 macOS 호스트의 `bash` 3.2 이상과 `python3` 3.11 이상, 그리고 컨테이너 명령을 위한 Docker와 Compose v2. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요. `v1.5.3`에 고정하세요. `v0.2.0`은 지원되지 않습니다.
+요구 사항: Linux 또는 macOS 호스트의 `bash` 3.2 이상과 `python3` 3.11 이상, 그리고 컨테이너 명령을 위한 Docker와 Compose v2. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요. `v1.6.0`에 고정하세요. `v0.2.0`은 지원되지 않습니다.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/devcontainer-kit`, 태그 `v1.5.3`, 인터페이스 2 |
+| 제품 | `DailybotHQ/devcontainer-kit`, 태그 `v1.6.0`, 인터페이스 2 |
 | 레지스트리 키 | `.dwp/config.json`의 `devcontainer` |
 | 리포지토리별 설정 | `.devcontainer/dck.toml` |
 | 감지 | `dck doctor --json` |
 
-**`v1.0.0`부터 안정 버전입니다.** 공개 인터페이스는 시맨틱 버저닝을 따르며, 호환성을 깨는 변경은 새 메이저 버전에서만 이루어집니다(파일의 경우 새 인터페이스 번호도 함께). 그 대상은 `dck` 동사와 문서화된 플래그 및 종료 코드(`0` 성공, `1` 실패, `2` 사용법, `3` 구성, `4` 환경, `5` 거부), `dck.toml`, 호스트 프로필, `dck doctor --json` 스키마(인터페이스 2), 그리고 렌더링 계약, 즉 `dck init`이 작성하고 소유하는 파일, 그것이 보존하는 `dck:managed` 마커와 사용자 블록, 엔트리포인트가 읽는 환경입니다. `v0.3.7`에서 넘어올 때 깨지는 것은 없습니다. `dck init`과 `dck rebuild`를 실행해 이미지가 현재 고정 버전을 담도록 하세요. `v1.5.3` 이미지에는 Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1, DeepWorkPlan Vim 1.1.4가 들어 있습니다.
+**`v1.0.0`부터 안정 버전입니다.** 공개 인터페이스는 시맨틱 버저닝을 따르며, 호환성을 깨는 변경은 새 메이저 버전에서만 이루어집니다(파일의 경우 새 인터페이스 번호도 함께). 그 대상은 `dck` 동사와 문서화된 플래그 및 종료 코드(`0` 성공, `1` 실패, `2` 사용법, `3` 구성, `4` 환경, `5` 거부), `dck.toml`, 호스트 프로필, `dck doctor --json` 스키마(인터페이스 2), 그리고 렌더링 계약, 즉 `dck init`이 작성하고 소유하는 파일, 그것이 보존하는 `dck:managed` 마커와 사용자 블록, 엔트리포인트가 읽는 환경입니다. `v0.3.7`에서 넘어올 때 깨지는 것은 없습니다. `dck init`과 `dck rebuild`를 실행해 이미지가 현재 고정 버전을 담도록 하세요. `v1.6.0` 이미지에는 Herdr 0.9.5, herdr-peers 2.6.0, coding-agents-kit 1.8.0, DeepWorkPlan Vim 2.0.1가 들어 있습니다.
 
 ## 레이어
 
@@ -155,6 +155,13 @@ copy_keys = true              # default false
 ## devcontainer-kit 1.5.3부터 (인터페이스 2)
 
 릴리스 1.5.3은 패치입니다. 이미지는 coding-agents-kit 1.7.1과 herdr-peers 2.4.3으로 옮겨 가며, 각각 해당 릴리스의 다이제스트와 대조합니다. 저장소 자체는 pack 8.1.7과 AI Diff Reviewer 3.4.5를 사용합니다. `agents` 레이어는 이전처럼 coding-agents-kit를 설치하며, 새로 추가된 `qwen`이나 `*-local` 종류는 제공하지 않습니다. 인터페이스 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, Dailybot CLI 고정 버전, dck 자체 인터페이스는 바뀌지 않습니다. 이미지에 새 고정 버전이 반영되도록 `dck init`과 `dck rebuild`를 실행하세요.
+
+## devcontainer-kit 1.6.0부터 (인터페이스 2)
+
+릴리스 1.6.0은 이미지에 포함되는 버전을 옮기며, 각각 해당 릴리스의 다이제스트와 대조합니다. DeepWorkPlan Vim 2.0.1, `agents` 레이어의 coding-agents-kit 1.8.0, 그리고 herdr-peers 2.6.0입니다. 인터페이스 2, Herdr 0.9.5, `dck` 명령, `dck.toml`은 바뀌지 않습니다. 이미지에 새 고정 버전이 반영되도록 `dck init`과 `dck rebuild`를 실행하세요.
+
+- **다시 빌드하면 에디터가 바뀝니다.** [DeepWorkPlan Vim](/kit/vim) 2는 키와 설정이 다른 새 에디터이며, 버전 1의 플러그인, 계획 뷰, Markdown 미리보기가 없습니다. 제외하려면 `[layers]` 아래에 `editor = false`를 설정하세요.
+- **이미지와 오디오.** `agents` 레이어가 있으면 `ak image`와 `ak audio`가 ChatGPT로 로그인한 Codex 계정을 통해 파일을 생성합니다. 오디오에는 해당 프로필에 Sound 플러그인도 필요합니다. 이미지는 이 플러그인도, PNG와 WAV 이외의 형식에 필요한 `ffmpeg`도 설치하지 않습니다.
 
 ## 보안 기본값
 

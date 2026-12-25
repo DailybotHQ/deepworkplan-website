@@ -21,7 +21,6 @@ import base64
 import binascii
 import contextlib
 import datetime
-import fcntl
 import hashlib
 import json
 import os
@@ -35,7 +34,16 @@ import sys
 import time
 import unicodedata
 
-VERSION = '2.4.3'
+if os.name == 'nt':
+    fcntl = None
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.dont_write_bytecode = True  # no __pycache__ in the skill directory
+    import winport   # what Windows has instead of flock, mode bits, SIGTERM and ps
+else:
+    import fcntl
+    winport = None
+
+VERSION = '2.6.0'
 PROTOCOL = 2          # the highest protocol this helper speaks (metadata.protocol)
 BASE_PROTOCOL = 1     # what every message is stamped with, except a granted lead notice
 SUPPORTED_PROTOCOLS = ('1', '2')
@@ -87,6 +95,18 @@ class Stop(Exception):
 
 def now_iso():
     return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def absolute_path(value):
+    """True for an absolute path of any machine, `/…` or `C:\\…`: a record may
+    come from a machine that runs another system."""
+    return value.startswith('/') or bool(re.match(r'[A-Za-z]:[\\/]', value))
+
+
+def trim_path(path):
+    """Herdr on Windows names a directory with a final backslash; git and
+    realpath do not."""
+    return path.rstrip('\\') if re.match(r'[A-Za-z]:\\.', path) else path
 
 
 def new_ulid():
@@ -500,12 +520,20 @@ def my_pane(args=None):
 NOT_AN_AGENT = frozenset((
     'sh', 'bash', 'zsh', 'fish', 'dash', 'ksh', 'tcsh', 'csh', 'login', 'env',
     'sudo', 'timeout', 'nohup', 'launchd', 'init', 'systemd', 'tini',
-    'python', 'python3', 'node', 'tmux', 'screen', 'herdr', 'herdr-peers', 'ps'))
+    'python', 'python3', 'node', 'tmux', 'screen', 'herdr', 'herdr-peers', 'ps',
+    'py', 'cmd', 'powershell', 'pwsh', 'conhost', 'OpenConsole', 'WindowsTerminal', 'explorer'))
+
+# Set by the entry script under Git Bash: its own ancestors as Windows pids (winport.full_chain).
+MSYS_CHAIN_ENV = 'HERDRPEERS_MSYS_CHAIN'
 
 
 def process_table():
     """{pid: (ppid, tty, program)} from one `ps` listing; empty if ps fails.
     `program` is the basename of the executable, without a login-shell dash."""
+    if winport:
+        # Windows does not say which process has a terminal. Each is given one, so that
+        # the exception for a caller without any (owns_pane) is never granted by guess.
+        return dict((pid, (ppid, 'console', name)) for pid, (ppid, name) in winport.process_table().items())
     try:
         proc = subprocess.run(['ps', '-A', '-o', 'pid=,ppid=,tty=,comm='],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
@@ -522,6 +550,8 @@ def process_table():
 
 def ancestor_chain(table, pid=None):
     """This process and its ancestors, nearest first."""
+    if winport and pid is None:
+        return winport.full_chain(table, os.getpid(), os.environ.get(MSYS_CHAIN_ENV, ''))
     chain, pid = [], os.getpid() if pid is None else pid
     while pid and pid not in chain:
         chain.append(pid)
@@ -570,7 +600,8 @@ def pane_programs(pane):
     names = set()
     for proc in procs:
         if isinstance(proc, dict) and isinstance(proc.get('name'), str):
-            names.add(os.path.basename(proc['name']).lstrip('-'))
+            names.add(winport.program_name(proc['name']) if winport
+                      else os.path.basename(proc['name']).lstrip('-'))
     return names
 
 
@@ -599,6 +630,10 @@ def owns_pane(pane_pids_, pane_names, table, chain, declared):
     return bool(mine & (pane_names - NOT_AN_AGENT))
 
 
+# What the herdr CLI prints when the operating system refuses it the socket.
+SANDBOX_DENIED_RE = re.compile(r'PermissionDenied|Operation not permitted|Permission denied')
+
+
 def verify_own_pane(pane, declared=False):
     """Refuse to send from a stale pane id: the pane must exist on the local
     server and, when its foreground pids are visible from here, this process
@@ -606,6 +641,14 @@ def verify_own_pane(pane, declared=False):
     table (another PID namespace, e.g. a container) is accepted on existence
     alone. `declared` is True for a pane given with --pane."""
     rc, out, err = herdr(['pane', 'get', pane], timeout=8)
+    if rc != 0 and SANDBOX_DENIED_RE.search(err + out):
+        raise Stop(EXIT_ENV, 'this process may not reach the Herdr server (%s): the agent\'s '
+                   'sandbox blocks its socket. The pane id %s was not checked. Request to run '
+                   'this same command outside the sandbox through your own approval flow; '
+                   'nothing was sent' % (last_line(err or out), pane))
+    if rc == 124:
+        raise Stop(EXIT_HERDR, 'the local Herdr server did not answer about pane %s (%s); nothing '
+                   'was sent, try again' % (pane, last_line(err or out)))
     if rc != 0:
         raise Stop(EXIT_ENV, 'this pane\'s id %s (HERDR_PANE_ID) does not exist on the local '
                    'Herdr server; it is stale (panes are renumbered when moved or restored). '
@@ -910,6 +953,8 @@ class Store(object):
         # exist_ok: two commands starting together (a daemon and a `status`)
         # may both find the directory missing.
         os.makedirs(self.dir, 0o700, exist_ok=True)
+        if winport:
+            private_dir_windows(self.dir)
         if not self.owned_dir:
             parent = os.path.dirname(self.path)
             if parent:
@@ -967,12 +1012,12 @@ class Store(object):
     def lock(self):
         """Serialize check-then-append across panes sharing this log."""
         self.ensure()
-        fd = os.open(os.path.join(self.dir, '.lock'), os.O_RDWR | os.O_CREAT | NOFOLLOW, 0o600)
+        fd = open_fd(os.path.join(self.dir, '.lock'), os.O_RDWR | os.O_CREAT, 0o600)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            winport.lock(fd) if winport else fcntl.flock(fd, fcntl.LOCK_EX)
             yield
         finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            unlock(fd)
             os.close(fd)
 
     def save_reply(self, ask_id, text):
@@ -983,7 +1028,7 @@ class Store(object):
             os.makedirs(self.replies, 0o700)
         path = self.reply_path(ask_id)
         try:
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | NOFOLLOW, 0o600)
+            fd = open_fd(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         except OSError as exc:
             raise Stop(EXIT_POLICY, 'cannot store the reply at %s (%s)' % (path, exc.strerror))
         with os.fdopen(fd, 'w', encoding='utf-8') as fh:
@@ -994,10 +1039,56 @@ class Store(object):
 NOFOLLOW = getattr(os, 'O_NOFOLLOW', 0)
 
 
+def try_lock(fd):
+    """Take the exclusive lock on an open file, or raise OSError at once."""
+    winport.try_lock(fd) if winport else fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def unlock(fd):
+    if not winport:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return
+    try:
+        winport.unlock(fd)
+    except OSError:
+        pass   # never taken; closing the file releases it anyway
+
+
+def open_fd(path, flags, mode=0o600):
+    """os.open without following a symlink; on Windows a new file is private by its ACL."""
+    if winport:
+        return winport.open_fd(path, flags, mode)
+    return os.open(path, flags | NOFOLLOW, mode)
+
+
+def trusted_fd(fd, info, others=0):
+    """True when the open file is this user's and grants nobody else the access
+    in the mode bits `others` (on Windows: by its owner and its ACL)."""
+    if winport:
+        return winport.trusted(fd, others)
+    return info.st_uid == os.getuid() and not info.st_mode & others
+
+
+def replace_file(source, target):
+    (winport.replace if winport else os.replace)(source, target)
+
+
+def private_dir_windows(folder):
+    """Make a directory of this user's private, or raise: Stop when it is a
+    link or somebody else's, OSError when it cannot be changed."""
+    with winport.PrivateDir(folder) as held:
+        if held.ok:
+            return
+    winport.make_private(folder, directory=True)
+    with winport.PrivateDir(folder) as held:
+        if not held.ok:
+            raise Stop(EXIT_POLICY, '%s is not a private directory of this user' % folder)
+
+
 def write_private(path, text):
     """Create or replace a small private file without following symlinks."""
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | NOFOLLOW, 0o600)
+        fd = open_fd(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     except OSError as exc:
         raise Stop(EXIT_POLICY, 'cannot write %s (%s); a symlinked or unwritable file '
                    'is refused' % (path, exc.strerror))
@@ -1007,7 +1098,7 @@ def write_private(path, text):
 
 def append_line(path, line):
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | NOFOLLOW, 0o600)
+        fd = open_fd(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
     except OSError as exc:
         raise Stop(EXIT_POLICY, 'cannot write the record at %s (%s); nothing was sent — a '
                    'symlinked or unwritable log is refused' % (path, exc.strerror))
@@ -2013,7 +2104,7 @@ def lead_record_error(rec):
         return 'via must be one of %s or null' % ', '.join(LEAD_VIAS)
     v2 = rec.get('appoint') is not None or rec.get('via') is not None
     root = rec.get('repo_root')
-    if root is not None and (not isinstance(root, str) or not os.path.isabs(root)
+    if root is not None and (not isinstance(root, str) or not absolute_path(root)
                              or len(root) > 4096 or has_bad_control(root)
                              or secret_finding(root)):
         return 'malformed repo_root'
@@ -2052,7 +2143,7 @@ def lead_path(store, plan):
 
 def read_lead_file(path):
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
     except FileNotFoundError:
         return None
     except OSError as exc:
@@ -2142,7 +2233,7 @@ def save_lead(store, record, prior, via, appointments=None, revived=False):
                               and done >= 0 else MAX_REVIVES) + 1   # unreadable: counts as spent
         storage['revived_at'] = now_iso()
     write_private(tmp, json.dumps(storage, sort_keys=True) + '\n')
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def new_lead_record(plan, lead, epoch, succession, lanes, repo_root=None, appoint=None, via=None):
@@ -2487,7 +2578,7 @@ def write_revive_ticket(store, plan, pane, epoch, ttl, pid=None, workspace=None)
     path = os.path.join(store.dir, 'revive-%s.json' % binascii.hexlify(os.urandom(8)).decode('ascii'))
     body = {'schema': REVIVE_TICKET_SCHEMA, 'plan': plan, 'pane': pane, 'epoch': epoch,
             'workspace': workspace, 'expires': int(time.time() + ttl), 'daemon_pid': pid or os.getpid()}
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+    fd = open_fd(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'w') as fh:
         fh.write(json.dumps(body, sort_keys=True))
     return path
@@ -2507,13 +2598,13 @@ def find_revive_ticket(store, plan, pane, epoch, now=None):
             continue
         path = os.path.join(store.dir, name)
         try:
-            fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(path, os.O_RDONLY)
         except OSError:
             continue
         try:
             info = os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() \
-                    or info.st_mode & 0o077 or info.st_size > 4096:
+            if not stat.S_ISREG(info.st_mode) or not trusted_fd(fd, info, 0o077) \
+                    or info.st_size > 4096:
                 continue
             ticket = json.loads(os.read(fd, 4097).decode('utf-8'))
         except (OSError, ValueError, UnicodeDecodeError):
@@ -3659,7 +3750,11 @@ NOTIFY_TIMEOUT = 20
 NOTIFY_BUDGET = 20       # seconds of notify commands per pass, in all
 NOTIFY_QUEUE_MAX = 200
 NOTIFY_ENV = ('PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TMPDIR', 'TZ',
-              'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME')
+              'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME') + ((
+                  # What a Windows program needs to start and to find the user's directories.
+                  'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'COMSPEC', 'PATHEXT', 'TEMP', 'TMP', 'USERNAME',
+                  'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA',
+                  'PROGRAMFILES', 'NODEFAULTCURRENTDIRECTORYINEXEPATH') if os.name == 'nt' else ())
 
 
 def notify_budget():
@@ -3689,11 +3784,24 @@ def notify_env(keep=()):
     return dict((k, v) for k, v in os.environ.items() if k in NOTIFY_ENV or k in keep)
 
 
+def command_words(text):
+    """The words of a command line, without a shell. On Windows a backslash is a
+    path separator, not an escape, and the program is named by its full path."""
+    if not winport:
+        return shlex.split(text)
+    lexer = shlex.shlex(text, posix=True)
+    lexer.whitespace_split, lexer.commenters, lexer.escape = True, '', ''
+    words = list(lexer)
+    return [shutil.which(words[0]) or words[0]] + words[1:] if words else words
+
+
 def bounded_run(argv, data, limit, timeout, env=None):
     """Run argv with `data` on standard input, in a new session; read at most
     `limit` bytes of standard output (0: discard it); kill the whole process
     group at `timeout` seconds or when the output exceeds the limit. Returns
     (exit status or None, output or None)."""
+    if winport:
+        return winport.run(argv, data, limit, timeout, env)
     import select
     import threading
     try:
@@ -3801,13 +3909,13 @@ def read_launch_log(path, entry_ok):
     if not os.path.lexists(path):
         return []
     try:  # non-blocking: a FIFO planted at the path must not hang the pass
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0))
+        fd = open_fd(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
     except OSError:
         return None
     try:
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
-                or info.st_mode & 0o077 or info.st_size > LAUNCH_LOG_BYTES:
+        if not stat.S_ISREG(info.st_mode) or not trusted_fd(fd, info, 0o077) or info.st_nlink != 1 \
+                or info.st_size > LAUNCH_LOG_BYTES:
             return None
         data = b''
         while len(data) <= LAUNCH_LOG_BYTES:
@@ -3849,6 +3957,7 @@ class AutopilotIO(object):
         self.notify_queue = []
         self.saved = {}             # machine id -> {'label', 'target'} (enabled machines)
         self.report_source = None
+        self.windows = set()        # machines whose agents' directories are Windows paths
         self.remember_repos = False  # set by the daemon's own run: its local report keeps known-repos.json
         # A foreground autopilot runs in its own pane and never keys it. A
         # background one has no pane: the pane it was started from is an
@@ -3889,7 +3998,7 @@ class AutopilotIO(object):
                 continue
             rows.append({'pane': pane, 'in_scope': in_scope((machine, pane), self.scope),
                          'state': a.get('agent_status'), 'agent': kind_of(a),
-                         'cwd': a.get('cwd') if isinstance(a.get('cwd'), str) else None,
+                         'cwd': trim_path(a['cwd']) if isinstance(a.get('cwd'), str) else None,
                          'title': a.get('terminal_title_stripped')
                          if isinstance(a.get('terminal_title_stripped'), str) else None,
                          'seq': a.get('state_change_seq'), 'turn': a.get('completion_seq'),
@@ -3957,7 +4066,17 @@ class AutopilotIO(object):
                 continue
             encoded = base64.b64encode(value.encode('utf-8')).decode('ascii')
             script = script.replace(line, "%s = '%s'  #" % (name, encoded), 1)
-        rc, out = bounded_run(SSH_ARGV + ['--', target, 'python3', '-'], script.encode('utf-8'),
+        python = ['python3', '-']
+        if any(isinstance(cwd, str) and re.match(r'[A-Za-z]:[\\/]', cwd) for cwd in (panes or {}).values()):
+            self.windows.add(machine)
+        if machine in self.windows:
+            # `python3` is the Microsoft Store's placeholder there; `py` comes with Python.
+            python = ['py', '-3', '-']
+            with open(os.path.join(os.path.dirname(fleet_report.__file__), 'winport.py'), 'rb') as fh:
+                encoded = base64.b64encode(fh.read()).decode('ascii')
+            script = script.replace('WINPORT_B64 = None  # replaced by the daemon',
+                                    "WINPORT_B64 = '%s'  #" % encoded, 1)
+        rc, out = bounded_run(SSH_ARGV + ['--', target] + python, script.encode('utf-8'),
                               MAX_REPORT_BYTES, ssh_timeout())
         if rc == 127:
             return 'unsupported', None
@@ -4014,7 +4133,7 @@ class AutopilotIO(object):
             path = os.path.join(self.store.dir, BRAIN_ANSWERS)
             with self.store.lock():
                 try:
-                    os.close(os.open(path, os.O_WRONLY | os.O_TRUNC | NOFOLLOW))
+                    os.close(open_fd(path, os.O_WRONLY | os.O_TRUNC))
                 except FileNotFoundError:
                     pass
             # A fresh, empty, private home: --trust-cwd trusts nothing the daemon relies on.
@@ -4027,7 +4146,7 @@ class AutopilotIO(object):
             # screen, never on a command line.
             key = binascii.hexlify(os.urandom(16)).decode('ascii')
             keyfile = os.path.join(self.store.dir, 'brain-key-' + binascii.hexlify(os.urandom(8)).decode('ascii'))
-            fd = os.open(keyfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+            fd = open_fd(keyfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             self.brain_keyfile = keyfile
             with os.fdopen(fd, 'w') as fh:
                 fh.write(key)
@@ -4035,7 +4154,7 @@ class AutopilotIO(object):
             helper_dir = os.path.dirname(os.path.abspath(__file__))
             made = herdr_json(['workspace', 'create', '--label', brain.WORKSPACE_LABEL, '--no-focus',
                                '--cwd', home, '--env',
-                               'PATH=%s:%s' % (helper_dir, os.environ.get('PATH', '/usr/bin:/bin')),
+                               'PATH=%s%s%s' % (helper_dir, os.pathsep, os.environ.get('PATH', '/usr/bin:/bin')),
                                '--env', '%s=%s' % (brain.KEY_FILE_ENV, keyfile)],
                               timeout=15)
             result = made.get('result') or {}
@@ -4135,7 +4254,7 @@ class AutopilotIO(object):
             helper_dir = os.path.dirname(os.path.abspath(__file__))
             made = herdr_json(['workspace', 'create', '--label', label[:60], '--no-focus',
                                '--cwd', root, '--env',
-                               'PATH=%s:%s' % (helper_dir, os.environ.get('PATH', '/usr/bin:/bin'))],
+                               'PATH=%s%s%s' % (helper_dir, os.pathsep, os.environ.get('PATH', '/usr/bin:/bin'))],
                               timeout=15)
             result = made.get('result') or {}
             pane = (result.get('root_pane') or {})
@@ -4170,7 +4289,7 @@ class AutopilotIO(object):
         that a restart resets neither the per-plan caps nor the hourly one."""
         path = os.path.join(self.store.dir, REVIVE_LOG)
         try:
-            fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(path, os.O_RDONLY)
             with os.fdopen(fd, 'r', encoding='utf-8') as fh:
                 data = json.loads(fh.read(65536))
         except (OSError, ValueError):
@@ -4202,7 +4321,7 @@ class AutopilotIO(object):
         tmp = '%s.%d.tmp' % (path, os.getpid())
         try:
             write_private(tmp, json.dumps({'launches': items}))
-            os.replace(tmp, path)
+            replace_file(tmp, path)
         except OSError:
             pass
 
@@ -4310,10 +4429,10 @@ class AutopilotIO(object):
         # never a partial log, never a write through a link, never an inherited mode.
         tmp = '%s.%s.tmp' % (path, binascii.hexlify(os.urandom(8)).decode('ascii'))
         try:
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+            fd = open_fd(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, 'w', encoding='utf-8') as fh:
                 fh.write(json.dumps({'launches': [[t, a] for t, a in items]}))
-            os.replace(tmp, path)
+            replace_file(tmp, path)
             return True
         except OSError:
             try:
@@ -4334,11 +4453,14 @@ class AutopilotIO(object):
                 os.mkdir(folder, 0o700)
             except FileExistsError:
                 pass
-            info = os.lstat(folder)
-            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
-                raise Stop(EXIT_POLICY, '%s is not a directory of this user' % folder)
-            if stat.S_IMODE(info.st_mode) != 0o700:
-                os.chmod(folder, 0o700)
+            if winport:
+                private_dir_windows(folder)
+            else:
+                info = os.lstat(folder)
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+                    raise Stop(EXIT_POLICY, '%s is not a directory of this user' % folder)
+                if stat.S_IMODE(info.st_mode) != 0o700:
+                    os.chmod(folder, 0o700)
             self.handoff_prune(folder)
         except OSError as exc:
             raise Stop(EXIT_POLICY, 'cannot make the handoff directory %s (%s)' % (folder, exc.strerror))
@@ -4383,24 +4505,39 @@ class AutopilotIO(object):
         if not name or os.path.dirname(path) != folder or not HANDOFF_NAME_RE.fullmatch(name):
             return 'refused'
         try:
+            if winport:
+                with winport.PrivateDir(folder) as held:
+                    return self.handoff_file(path) if held.ok else 'refused'
             dfd = os.open(folder, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_DIRECTORY', 0))
         except OSError:
             return 'refused'
-        fd = None
         try:
             info = os.fstat(dfd)
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() \
                     or stat.S_IMODE(info.st_mode) != 0o700:
                 return 'refused'
+            return self.handoff_file(name, dfd)
+        except OSError:
+            return 'refused'
+        finally:
+            os.close(dfd)
+
+    @staticmethod
+    def handoff_file(name, dfd=None):
+        """handoff_check's answer for the file itself: `name` inside the open
+        directory `dfd`, or (Windows) its path, the directory being held."""
+        fd = None
+        try:
             try:
-                link = os.lstat(name, dir_fd=dfd)
+                link = os.lstat(name, dir_fd=dfd) if dfd is not None else os.lstat(name)
             except FileNotFoundError:
                 return 'absent'
             if stat.S_ISLNK(link.st_mode):
                 return 'refused'
-            fd = os.open(name, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0), dir_fd=dfd)
+            fd = os.open(name, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0), dir_fd=dfd) \
+                if dfd is not None else open_fd(name, os.O_RDONLY)
             info = os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
+            if not stat.S_ISREG(info.st_mode) or not trusted_fd(fd, info) or info.st_nlink != 1 \
                     or info.st_size > HANDOFF_MAX_BYTES:
                 return 'refused'
             data = b''
@@ -4422,14 +4559,13 @@ class AutopilotIO(object):
                 return 'refused'
             if secret_finding(text) or secret_lines(text.split('\n')):
                 return 'refused'
-            os.fchmod(fd, 0o600)
+            winport.make_private(name) if winport else os.fchmod(fd, 0o600)
             return 'ok'
         except OSError:
             return 'refused'
         finally:
             if fd is not None:
                 os.close(fd)
-            os.close(dfd)
 
     # -- unknown screens: a local corpus for new fixtures ----------------------
     def save_unknown(self, kind, text):
@@ -4459,7 +4595,9 @@ class AutopilotIO(object):
                 os.makedirs(folder, 0o700)
             if os.path.islink(folder):
                 return None
-            if stat.S_IMODE(os.stat(folder).st_mode) != 0o700:
+            if winport:
+                private_dir_windows(folder)
+            elif stat.S_IMODE(os.stat(folder).st_mode) != 0o700:
                 os.chmod(folder, 0o700)
             names = sorted(n for n in os.listdir(folder) if UNKNOWN_NAME_RE.fullmatch(n))
             if any(n.endswith('-%s.txt' % digest) for n in names):
@@ -4469,11 +4607,11 @@ class AutopilotIO(object):
             name = '%s-%s-%s.txt' % (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()),
                                      re.sub(r'[^a-z0-9]', '', (kind or 'unknown').lower())[:16] or 'unknown', digest)
             path = os.path.join(folder, name)
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+            fd = open_fd(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, 'w', encoding='utf-8') as fh:
                 fh.write(body[:UNKNOWN_BYTES] + '\n')
             return path
-        except OSError:
+        except (OSError, Stop):
             return None
 
     def brain_lease(self, kind, profile):
@@ -4521,7 +4659,7 @@ class AutopilotIO(object):
         """New lines of the answers file since `offset`: ([lines], new offset)."""
         path = os.path.join(self.store.dir, BRAIN_ANSWERS)
         try:
-            fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(path, os.O_RDONLY)
         except OSError:
             return [], offset
         try:
@@ -4613,11 +4751,18 @@ class AutopilotIO(object):
 
 AUTOPILOT_LOG_CAP = 1024 * 1024  # autopilot.out rotates to autopilot.out.1 past this
 AUTOPILOT_START_WAIT = 5.0      # `start` waits this long for the daemon to hold the lock
-AUTOPILOT_STOP_WAIT = 10.0      # `stop` waits this long for it to exit
+# `stop` waits this long for it to exit. On Windows a signal does not interrupt the
+# command a pass is running: the daemon ends when that command does.
+AUTOPILOT_STOP_WAIT = 60.0 if os.name == 'nt' else 10.0
 
 
 def autopilot_paths(store):
     return os.path.join(store.dir, 'autopilot.lock'), os.path.join(store.dir, 'autopilot.pid')
+
+
+def autopilot_stop_event(store, pid):
+    """The name of the event that stops the daemon `pid` (Windows)."""
+    return 'herdr-peers-autopilot-%s-%d' % (os.path.basename(store.dir)[:24], pid)
 
 
 def autopilot_files(store):
@@ -4686,13 +4831,13 @@ def read_resume(store):
     if not os.path.lexists(path):
         return 'none', None
     try:  # non-blocking: a FIFO planted at the path must not hang `status`
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0))
+        fd = open_fd(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
     except OSError:
         return 'bad', None
     try:
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 \
-                or info.st_mode & 0o022 or info.st_size > RESUME_MAX_BYTES:
+        if not stat.S_ISREG(info.st_mode) or not trusted_fd(fd, info, 0o022) or info.st_nlink != 1 \
+                or info.st_size > RESUME_MAX_BYTES:
             return 'bad', None
         with os.fdopen(os.dup(fd), 'r', encoding='utf-8') as fh:
             data = json.loads(fh.read(RESUME_MAX_BYTES))
@@ -4716,10 +4861,10 @@ def write_resume(store, opts):
     path = os.path.join(store.dir, RESUME_FILE)
     tmp = '%s.%d.tmp' % (path, os.getpid())
     try:  # a new private file moved into place: never a partial record, never an old mode
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+        fd = open_fd(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'w', encoding='utf-8') as fh:
             fh.write(json.dumps(record, sort_keys=True) + '\n')
-        os.replace(tmp, path)
+        replace_file(tmp, path)
     except OSError as exc:
         try:
             os.unlink(tmp)
@@ -4753,13 +4898,13 @@ class ResumeLock(object):
 
     def __enter__(self):
         try:
-            self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT | NOFOLLOW, 0o600)
+            self.fd = open_fd(self.path, os.O_RDWR | os.O_CREAT, 0o600)
         except OSError as exc:
             raise Stop(EXIT_POLICY, 'cannot open the resume lock %s (%s)' % (self.path, exc.strerror))
         deadline = time.monotonic() + self.wait
         while True:
             try:
-                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try_lock(self.fd)
                 self.held = True
                 return self
             except OSError:
@@ -4776,15 +4921,15 @@ def autopilot_lock_held(store):
     """True while an autopilot holds this server's lock."""
     lock_path, _ = autopilot_paths(store)
     try:
-        fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | NOFOLLOW, 0o600)
+        fd = open_fd(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
     except OSError:
         return False
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try_lock(fd)
     except OSError:
         return True
     else:
-        fcntl.flock(fd, fcntl.LOCK_UN)
+        unlock(fd)
         return False
     finally:
         os.close(fd)
@@ -4811,18 +4956,18 @@ def open_autopilot_log(store):
     try:
         st = os.lstat(path)
         if stat.S_ISREG(st.st_mode) and st.st_size >= AUTOPILOT_LOG_CAP:
-            os.replace(path, path + '.1')
+            replace_file(path, path + '.1')
     except OSError:
         pass
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | NOFOLLOW, 0o600)
+        fd = open_fd(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
     except OSError as exc:
         raise Stop(EXIT_POLICY, 'cannot open the autopilot log %s (%s); a symlinked or '
                    'unwritable file is refused' % (path, exc.strerror))
     if not stat.S_ISREG(os.fstat(fd).st_mode):
         os.close(fd)
         raise Stop(EXIT_POLICY, 'the autopilot log %s is not a regular file' % path)
-    os.fchmod(fd, 0o600)
+    winport.make_private(path) if winport else os.fchmod(fd, 0o600)
     return fd
 
 
@@ -4879,7 +5024,7 @@ def autopilot_options(store, pid):
     """The options file of the running autopilot, or None if it is not its own."""
     _, opts_path = autopilot_files(store)
     try:
-        fd = os.open(opts_path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(opts_path, os.O_RDONLY)
         with os.fdopen(fd, 'r', encoding='utf-8') as fh:
             data = json.loads(fh.read(65536))
     except (OSError, ValueError):
@@ -4966,7 +5111,18 @@ def autopilot_stop_running(store):
     if not pid:
         print('autopilot: not running')
         return EXIT_OK
-    os.kill(pid, signal.SIGTERM)
+    if winport:
+        # Never os.kill(): on Windows it ends the process at once, without its cleanup.
+        try:
+            winport.ask_to_stop(autopilot_stop_event(store, pid))
+        except OSError as exc:
+            if not autopilot_lock_held(store):
+                print('autopilot: stopped (pid %d)' % pid)
+                return EXIT_OK
+            raise Stop(EXIT_HERDR, 'autopilot (pid %d) cannot be asked to stop (%s); if it runs in '
+                       'a pane, press Ctrl-C there' % (pid, exc.strerror))
+    else:
+        os.kill(pid, signal.SIGTERM)
     print('autopilot: stop sent to pid %d' % pid)
     sys.stdout.flush()
     deadline = time.monotonic() + AUTOPILOT_STOP_WAIT
@@ -4982,7 +5138,7 @@ def autopilot_stop_running(store):
 def log_tail(path, count=20):
     """The last `count` lines of a log, each through safe(); '' if unreadable."""
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
         with os.fdopen(fd, 'rb') as fh:
             fh.seek(0, os.SEEK_END)
             fh.seek(max(0, fh.tell() - 2 * AUTOPILOT_LOG_CAP))
@@ -5013,7 +5169,7 @@ def autopilot_logs(store, count, follow):
 
     def opened(at_end):
         try:
-            fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(path, os.O_RDONLY)
         except OSError:
             return None, None
         fh = os.fdopen(fd, 'rb')
@@ -5102,12 +5258,17 @@ def autopilot_start(args, store, opts):
     env = dict(os.environ)
     if env.get('HERDR_PEERS_LOG'):  # the daemon runs from the state directory
         env['HERDR_PEERS_LOG'] = os.path.abspath(env['HERDR_PEERS_LOG'])
-    argv = [sys.executable, '-B', os.path.abspath(__file__), 'autopilot', 'run', '--detached']
+    python = winport.interpreter(sys.executable) if winport else sys.executable
+    argv = [python, '-B', os.path.abspath(__file__), 'autopilot', 'run', '--detached']
     argv += autopilot_option_argv(opts)
     try:
-        child = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=fd, stderr=fd,
-                                 cwd=store.dir, env=env, close_fds=True,
-                                 start_new_session=True)
+        if winport:
+            env.pop(MSYS_CHAIN_ENV, None)
+            child = winport.spawn_detached(argv, fd, store.dir, env)
+        else:
+            child = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=fd, stderr=fd,
+                                     cwd=store.dir, env=env, close_fds=True,
+                                     start_new_session=True)
     finally:
         os.close(fd)
     deadline = time.monotonic() + AUTOPILOT_START_WAIT
@@ -5220,6 +5381,8 @@ def sweep_brain_leftovers(store):
 def process_ancestry(limit=16):
     """This process's parent chain (pids), so the daemon can check that an
     answer ran under the brain's own process."""
+    if winport:
+        return ancestor_chain(process_table())[1:limit + 1]
     out, pid = [], os.getppid()
     while pid > 1 and len(out) < limit:
         out.append(pid)
@@ -5251,10 +5414,10 @@ def autopilot_answer(args, store):
     if keyfile and os.path.realpath(os.path.dirname(keyfile)) == os.path.realpath(store.dir) \
             and brain.KEY_FILE_RE.fullmatch(os.path.basename(keyfile)):
         try:
-            fd = os.open(keyfile, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(keyfile, os.O_RDONLY)
             try:
                 info = os.fstat(fd)
-                if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_size <= 64:
+                if stat.S_ISREG(info.st_mode) and trusted_fd(fd, info) and info.st_size <= 64:
                     key = os.read(fd, 64).decode('ascii', 'replace').strip()
             finally:
                 os.close(fd)
@@ -5358,7 +5521,7 @@ def cmd_autopilot(args):
         if not args.loop:
             raise Stop(EXIT_USAGE, '--notify needs --loop: it reports what the plan loop finds')
         try:
-            notify = shlex.split(args.notify)
+            notify = command_words(args.notify)
         except ValueError:
             raise Stop(EXIT_USAGE, '--notify: unbalanced quotes in the command')
         if not notify or not shutil.which(notify[0]):
@@ -5445,12 +5608,12 @@ def cmd_autopilot(args):
     # A bounded dry run sends nothing and keeps no state: it may run beside
     # the developer's own autopilot, so it takes no lock and writes no pid.
     probe = args.dry_run and passes is not None and not args.detached
-    fd = None
+    fd = stop_event = None
     if not probe:
-        fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | NOFOLLOW, 0o600)
+        fd = open_fd(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
         for attempt in (1, 2):
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try_lock(fd)
                 break
             except OSError:
                 if attempt == 1:
@@ -5460,6 +5623,8 @@ def cmd_autopilot(args):
                 raise Stop(EXIT_POLICY, 'autopilot is already running on this server '
                            '(`herdr-peers autopilot status`, `herdr-peers autopilot stop`)')
         try:
+            if winport:  # before the pid is known to anyone: `stop` finds the event by it
+                stop_event = winport.StopEvent(autopilot_stop_event(store, os.getpid()))
             write_private(pid_path, '%d\n' % os.getpid())  # at once: `stop` reads it under the lock
             write_private(opts_path, json.dumps({
                 'pid': os.getpid(), 'since': now_iso(),
@@ -5467,8 +5632,8 @@ def cmd_autopilot(args):
                 'pane': 'local:%s' % me['pane_id'], 'options': opts}, sort_keys=True) + '\n')
             if not args.dry_run:
                 sweep_brain_leftovers(store)  # under the lock: what a killed daemon left
-        except Stop:
-            fcntl.flock(fd, fcntl.LOCK_UN)
+        except (Stop, OSError):
+            unlock(fd)
             os.close(fd)
             raise
 
@@ -5486,6 +5651,7 @@ def cmd_autopilot(args):
                                appoint_grace=appoint_grace, brain=brain_opts, revive=args.revive,
                                handoff=args.handoff, adopt=args.adopt)
     previous = signal.signal(signal.SIGTERM, halt)
+    interrupt = signal.signal(signal.SIGINT, halt) if winport else None   # what the stop event raises
     try:
         if passes is None:
             print('autopilot: watching every agent on every enabled machine every %ds%s — '
@@ -5518,6 +5684,8 @@ def cmd_autopilot(args):
         print('autopilot: stopped')
     finally:
         signal.signal(signal.SIGTERM, previous)
+        if winport:
+            signal.signal(signal.SIGINT, signal.SIG_IGN)   # a second stop never cuts the cleanup short
         if loop.brain is not None:
             try:
                 loop.brain.close()  # release the brain's lease, close its own workspace
@@ -5529,8 +5697,12 @@ def cmd_autopilot(args):
                     os.unlink(path)
                 except OSError:
                     pass
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            unlock(fd)
             os.close(fd)
+        if winport:
+            if stop_event is not None:
+                stop_event.close()
+            signal.signal(signal.SIGINT, interrupt)
     if passes is not None:
         print('autopilot: %d pass(es), %d action(s)%s' % (
             passes, loop.actions, ' (dry run: nothing was sent)' if args.dry_run else ''))
@@ -5836,6 +6008,12 @@ VERBS = {'ask': cmd_ask, 'reply': cmd_reply, 'check': cmd_check, 'wait': cmd_wai
 
 
 def main(argv=None):
+    if winport:
+        # Everything here is UTF-8 with \n, whatever the console's code page is.
+        for stream in (sys.stdin, sys.stdout, sys.stderr):
+            if stream is not None and hasattr(stream, 'reconfigure'):
+                stream.reconfigure(encoding='utf-8', errors='replace',
+                                   newline=None if stream is sys.stdin else '\n')
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

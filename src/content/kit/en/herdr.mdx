@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) puts coding agents in panes, on your machine and on machines it reaches over SSH. This addon lets a Deep Work Plan use those agents as **peers**: a plan can hand a bounded task to an agent in another pane, receive exactly one authorized reply, and keep a record of the exchange.
 
-It is an optional addon of **DWP v8** (pack `v8.1.8`). The methodology works the same without it: with the addon absent or disabled, every task runs in the current session, exactly as before.
+It is an optional addon of **DWP v8** (pack `v8.2.0`). The methodology works the same without it: with the addon absent or disabled, every task runs in the current session, exactly as before.
 
 Deep Work Plan has four pillars: spec-first plans, the repository as the harness, loop engineering, and measured efficiency. Addons and integrations can extend the harness and loop; the methodology works on its own.
 
@@ -20,11 +20,11 @@ Deep Work Plan has four pillars: spec-first plans, the repository as the harness
 
 ## What it integrates
 
-The addon is a thin integrator. The work is done by **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, a standalone MIT skill pinned at **`v2.4.3`** that is useful without Deep Work Plan. It defines what Herdr itself leaves open: who may answer, how the answer finds its way back across machines, how two agents avoid answering each other forever, and where the record of "I asked, it answered" lives.
+The addon is a thin integrator. The work is done by **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, a standalone MIT skill pinned at **`v2.6.0`** that is useful without Deep Work Plan. It defines what Herdr itself leaves open: who may answer, how the answer finds its way back across machines, how two agents avoid answering each other forever, and where the record of "I asked, it answered" lives.
 
 | Item | Value |
 |---|---|
-| Product | `DailybotHQ/herdr-peers`, tag `v2.4.3`, protocol 2 |
+| Product | `DailybotHQ/herdr-peers`, tag `v2.6.0`, protocol 2 |
 | Registry key | `herdr` in `.dwp/config.json` |
 | Transport | interactive: a peer in a Herdr pane |
 | Provides | `subagents`, `cancel_children` |
@@ -37,11 +37,11 @@ The addon is a thin integrator. The work is done by **[herdr-peers](https://gith
 Install herdr-peers and Herdr's official skill, which it depends on. Every machine whose agents should answer needs the skill too.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-Requirements: Herdr 0.9.1 or newer, `bash`, and `python3` 3.9 or newer (standard library only). Onboarding offers the addon and records your answer in the addon registry; it is never enabled without consent.
+Requirements: Herdr 0.9.1 or newer, `bash`, and `python3` 3.9 or newer (standard library only). Linux, macOS and Windows are supported; on Windows, use Git Bash, or `herdr-peers.cmd` in PowerShell. Onboarding offers the addon and records your answer in the addon registry; it is never enabled without consent.
 
 ## What it adds to a plan
 
@@ -64,7 +64,7 @@ herdr-peers does not authenticate the sender: the `from=` field in a stamp is a 
 
 ## Containers and the host
 
-With the [devcontainer](/kit/devcontainer) addon on devcontainer-kit `v1.5.3`, every dck container ships herdr-peers and joins the mesh at `dck up`: its agents can ask agents on the host, in the other containers and in the host's other loopback containers, and get the reply back. `dck setup` installs a verified herdr-peers on the host, so host agents reply too. The host listener and the extra keys that let other containers in are your decisions in the kit's host profile; this addon never sets them. Since herdr-peers (`v0.2.3`), each machine keeps its own state (`$XDG_STATE_HOME/herdr-peers/<server>/`), so a checkout shared by the host and a container no longer mixes their records, and since devcontainer-kit (`v0.3.3`) the container exports `HERDR_PEERS_SELF` itself, so Codex agents inside reach other machines with no hand step.
+With the [devcontainer](/kit/devcontainer) addon on devcontainer-kit `v1.6.0`, every dck container ships herdr-peers and joins the mesh at `dck up`: its agents can ask agents on the host, in the other containers and in the host's other loopback containers, and get the reply back. `dck setup` installs a verified herdr-peers on the host, so host agents reply too. The host listener and the extra keys that let other containers in are your decisions in the kit's host profile; this addon never sets them. Since herdr-peers (`v0.2.3`), each machine keeps its own state (`$XDG_STATE_HOME/herdr-peers/<server>/`), so a checkout shared by the host and a container no longer mixes their records, and since devcontainer-kit (`v0.3.3`) the container exports `HERDR_PEERS_SELF` itself, so Codex agents inside reach other machines with no hand step.
 
 ## Herdr or agentkit
 
@@ -90,6 +90,18 @@ herdr-peers (`v0.3.2`) adds what lets a swarm outlive its lead ([Swarm autonomy]
 - **`usage_limit` screens.** `status` and `lanes` recognize a CLI's usage-limit message as the screen class `usage_limit`, whose next step is a handoff. It is never keyed. `lanes --json` adds the plan, its lead, the epoch and each lane's last reported capacity.
 
 Lanes may also ask each other for information and coordination — an interface, a flag name, a branch state — but only the lead assigns work. Depth 1 and the fan-out cap still hold. With `v0.2.x` there are no notices or lead records: lanes ask the lead's address from their brief, and a lead change is relayed by the developer.
+
+## Images and audio from a peer
+
+Since herdr-peers 2.6.0, an agent can ask another one for an image or an audio file. Today the peer that can make them is a Codex agent signed in with a ChatGPT account; audio also needs Codex's Sound plugin. The request is an ordinary ask with one reply.
+
+- **Files travel on disk, never in the message.** The ask names every output file by absolute path, and the peer writes exactly those files. It never overwrites an existing one unless the ask says so.
+- **The reply is one line of JSON.** It says `complete`, `partial`, `blocked` or `failed`, and lists each file with its format, size and SHA-256. The asker checks the files before using them.
+- **An honest no.** A peer that cannot generate media answers `blocked`. It never hands over a drawn SVG or a synthesized tone in its place.
+- **Another machine.** A path is not a transfer: the ask says how the file comes back, over a shared directory, an SSH copy or a branch the peer may already push.
+- **What stays with you.** Creating or cloning a voice, the likeness of a real person, installing a plugin, signing in, buying credits and publishing the result.
+
+It works without [Agentkit](/kit/agentkit). With coding-agents-kit 1.8.0 or later, `ak media check` shows which of your accounts can generate, and `ak image` or `ak audio` makes the file with no peer involved. Generation spends the account that makes the file, and no agent can judge how a clip sounds: listen to it yourself. For audio, prefer `ak audio`: asking an open Codex pane for a clip has not been tried, and such a pane often cannot save it.
 
 ## Debates
 
@@ -145,6 +157,12 @@ Release v2.3.0 keeps protocol 2. `herdr-peers autopilot start … --resume` reco
 Release v2.4.0 keeps protocol 2; every new field is additive. With coding-agents-kit 1.6.0 or later, whose `ak ps --json` answers `sessions-v1`, each agent started through `ak` carries its account on the map: `herdr-peers fleet` prints it and `fleet ui` shows the share of usage left, marks low and critical readings, and lists a fresh critical one under Attention. Profile names never leave their machine, and without the kit the account is unknown rather than unlimited. `herdr-peers plans --json` gains a `pending` list of open or blocked plans changed in the last 14 days that no lead record names, and `fleet` and `fleet ui` show them; the scan is read-only and bounded. Two new start options, each the human's grant, extend the loop: `--handoff` hands the work of an agent whose account is close to its limit to one fresh agent on another account, through a checked handoff file whose content never enters a prompt, record or log; `--adopt` asks the single idle agent of an approved, begun pending plan to claim its lead, or launches one fresh agent through `ak pick` for an orphaned plan. Both are capped together with revives, and no peer message can request a handoff, adoption or launch. Releases v2.4.1 and v2.4.2 change no shipped behaviour; they move the repository's own tooling to the wave's pack and reviewer releases.
 
 Release v2.4.3 keeps protocol 2 and every wire format. The autopilot's prose nudge, sent to an agent that ended its turn asking in prose, no longer claims the developer's approval: it says it comes from the autopilot, approves nothing and adds no authority, and asks the agent to leave pending, listed at the end, whatever goes beyond the task and the authority it already holds. The usage-limit retry continues the plan within the authority already recorded and says it adds none.
+
+Release v2.5.0 keeps protocol 2 and runs natively on Windows, without WSL: the helper and the autopilot daemon work from Git Bash, or from PowerShell through `herdr-peers.cmd`. A daemon on any system can now read the plans of a Windows machine, and one long task title no longer hides the plans of a whole machine.
+
+Release v2.5.1 keeps protocol 2. When several machines run an autopilot, each one now leaves the others' brains alone, so every machine that runs an autopilot needs this version. If you run more than one, split the machines between them with `--scope`.
+
+Release v2.6.0 keeps protocol 2 and every wire format. It adds [requests for images and audio](#images-and-audio-from-a-peer), and `debate panel` now counts a local model as its own provider, so the mix it reports is the real one.
 
 ## Notes
 

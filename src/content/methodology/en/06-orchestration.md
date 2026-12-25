@@ -69,7 +69,7 @@ Lanes and the lead talk through [herdr-peers](/kit/herdr): an **ask** carries a 
 - **A record of who did what.** Every delegation record names the lane's account and vendor, so the parent plan shows which account carried which work.
 - **Codex lanes name their pane.** Codex runs a lane's commands from a background server shared by every session on that account, so the pane id it inherits can belong to another lane. A Codex lane passes its own pane, from the lead's brief, with `--pane <pane>` on every herdr-peers verb (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
 
-The lead can see the whole orchestra at once: `herdr-peers lanes` lists every lane with its state, and [DeepWorkPlan Vim](/kit/vim) shows an orchestrator plan's lanes next to the plan itself (`:DwpLanes`).
+The lead can see the whole orchestra at once: `herdr-peers lanes` lists every lane with its state.
 
 ## One branch, one release per repository
 

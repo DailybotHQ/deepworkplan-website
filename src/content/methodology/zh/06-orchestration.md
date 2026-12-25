@@ -69,7 +69,7 @@ icon: network
 - **记录谁做了什么**。每条委派记录都写明通道的账户和厂商，因此父计划能显示哪个账户承担了哪项工作。
 - **Codex 通道要指明自己的窗格。** Codex 通过同一账户所有会话共享的后台服务器运行通道的命令，因此它继承的窗格 id 可能属于另一个通道。Codex 通道在每个 herdr-peers 命令（`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`）上用 `--pane <pane>` 传入主导者任务说明中给出的自身窗格。
 
-主导者可以一次看到整个编排：`herdr-peers lanes` 列出每条通道及其状态，[DeepWorkPlan Vim](/zh/kit/vim) 则在编排计划旁边显示其各条通道（`:DwpLanes`）。
+主导者可以一次看到整个编排：`herdr-peers lanes` 列出每条通道及其状态。
 
 ## 每个仓库一个分支、一次发布
 

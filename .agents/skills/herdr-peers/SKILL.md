@@ -1,11 +1,11 @@
 ---
 name: herdr-peers
-description: "Ask another coding agent in a Herdr pane — on this machine or another one — and get exactly one authorized reply back, with a loop guard, depth limit 1, a fan-out cap and a record of every delegation; send one-way notices; keep a plan's lead with epochs and succession; lead a multi-agent debate to decide, research the state of the art, stress-test or verify (rounds, angles, red teams, counted ballots and claims, a panel seated from idle panes or agentkit accounts); run autopilot, a human-started daemon that accepts the recommended option for every waiting agent, keeps every open plan running (a plan queue, a brain for what rules cannot decide, a lane appointed when a lead and its successors are gone). Use only when the user mentions Herdr, peers, autopilot, a debate, panel or research by several agents, or another agent, pane or machine, or when a plan you are executing delegates a task through Herdr. Do not use merely because parallel work could help. Requires HERDR_ENV=1 and Herdr's official herdr skill."
-version: "2.4.3"
+description: "Ask another coding agent in a Herdr pane — on this machine or another one — and get exactly one authorized reply back, with a loop guard, depth limit 1 and a record of every delegation; have a peer make images or audio; send one-way notices; keep a plan's lead with epochs and succession; lead a multi-agent debate to decide, research the state of the art, stress-test or verify (rounds, red teams, counted ballots and claims, a panel of idle panes or agentkit accounts); run autopilot, a human-started daemon that accepts the recommended option for every waiting agent, keeps every open plan running (a plan queue, a brain for what rules cannot decide, a lane appointed when a lead and its successors are gone). Use only when the user mentions Herdr, peers, autopilot, a debate, panel or research by several agents, or another agent, pane or machine, or when a plan you are executing delegates a task through Herdr. Do not use merely because parallel work could help. Requires HERDR_ENV=1 and Herdr's official herdr skill."
+version: "2.6.0"
 license: MIT
 allowed-tools: Bash, Read
 metadata:
-  version: "2.4.3"
+  version: "2.6.0"
   protocol: 2
 ---
 
@@ -34,7 +34,8 @@ Upgrading from 1.x: `docs/MIGRATING.md` in the herdr-peers repository (protocol 
 
 - Run only inside a Herdr-managed pane: `test "${HERDR_ENV:-}" = 1`. If that
   fails, say you are not inside Herdr and stop.
-- `bash` and `python3` ≥ 3.9. The helper is **`scripts/herdr-peers`** in this
+- `bash` and `python3` ≥ 3.9; on native Windows, Git Bash and Python from
+  python.org (`py`), or `scripts/herdr-peers.cmd` from PowerShell. The helper is **`scripts/herdr-peers`** in this
   skill's directory; call it by that path (or `bash <skill-dir>/scripts/herdr-peers`
   if an installer dropped the executable bit), or put it on `PATH` if the
   human asks you to.
@@ -58,6 +59,11 @@ doing"), or when a plan you are executing delegates a task through Herdr.
 
 Do **not** use it because a task could be parallelized, to get a second
 opinion nobody asked for, or to avoid doing the work yourself.
+
+**Images or audio.** When the human wants media and names a peer, or only a
+peer can generate it, or an ask you received requests it, read
+[media.md](media.md) first: whom to ask, what the request must say, where the
+files go, and what the reply is.
 
 ## 2. The helper
 
@@ -197,7 +203,8 @@ writing peer, fan-out and join, cleanup, layout — is in
 handoff. Running a debate — to decide, research the state of the art, stress-test,
 verify or generate: purposes, formats, angles, briefs, bias control,
 counting, seating a panel with agentkit — is in [debate.md](debate.md), with its
-templates in [templates/debate/](templates/debate/). Autopilot — what it
+templates in [templates/debate/](templates/debate/). Asking a peer for images or
+audio, and answering such an ask, is in [media.md](media.md). Autopilot — what it
 accepts, what it never touches, its cost and what you accept by running it —
 is in [autopilot.md](autopilot.md). Message templates and the delegation-record
 schema are in [templates/](templates/).

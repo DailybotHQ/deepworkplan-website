@@ -502,6 +502,31 @@ RESET_ZONE = re.compile(r'\((?P<zone>[A-Za-z_]+(?:/[A-Za-z_+-]+){0,2})\)')
 NOT_A_BANNER = re.compile(r'^\s*(?:[⎿│┃>]|[0-9]+\s*[│|])')
 
 
+DRIVE_RE = re.compile(r'[A-Za-z]:[\\/]')
+BRAIN_HOME_RE = re.compile(r'[\\/][0-9a-f]{64}[\\/]brain-[A-Za-z0-9_]{8}[\\/]?\Z')
+
+
+def absolute_path(path):
+    """True for an absolute path of any machine: `/…` or `C:\\…`."""
+    return path.startswith('/') or bool(DRIVE_RE.match(path))
+
+
+def brain_home(cwd):
+    """True when `cwd` is the private home a daemon makes for its brain
+    (`<state>/<server key>/brain-XXXXXXXX`), as any machine writes it."""
+    return isinstance(cwd, str) and bool(BRAIN_HOME_RE.search(cwd))
+
+
+def inside_path(path, root):
+    """True when `path` is `root` or under it, each as the machine it is on
+    writes it. Windows takes both separators and ignores case."""
+    sep = '/'
+    if DRIVE_RE.match(root):
+        sep = '\\'
+        path, root = (p.replace('/', sep).rstrip(sep).lower() for p in (path, root))
+    return path == (root.rstrip(sep) or sep) or path.startswith(root.rstrip(sep) + sep)
+
+
 def local_zone():
     """This machine's zone name (e.g. America/Bogota) from TZ or /etc/localtime, or None."""
     zone = os.environ.get('TZ', '').lstrip(':')
@@ -810,6 +835,8 @@ class Autopilot(object):
                 seen.add(addr)
                 if agent.get('you') or addr in self.exclude or not agent.get('in_scope', True):
                     continue
+                if brain_home(agent.get('cwd')) and not (self.brain is not None and self.brain.is_brain(addr)):
+                    continue   # another daemon's brain: that daemon alone answers and briefs it
                 try:
                     self.visit(machine, agent, addr, first_look)
                 except Exception as exc:  # one pane never stops the loop
@@ -1882,7 +1909,7 @@ class PlanLoop(object):
             self.ap.record(addr, None, Decision('leave', 'handoff_failed', 'launch_log'), 'left')
 
     def handoff_event(self, event, addr, plan, repo_root):
-        root = repo_root if isinstance(repo_root, str) and repo_root.startswith('/') \
+        root = repo_root if isinstance(repo_root, str) and absolute_path(repo_root) \
             and len(repo_root) <= 4096 else None
         self.io.event({'schema': EVENT_SCHEMA, 'event': event, 'plan': plan, 'machine': 'local',
                        'lead': addr, 'repo_root': root, 'blocker_class': None}, self.ap.dry_run)
@@ -2053,12 +2080,12 @@ class PlanLoop(object):
         placed in that working tree and Herdr still lists, plus any agent outside
         the scope whose directory is inside it (it is never prompted, and it still
         counts: nothing is asked or launched beside a pane the human kept)."""
-        repo = plan['repo_root'].rstrip('/') or '/'
+        repo = plan['repo_root']
         out = [pane for pane in plan.get('panes') or [] if pane in by_pane]
         for row in rows:
             cwd = row.get('cwd')
             if row['pane'] not in out and not row.get('in_scope', True) and isinstance(cwd, str) \
-                    and (cwd == repo or cwd.startswith(repo.rstrip('/') + '/')):
+                    and inside_path(cwd, repo):
                 out.append(row['pane'])
         return out
 
@@ -2130,7 +2157,7 @@ class PlanLoop(object):
         by_repo = {}
         for plan in report.get('pending') or []:
             if isinstance(plan.get('plan'), str) and ADOPT_PLAN_RE.fullmatch(plan['plan']) \
-                    and isinstance(plan.get('repo_root'), str) and plan['repo_root'].startswith('/'):
+                    and isinstance(plan.get('repo_root'), str) and absolute_path(plan['repo_root']):
                 by_repo.setdefault(plan['repo_root'], []).append(plan)
         for addr in [a for a, t in self.adopt_away.items() if now - t > ADOPT_AWAY]:
             del self.adopt_away[addr]
@@ -2237,7 +2264,7 @@ class PlanLoop(object):
             if led['plan'].rsplit('/', 1)[-1] != key[2] or led.get('class') == 'unreadable':
                 continue
             where = led.get('plan_dir')
-            if (isinstance(where, str) and where.startswith(key[1].rstrip('/') + '/')) \
+            if (isinstance(where, str) and where != key[1] and inside_path(where, key[1])) \
                     or led.get('repo_root') == key[1]:
                 return led
         return None

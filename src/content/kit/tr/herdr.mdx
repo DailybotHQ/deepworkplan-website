@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev), kodlama agent'larını hem kendi makinenizde hem de SSH üzerinden eriştiği makinelerde bölmelere yerleştirir. Bu eklenti, bir Deep Work Plan'ın bu agent'ları **eş** (peer) olarak kullanmasını sağlar: bir plan, sınırları belirli bir görevi başka bir bölmedeki bir agent'a devredebilir, tam olarak bir yetkili yanıt alabilir ve bu alışverişin kaydını tutabilir.
 
-Bu, **DWP v8**'nin (pack `v8.1.8`) isteğe bağlı bir eklentisidir. Metodoloji onsuz da aynı şekilde çalışır: eklenti yoksa ya da devre dışıysa, her görev tıpkı önceden olduğu gibi mevcut oturumda çalışır.
+Bu, **DWP v8**'nin (pack `v8.2.0`) isteğe bağlı bir eklentisidir. Metodoloji onsuz da aynı şekilde çalışır: eklenti yoksa ya da devre dışıysa, her görev tıpkı önceden olduğu gibi mevcut oturumda çalışır.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
@@ -20,11 +20,11 @@ Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harne
 
 ## Neyi entegre eder
 
-Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** yapar: **`v2.4.3`** sürümüne sabitlenmiş, Deep Work Plan olmadan da kullanışlı, bağımsız bir MIT skill'i. Herdr'ın kendisinin açık bıraktığı noktaları tanımlar: kimin yanıt verebileceğini, yanıtın makineler arasında geri dönüş yolunu nasıl bulduğunu, iki agent'ın birbirine sonsuza dek yanıt vermekten nasıl kaçındığını ve "sordum, yanıtladı" kaydının nerede tutulduğunu.
+Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** yapar: **`v2.6.0`** sürümüne sabitlenmiş, Deep Work Plan olmadan da kullanışlı, bağımsız bir MIT skill'i. Herdr'ın kendisinin açık bıraktığı noktaları tanımlar: kimin yanıt verebileceğini, yanıtın makineler arasında geri dönüş yolunu nasıl bulduğunu, iki agent'ın birbirine sonsuza dek yanıt vermekten nasıl kaçındığını ve "sordum, yanıtladı" kaydının nerede tutulduğunu.
 
 | Öğe | Değer |
 |---|---|
-| Ürün | `DailybotHQ/herdr-peers`, `v2.4.3` etiketi, protokol 2 |
+| Ürün | `DailybotHQ/herdr-peers`, `v2.6.0` etiketi, protokol 2 |
 | Kayıt defteri anahtarı | `.dwp/config.json` içinde `herdr` |
 | Taşıma | etkileşimli: bir Herdr bölmesindeki eş |
 | Sağladıkları | `subagents`, `cancel_children` |
@@ -37,11 +37,11 @@ Eklenti ince bir entegratördür. İşi, **[herdr-peers](https://github.com/Dail
 herdr-peers'ı ve onun bağımlı olduğu Herdr'ın resmî skill'ini kurun. Agent'larının yanıt vermesi gereken her makinede de bu skill bulunmalıdır.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-Gereksinimler: Herdr 0.9.1 veya daha yenisi, `bash` ve `python3` 3.9 veya daha yenisi (yalnızca standart kütüphane). Onboarding eklentiyi önerir ve yanıtınızı eklenti kayıt defterine kaydeder; eklenti onay olmadan asla etkinleştirilmez.
+Gereksinimler: Herdr 0.9.1 veya daha yenisi, `bash` ve `python3` 3.9 veya daha yenisi (yalnızca standart kütüphane). Linux, macOS ve Windows desteklenir; Windows'ta Git Bash'i ya da PowerShell'de `herdr-peers.cmd` dosyasını kullanın. Onboarding eklentiyi önerir ve yanıtınızı eklenti kayıt defterine kaydeder; eklenti onay olmadan asla etkinleştirilmez.
 
 ## Plana neler ekler
 
@@ -64,7 +64,7 @@ herdr-peers göndereni doğrulamaz: bir damgadaki `from=` alanı bir iddiadır. 
 
 ## Konteynerler ve ana makine
 
-devcontainer-kit `v1.5.3` üzerindeki [devcontainer](/kit/devcontainer) eklentisiyle her dck konteyneri herdr-peers ile birlikte gelir ve `dck up` sırasında ağa katılır: agent'ları ana makinedeki, diğer konteynerlerdeki ve ana makinenin diğer loopback konteynerlerindeki agent'lara soru sorabilir ve yanıtı geri alabilir. `dck setup`, ana makineye doğrulanmış bir herdr-peers kurar; böylece ana makinedeki agent'lar da yanıt verir. Ana makine dinleyicisi ve diğer konteynerlerin içeri girmesine izin veren ek anahtarlar, kitin ana makine profilinde sizin vereceğiniz kararlardır; bu eklenti bunları asla ayarlamaz. herdr-peers (`v0.2.3`) sürümünden itibaren her makine kendi durumunu tutar (`$XDG_STATE_HOME/herdr-peers/<server>/`), böylece ana makine ile bir konteynerin paylaştığı bir çalışma kopyası artık kayıtlarını karıştırmaz; devcontainer-kit (`v0.3.3`) sürümünden itibaren de konteyner `HERDR_PEERS_SELF` değişkenini kendisi dışa aktarır, böylece içerideki Codex agent'ları elle bir adım gerekmeden diğer makinelere ulaşır.
+devcontainer-kit `v1.6.0` üzerindeki [devcontainer](/kit/devcontainer) eklentisiyle her dck konteyneri herdr-peers ile birlikte gelir ve `dck up` sırasında ağa katılır: agent'ları ana makinedeki, diğer konteynerlerdeki ve ana makinenin diğer loopback konteynerlerindeki agent'lara soru sorabilir ve yanıtı geri alabilir. `dck setup`, ana makineye doğrulanmış bir herdr-peers kurar; böylece ana makinedeki agent'lar da yanıt verir. Ana makine dinleyicisi ve diğer konteynerlerin içeri girmesine izin veren ek anahtarlar, kitin ana makine profilinde sizin vereceğiniz kararlardır; bu eklenti bunları asla ayarlamaz. herdr-peers (`v0.2.3`) sürümünden itibaren her makine kendi durumunu tutar (`$XDG_STATE_HOME/herdr-peers/<server>/`), böylece ana makine ile bir konteynerin paylaştığı bir çalışma kopyası artık kayıtlarını karıştırmaz; devcontainer-kit (`v0.3.3`) sürümünden itibaren de konteyner `HERDR_PEERS_SELF` değişkenini kendisi dışa aktarır, böylece içerideki Codex agent'ları elle bir adım gerekmeden diğer makinelere ulaşır.
 
 ## Herdr mı agentkit mi
 
@@ -77,7 +77,7 @@ Her iki eklenti de aynı devretme arayüzünü — `launch`, `observe`, `collect
 
 Aynı anda birçok şerit çalıştıran bir lider için — ana makinede, konteynerlerde ve diğer makinelerde, her biri kendi hesabıyla çalışan bölmeler — `herdr-peers lanes` her şeridi durumuyla birlikte listeler, `herdr-peers status <pane>` engellenmiş bir şeridin bulunduğu ekranı sınıflandırır ve her devretme kaydı işi taşıyan hesabı ve sağlayıcıyı belirtir. Bkz. [Birçok ajanı çalıştırmak](/methodology/06-orchestration).
 
-**Codex lane’leri kendi panellerini belirtir.** Codex bir lane’in komutlarını o hesaptaki tüm oturumların paylaştığı bir arka plan sunucusundan çalıştırır; bu yüzden devraldığı panel kimliği başka bir lane’e ait olabilir. Bir Codex lane’i, liderin görev tanımında yazan kendi panelini her herdr-peers komutunda `--pane <pane>` ile verir (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
+**Her şerit kendi bölmesini belirtir.** Sürü özerkliği kuralları gereği (Guide §17.2) her şerit, mesajların yanlış kaynağa atfedilmesini ve yayılma kotasının dolmasını önlemek için her herdr-peers komutunda (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`) kendi bölmesini `--pane <pane>` ile verir. Arka plan sunucusu oturumlar arasında paylaşıldığından, bu kural Codex şeritleri için özellikle katıdır.
 
 ## Bildirimler ve liderlik
 
@@ -90,6 +90,20 @@ herdr-peers (`v0.3.2`), bir sürünün liderinden daha uzun yaşamasını sağla
 - **`usage_limit` ekranları.** `status` ve `lanes`, bir CLI'ın kullanım sınırı mesajını, bir sonraki adımı devir olan `usage_limit` ekran sınıfı olarak tanır. Ona asla tuş gönderilmez. `lanes --json`, planı, liderini, epoch'u ve her şeridin en son bildirdiği kapasiteyi ekler.
 
 Şeritler bilgi ve koordinasyon için birbirlerine de soru sorabilir — bir arayüz, bir bayrak adı, bir dal durumu — ama işi yalnızca lider atar. Derinlik 1 ve yayılma sınırı yine geçerlidir. `v0.2.x` ile bildirimler ve lider kayıtları yoktur: şeritler liderin adresini görev tanımlarından sorar ve bir lider değişikliğini geliştirici aktarır.
+
+<a id="images-and-audio-from-a-peer" class="scroll-mt-24"></a>
+
+## Bir eşten görsel ve ses
+
+herdr-peers 2.6.0'dan itibaren bir agent, bir başkasından görsel ya da ses dosyası isteyebilir. Bugün bunları üretebilen eş, ChatGPT hesabıyla oturum açmış bir Codex agent'ıdır; ses için ayrıca Codex'in Sound eklentisi gerekir. İstek, tek yanıtlı sıradan bir ask'tir.
+
+- **Dosyalar diskte taşınır, asla mesajın içinde değil.** Ask, her çıktı dosyasını mutlak yoluyla adlandırır ve eş tam olarak bu dosyaları yazar. Ask açıkça belirtmedikçe var olan bir dosyanın üzerine asla yazmaz.
+- **Yanıt tek satırlık JSON'dur.** `complete`, `partial`, `blocked` veya `failed` der ve her dosyayı biçimi, boyutu ve SHA-256 değeriyle listeler. İsteyen, dosyaları kullanmadan önce denetler.
+- **Dürüst bir hayır.** Medya üretemeyen bir eş `blocked` yanıtını verir. Onun yerine asla çizilmiş bir SVG ya da sentezlenmiş bir ton vermez.
+- **Başka bir makine.** Bir yol, aktarım değildir: ask, dosyanın nasıl geri geleceğini söyler; paylaşılan bir dizin, bir SSH kopyası ya da eşin zaten push edebildiği bir dal üzerinden.
+- **Size kalanlar.** Bir ses oluşturmak veya klonlamak, gerçek bir kişinin benzerliğini kullanmak, eklenti kurmak, oturum açmak, kredi satın almak ve sonucu yayımlamak.
+
+[Agentkit](/kit/agentkit) olmadan da çalışır. coding-agents-kit 1.8.0 veya sonrasıyla `ak media check` hangi hesaplarınızın üretim yapabildiğini gösterir; `ak image` veya `ak audio` ise dosyayı hiçbir eş olmadan üretir. Üretim, dosyayı oluşturan hesabın kullanımından harcar ve hiçbir agent bir klibin kulağa nasıl geldiğini değerlendiremez: kendiniz dinleyin. Ses için `ak audio` komutunu tercih edin: açık bir Codex panelinden klip istemek denenmedi ve böyle bir panel klibi çoğu zaman kaydedemez.
 
 ## Tartışmalar
 
@@ -145,6 +159,12 @@ v2.3.0, protokol 2'yi korur. `herdr-peers autopilot start … --resume`, insanı
 v2.4.0, protokol 2'yi korur; her yeni alan eklemelidir. `ak ps --json` komutu `sessions-v1` ile yanıt veren coding-agents-kit 1.6.0 veya sonrasıyla, `ak` üzerinden başlatılan her agent haritada kendi hesabını taşır: `herdr-peers fleet` onu yazdırır, `fleet ui` ise kalan kullanım payını gösterir, düşük ve kritik okumaları işaretler ve yeni bir kritik okumayı Attention altında listeler. Profil adları asla kendi makinelerinden çıkmaz; kit olmadan hesap sınırsız değil, bilinmiyor olarak görünür. `herdr-peers plans --json`, son 14 günde değişmiş ve hiçbir lead kaydının adlandırmadığı açık veya engellenmiş planlardan oluşan bir `pending` listesi kazanır; `fleet` ve `fleet ui` bunları gösterir. Tarama salt okunurdur ve sınırlıdır. Her biri insanın verdiği bir izin olan iki yeni başlatma seçeneği döngüyü genişletir: `--handoff`, hesabı sınırına yaklaşan bir agent'ın işini, içeriği asla bir isteme, kayda veya günlüğe girmeyen denetlenmiş bir devir dosyası aracılığıyla başka bir hesaptaki tek bir yeni agent'a devreder; `--adopt`, onaylanmış ve başlamış bekleyen bir planın tek boşta agent'ından lead'liği üstlenmesini ister ya da sahipsiz kalmış bir plan için `ak pick` üzerinden tek bir yeni agent başlatır. İkisi de revive'larla birlikte ortak sınırlara tabidir ve hiçbir peer mesajı devir, sahiplenme veya başlatma isteyemez. v2.4.1 ve v2.4.2 sürümleri sunulan davranışı değiştirmez; deponun kendi araçlarını dalganın paket ve reviewer sürümlerine taşır.
 
 v2.4.3 sürümü protokol 2’yi ve her mesaj biçimini korur. Autopilot’un, turunu düz metinle soru sorarak bitiren bir agent’a gönderdiği düz metin dürtmesi artık geliştiricinin onayını iddia etmez: autopilot’tan geldiğini, hiçbir şeyi onaylamadığını ve hiçbir yetki eklemediğini söyler ve agent’tan görevin ve zaten sahip olduğu yetkinin ötesine geçen her şeyi beklemede bırakıp sonda listelemesini ister. Kullanım sınırı sonrası yeniden deneme, planı zaten kayıtlı yetki içinde sürdürür ve hiçbir yetki eklemediğini belirtir.
+
+v2.5.0 sürümü protokol 2'yi korur ve WSL olmadan Windows'ta yerel olarak çalışır: yardımcı araç ve autopilot daemon'u Git Bash'ten ya da `herdr-peers.cmd` aracılığıyla PowerShell'den çalışır. Herhangi bir sistemdeki daemon artık bir Windows makinesinin planlarını okuyabilir ve tek bir uzun görev başlığı artık bütün bir makinenin planlarını gizlemez.
+
+v2.5.1 sürümü protokol 2'yi korur. Birkaç makine autopilot çalıştırdığında her biri artık diğerlerinin brain'lerine dokunmaz; bu yüzden autopilot çalıştıran her makinenin bu sürüme ihtiyacı vardır. Birden fazla çalıştırıyorsanız makineleri `--scope` ile aralarında paylaştırın.
+
+v2.6.0 sürümü protokol 2'yi ve her mesaj biçimini korur. [Görsel ve ses isteklerini](#images-and-audio-from-a-peer) ekler; `debate panel` ise artık yerel bir modeli kendi başına bir sağlayıcı olarak sayar, böylece bildirdiği karışım gerçek karışımdır.
 
 ## Notlar
 

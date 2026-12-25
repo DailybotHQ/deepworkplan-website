@@ -8,7 +8,7 @@ order: 1
 
 # Addon devcontainer
 
-Donnez au dépôt un conteneur de développement reproductible et isolé, utilisable aussi bien par les personnes que par les éditeurs et les agents de code. Dans **DWP v8** (pack `v8.1.8`), cet addon intègre **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, un produit MIT qui fonctionne sans Deep Work Plan. Il est facultatif : un dépôt est pleinement conforme sans lui.
+Donnez au dépôt un conteneur de développement reproductible et isolé, utilisable aussi bien par les personnes que par les éditeurs et les agents de code. Dans **DWP v8** (pack `v8.2.0`), cet addon intègre **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, un produit MIT qui fonctionne sans Deep Work Plan. Il est facultatif : un dépôt est pleinement conforme sans lui.
 
 Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dépôt est le harness, le loop engineering et l’efficacité mesurée. Les addons et les intégrations peuvent étendre le harness et la boucle ; la méthodologie fonctionne seule.
 
@@ -23,20 +23,20 @@ Deep Work Plan repose sur quatre piliers : la spécification d’abord, le dép�
 ## Installation
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Prérequis : `bash` 3.2 ou ultérieur et `python3` 3.11 ou ultérieur sur un hôte Linux ou macOS, et Docker avec Compose v2 pour les commandes du conteneur. Vérifiez une version à l’aide de son asset `SHA256SUMS`. Épinglez `v1.5.3` : `v0.2.0` n’est pas prise en charge.
+Prérequis : `bash` 3.2 ou ultérieur et `python3` 3.11 ou ultérieur sur un hôte Linux ou macOS, et Docker avec Compose v2 pour les commandes du conteneur. Vérifiez une version à l’aide de son asset `SHA256SUMS`. Épinglez `v1.6.0` : `v0.2.0` n’est pas prise en charge.
 
 | Élément | Valeur |
 |---|---|
-| Produit | `DailybotHQ/devcontainer-kit`, tag `v1.5.3`, interface 2 |
+| Produit | `DailybotHQ/devcontainer-kit`, tag `v1.6.0`, interface 2 |
 | Clé de registre | `devcontainer` dans `.dwp/config.json` |
 | Configuration par dépôt | `.devcontainer/dck.toml` |
 | Détection | `dck doctor --json` |
 
-**Stable depuis `v1.0.0`.** L’interface publique suit le versionnage sémantique et ne change de façon incompatible que dans une nouvelle version majeure (et, pour les fichiers, avec un nouveau numéro d’interface) : les verbes de `dck` avec leurs options documentées et leurs codes de sortie (`0` succès, `1` échec, `2` usage, `3` configuration, `4` environnement, `5` refus), les schémas de `dck.toml`, du profil d’hôte et de `dck doctor --json` (interface 2), et le contrat de rendu — les fichiers que `dck init` écrit et possède, les marqueurs `dck:managed` et les blocs utilisateur qu’il préserve, et l’environnement que lit l’entrypoint. Rien ne casse depuis `v0.3.7` : exécutez `dck init` puis `dck rebuild` pour que l’image embarque les versions épinglées actuelles. L’image de `v1.5.3` intègre Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1 et DeepWorkPlan Vim 1.1.4.
+**Stable depuis `v1.0.0`.** L’interface publique suit le versionnage sémantique et ne change de façon incompatible que dans une nouvelle version majeure (et, pour les fichiers, avec un nouveau numéro d’interface) : les verbes de `dck` avec leurs options documentées et leurs codes de sortie (`0` succès, `1` échec, `2` usage, `3` configuration, `4` environnement, `5` refus), les schémas de `dck.toml`, du profil d’hôte et de `dck doctor --json` (interface 2), et le contrat de rendu — les fichiers que `dck init` écrit et possède, les marqueurs `dck:managed` et les blocs utilisateur qu’il préserve, et l’environnement que lit l’entrypoint. Rien ne casse depuis `v0.3.7` : exécutez `dck init` puis `dck rebuild` pour que l’image embarque les versions épinglées actuelles. L’image de `v1.6.0` intègre Herdr 0.9.5, herdr-peers 2.6.0, coding-agents-kit 1.8.0 et DeepWorkPlan Vim 2.0.1.
 
 ## Couches
 
@@ -155,6 +155,13 @@ La version 1.5.2 est un correctif : l’image passe à coding-agents-kit 1.6.2, 
 ## À partir de devcontainer-kit 1.5.3 (interface 2)
 
 La version 1.5.3 est un correctif : l’image passe à coding-agents-kit 1.7.1 et herdr-peers 2.4.3, chacun vérifié avec l’empreinte de sa version, et le dépôt utilise en interne le pack 8.1.7 et AI Diff Reviewer 3.4.5. La couche `agents` installe coding-agents-kit comme avant et n’expose pas ses nouveaux types `qwen` ni `*-local`. L’interface 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, la version épinglée de la CLI Dailybot et la surface propre de dck ne changent pas. Exécutez `dck init` puis `dck rebuild` pour que l’image embarque les nouvelles versions épinglées.
+
+## À partir de devcontainer-kit 1.6.0 (interface 2)
+
+La version 1.6.0 change les versions que l’image embarque, chacune vérifiée avec l’empreinte de sa version : DeepWorkPlan Vim 2.0.1, coding-agents-kit 1.8.0 dans la couche `agents` et herdr-peers 2.6.0. L’interface 2, Herdr 0.9.5, les commandes `dck` et `dck.toml` ne changent pas. Exécutez `dck init` puis `dck rebuild` pour que l’image embarque les nouvelles versions épinglées.
+
+- **L’éditeur change avec la reconstruction.** [DeepWorkPlan Vim](/kit/vim) 2 est un nouvel éditeur avec d’autres touches et réglages, et sans les extensions, les vues des plans ni l’aperçu Markdown de la version 1. Définissez `editor = false` sous `[layers]` pour ne pas l’inclure.
+- **Images et audio.** Avec la couche `agents`, `ak image` et `ak audio` génèrent des fichiers via un compte Codex connecté avec ChatGPT ; l’audio nécessite aussi le plugin Sound dans ce profil. L’image n’installe ni le plugin ni `ffmpeg`, nécessaire aux formats autres que PNG et WAV.
 
 ## Sécurité par défaut
 

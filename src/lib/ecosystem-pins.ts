@@ -26,37 +26,37 @@ export interface EcosystemPin {
 export const ECOSYSTEM_PINS = {
   pack: {
     repo: 'deepworkplan-skill',
-    tag: 'v8.1.8',
+    tag: 'v8.2.0',
     sha256sums:
-      '64021234266f0c38e8781ba2725003d44126b742a94c27e026316cef06f78efa',
+      '03cc8031b4a0110a1e882abb8ca55a137e9b1380346cb7348553a20d98c240a1',
     role: 'the Deep Work Plan skill (pack)',
   },
   agentkit: {
     repo: 'coding-agents-kit',
-    tag: 'v1.7.1',
+    tag: 'v1.8.0',
     sha256sums:
-      '62a1083f8e1c17b6a92a4e85cd04309fe3f6c67fa418b0d8ff9bc61fe33a1980',
+      '9bdced6bce54fbbbe9701200ab251a42b09f657d06c9cbffa420ac676205b50e',
     role: 'agentkit addon (`ak`)',
   },
   herdr: {
     repo: 'herdr-peers',
-    tag: 'v2.4.3',
+    tag: 'v2.6.0',
     sha256sums:
-      'b083f0fcf04e232e71056e352f4db317df3e4f1f69218c5f63b47e5f717b6f2d',
+      'd743cc6efe4b60a57382b77b652ab4391ff758acba7f0cf0440e51a436d2d00d',
     role: 'Herdr addon (herdr-peers)',
   },
   devcontainer: {
     repo: 'devcontainer-kit',
-    tag: 'v1.5.3',
+    tag: 'v1.6.0',
     sha256sums:
-      '480e4c86a1673f6cb9ae2dc38e104cd83895f1024488c3de1d0f6fc4352cb920',
+      '3dfbd19dc7bbf549023659466ebea597eb52f43d548a5d7d9ed4a030d7355e32',
     role: 'devcontainer addon (`dck`)',
   },
   vim: {
     repo: 'deepworkplan-vim',
-    tag: 'v1.1.4',
+    tag: 'v2.0.1',
     sha256sums:
-      '8dda6762909509c9a3dbb34f377ff6cb3fdff9344bfddf394ef6f6685e6c81c5',
+      '7a51432d90e0fe7d2607a46d4541cc9492f42e8b087e4f2d579e3d2a2486bf0e',
     role: 'DeepWorkPlan Vim addon',
   },
   reviewer: {

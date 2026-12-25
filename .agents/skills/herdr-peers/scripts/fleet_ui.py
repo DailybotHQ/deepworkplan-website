@@ -77,7 +77,6 @@ TASK_MARK = {'completed': ('✓', 'ok'), 'skipped': ('–', 'dim'), 'in_progress
 
 UNSAFE_CATEGORIES = ('Cc', 'Cf', 'Zl', 'Zp', 'Co', 'Cs')
 MAX_MAP_BYTES = 2 * 1024 * 1024
-NOFOLLOW = getattr(os, 'O_NOFOLLOW', 0)
 
 
 def clean(value, limit=400):
@@ -93,7 +92,7 @@ def clean(value, limit=400):
 
 
 # One validator for the map, shared with `fleet` and the writer (fleet_report).
-from fleet_report import valid_fleet  # noqa: E402  (same directory, stdlib only)
+from fleet_report import open_fd, path_name, valid_fleet  # noqa: E402  (same directory, stdlib only)
 
 
 def width_of(text):
@@ -202,7 +201,7 @@ class FileSource(object):
         self.key = key
         doc = None
         try:
-            fd = os.open(self.path, os.O_RDONLY | NOFOLLOW)
+            fd = open_fd(self.path, os.O_RDONLY)
             try:
                 info = os.fstat(fd)
                 if stat.S_ISREG(info.st_mode) and info.st_size <= MAX_MAP_BYTES:
@@ -635,7 +634,7 @@ def build_view(index, grouping='plan', needle='', facet=FOCUS, now=None):
             group.stale = stale_for(plan, now)
             (unreadable if f == 'unreadable' else groups).append(group)
         for f, kind, (m, q, it, pos) in [u for u in units if u[1] == 'queued' and u[0] in want]:
-            name = os.path.basename(q['repo'].rstrip('/')) or '(repository)'
+            name = path_name(q['repo']) or '(repository)'
             reason = 'ready — starts next' if it['ready'] else (it['blocked'] or 'waiting its turn')
             g = Group('queued:%s/%s' % (m['machine'], it['plan']), 'queued', it['plan'],
                       '%s · %s · queue %d/%d · %s' % (m['label'], name, pos, len(q['items']), reason),
@@ -662,7 +661,7 @@ def build_view(index, grouping='plan', needle='', facet=FOCUS, now=None):
                 bad = q['invalid'] and 'attention' in want and hit
                 if not items and not bad and not (facet == 'all' and hit):
                     continue
-                name = os.path.basename(q['repo'].rstrip('/')) or '(repository)'
+                name = path_name(q['repo']) or '(repository)'
                 sub = '%s · %s%s' % (m['label'], 'parallel' if q['parallel'] else 'one at a time',
                                       ' · INVALID queue file' if q['invalid'] else '')
                 g = Group('queue:%s:%s' % (m['machine'], q['repo']), 'queue', name, sub, None, [],
@@ -674,9 +673,9 @@ def build_view(index, grouping='plan', needle='', facet=FOCUS, now=None):
         for a in index.agents:
             if _matches(a.search, needle) and agent_facet(a) in want:
                 repos.setdefault(a.repo or '', []).append(('', a))
-        for repo in sorted(repos, key=lambda r: (r == '', os.path.basename(r).lower(), r)):
+        for repo in sorted(repos, key=lambda r: (r == '', path_name(r).lower(), r)):
             members = sorted(repos[repo], key=lambda m: (STATE_ORDER.index(m[1].state), m[1].key))
-            name = os.path.basename(repo.rstrip('/')) if repo else '(no repository)'
+            name = path_name(repo) if repo else '(no repository)'
             machines = sorted(set(a.label for _, a in members))
             groups.append(Group('repo:' + repo, 'repo', name,
                                 '%s · %s' % (repo or 'outside git', ', '.join(machines[:3])
@@ -815,9 +814,9 @@ def agent_cells(a, now, width, role='', acct=0):
         line.add(pad(a.account.cell if a.account else '', acct) + ' ', a.account.tone if a.account else 'dim')
         rest -= acct + 1
         if 0 < rest <= 20:
-            line.add(os.path.basename(a.repo) if a.repo else (a.cwd or '-'), 'repo')
+            line.add(path_name(a.repo) if a.repo else (a.cwd or '-'), 'repo')
     if rest > 20:
-        where = os.path.basename(a.repo) if a.repo else (a.cwd or '-')
+        where = path_name(a.repo) if a.repo else (a.cwd or '-')
         if a.branch:
             where += ' @' + a.branch
         line.add(pad(where, min(34, rest // 2) - 1) + ' ', 'repo')

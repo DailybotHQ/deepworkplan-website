@@ -10,7 +10,7 @@ order: 8
 
 터미널 코딩 에이전트는 저마다 세션을 이어 가는 고유한 플래그, 두 번째 계정을 분리하는 고유한 방식, 고유한 헤드리스 모드, 그리고 권한 프롬프트를 건너뛰는 고유한 스위치를 갖고 있습니다. [**coding-agents-kit**](https://github.com/DailybotHQ/coding-agents-kit)는 그 모두 위에 하나의 명령 체계를 얹습니다: `ak <kind> [@profile]`.
 
-이 애드온은 이 키트를 **DWP v8**(팩 `v8.1.8`)에 **헤드리스** 위임 전송 방식으로 통합합니다. 선택형이며, 이것이 없으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다. 키트 자체는 Deep Work Plan 없이도 동작하는 MIT 제품입니다.
+이 애드온은 이 키트를 **DWP v8**(팩 `v8.2.0`)에 **헤드리스** 위임 전송 방식으로 통합합니다. 선택형이며, 이것이 없으면 모든 작업은 이전과 똑같이 현재 세션에서 실행됩니다. 키트 자체는 Deep Work Plan 없이도 동작하는 MIT 제품입니다.
 
 Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하니스, Loop engineering, 측정된 효율입니다. 애드온과 통합 기능은 하니스와 루프를 확장할 수 있지만, 방법론은 단독으로도 작동합니다.
 
@@ -19,6 +19,7 @@ Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하
 - **모든 CLI에 하나의 문법.** `ak claude`, `ak codex`, `ak cursor`, `ak opencode`, `ak pi`, `ak cline`, `ak grok`, `ak antigravity`, 그리고 제공자 경로(Z.AI GLM, Azure OpenAI, xAI, Gemini API)가 같은 세션 플래그를 사용합니다. `-c`는 이어 가고, `-r <id>`는 재개합니다.
 - **프로필.** `ak claude @work`는 두 번째 계정을 자체 홈에서 실행해 첫 번째 계정과 분리합니다.
 - **헤드리스 실행.** `ak run <kind> -- "<prompt>"`는 하나의 프롬프트를 비대화형으로 실행하고 문서화된 종료 코드를 반환하며, 선택적으로 하나의 JSON 객체로 반환할 수 있습니다.
+- **이미지와 오디오.** `ak image`, `ak audio`, `ak media`를 사용하면 어떤 에이전트나 스크립트든 Codex 계정을 통해 미디어 파일을 얻을 수 있습니다([작동 방식](#이미지와-오디오)).
 - **진단 도구.** `ak doctor --json`은 설치된 CLI, 프로필, 그리고 설정된 키의 이름을 보고합니다. 그 값은 결코 보고하지 않습니다.
 - **검증된 설치.** `ak install <cli>`는 누락된 CLI를 벤더의 공식 채널에서 고정된 버전으로 설치하며, 고정된 sha256 또는 npm 레지스트리의 무결성 정보와 대조해 확인합니다.
 - **익숙한 이름.** 켜기 전까지는 꺼져 있는 두 가지 별칭 프리셋: `classic`(`claudex`, `codexx`, `cursorx`, `opencodex`, `pix`, `clinex`, `grokx`)과 `providers`(`claude-glm`, `codex-azure`, `codex-xai`, `pi-glm`, …). 각각은 하나의 `ak <kind>`입니다.
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # 다른 소유자에게 리스
 
 작업은 계획에 선언한 계정들 사이에서만, 각 벤더의 약관 안에서 이동합니다. 어떤 에이전트도 계정을 만들거나, 로그인을 갱신하거나, Codex 리셋을 소모하지 않습니다. Deep Work Plan 팩은 자체 헬퍼로 판정을 읽고 이를 계속, 준비, 핸드오프 중 하나로 바꿉니다. 키트가 없거나 오래된 키트라면 용량은 unknown으로 보고되며, 결코 ok로 보고되지 않습니다.
 
+## 이미지와 오디오
+
+키트 1.8.0부터 어떤 에이전트나 스크립트든 Codex 계정에 이미지와 오디오를 요청할 수 있습니다. Codex는 자체 로그인으로 생성하고, `ak`는 파일을 검사해 요청한 위치에 배치한 뒤 경로를 출력합니다. 현재 생성할 수 있는 에이전트는 Codex뿐입니다.
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # 생성할 수 있는 계정과 빠진 것
+```
+
+**필요한 것**
+
+- 이미지: ChatGPT로 로그인한 Codex 계정.
+- 오디오: 추가로 Sound 플러그인(`audiogen`)이 필요하며, 프로필마다 한 번씩 설치합니다. `ak codex @work`를 열고 `/plugins`를 입력한 다음 Sound를 선택하세요. `ak`는 플러그인 설치나 로그인을 결코 대신하지 않습니다.
+- `ffmpeg`: PNG와 WAV를 제외한 모든 형식에 필요합니다.
+
+**알아 둘 점**
+
+- `ak`는 파일이 온전하고 이름이 나타내는 형식과 일치함을 증명합니다. 보기에 어떤지, 듣기에 어떤지는 판단하지 않으므로 결과는 직접 확인하세요.
+- `--overwrite` 없이는 기존 파일을 결코 교체하지 않습니다. `--skip-existing`은 유효한 파일을 유지하고 없는 파일만 만듭니다.
+- 생성할 때마다 해당 계정 자체의 한도에 반영되므로, 어떤 것도 자동으로 재시도하지 않습니다.
+- 생성하는 에이전트는 권한 정책과 관계없이 비공개 작업 폴더에만 쓸 수 있습니다.
+- 요청 하나에는 이미지 최대 8개, 참조 파일 최대 8개(`--ref`), 오디오 최대 180초까지 담을 수 있습니다. `ak media batch FILE`은 작업을 최대 32개까지, 한 번에 최대 4개씩 실행합니다.
+- `--new-voice`는 에이전트가 계정에 음성 하나를 만들어 저장하도록 허용합니다. 이 플래그가 없으면 새 음성이 필요한 요청은 `blocked`로 중단됩니다.
+
+다른 페인에 이미 열려 있는 Codex 에이전트에게 요청할 때는 `ak media brief`가 요청문을 작성하고, `ak media verify`가 돌려받은 파일을 검사합니다. 모든 옵션은 키트의 [미디어 가이드](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md)에 있습니다.
+
 ## 설치
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.7.1`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
+요구 사항: macOS 또는 Linux의 `bash`, 그리고 `python3` 3.9 이상. 그 밖에는 필요 없습니다. Windows는 `install.ps1`을 사용합니다. `v1.8.0`에 고정하세요. `v0.2.0`과 `v0.2.1`은 지원되지 않습니다. 릴리스는 해당 `SHA256SUMS` 자산으로 검증하세요.
 
 | 항목 | 값 |
 |---|---|
-| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.7.1`, 인터페이스 1 |
+| 제품 | `DailybotHQ/coding-agents-kit`, 태그 `v1.8.0`, 인터페이스 1 |
 | 레지스트리 키 | `.dwp/config.json`의 `agentkit` |
 | 전송 방식 | 헤드리스: 위임 대상마다 전용 git worktree에서 `ak run` 한 번 |
 | 제공 | `subagents`, `cancel_children`, `model_routing` |
@@ -123,6 +152,15 @@ ak doctor
 - **Omarchy**: `@default`는 Omarchy가 Claude, Codex, Grok용으로 선택한 구독 계정을 따르며, `ak doctor`는 Omarchy 섹션을 보여 줍니다. `AGENTKIT_OMARCHY=0`으로 끌 수 있습니다. `ak update`는 배포판 패키지가 소유한 CLI를 건너뛰며, 시스템 쪽에 가려질 사본을 설치하지 않습니다.
 
 키트 v1.7.1은 패치입니다. 로컬 모델 종류는 기본적으로 최대 8192개의 출력 토큰을 요청하며(`LOCAL_LLM_MAX_TOKENS`, 이전 4096), 키트에 포함된 스킬은 팩 8.1.7, herdr-peers 2.4.3, AI Diff Reviewer 3.4.5로 이동합니다. 인터페이스 1은 그대로입니다.
+
+## coding-agents-kit 1.8.0부터 (인터페이스 1)
+
+마이너 릴리스입니다. 키와 플래그가 추가되기만 했으므로 인터페이스 1은 그대로입니다.
+
+- **미디어 명령**: [이미지와 오디오](#이미지와-오디오)에서 설명하는 `ak image`, `ak audio`, `ak media`와 `agentkit-media` 스킬(`ak --skill media`).
+- `ak run --resume ID`는 헤드리스 세션에 턴을 한 번 더 줍니다. Claude, Codex, Cursor, OpenCode, Pi, Grok, Antigravity, Qwen Code에서 사용할 수 있습니다. 이제 실행 엔벨로프에 재개할 때 쓰는 `session_id`가 포함됩니다.
+- **더 다양한 실행 방법**: `--with <options> -- "<prompt>"`는 CLI 자체의 옵션을 전달하고, `--image FILE`은 이미지를 첨부하며(Codex), `--prompt-file FILE`은 프롬프트를 파일에서 읽습니다. `ak <kind> --headless`는 `ak run <kind>`를 쓰는 또 다른 방법입니다.
+- **모델**: 이제 `--model`, `--class`, 모델 정책이 Cursor, Grok, Antigravity에도 적용됩니다.
 
 ## 기본은 자율 실행, 옵트아웃이 항상 우선한다
 

@@ -12,7 +12,7 @@ Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하
 `DailybotHQ/deepworkplan-skill`에서 설치됩니다.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 현재 8.x 팩은 새 계획을 기본적으로 v8 계약(`plan-contract/v8`)으로 생성합니다. v7, v6, v5 계획은 기록된 세대를 유지하며, 마이그레이션은 명시적인 `refine` 마이그레이션으로만 이루어집니다.
@@ -59,7 +59,7 @@ onboard 흐름이 리포지토리에 얹는 기능들입니다. 일곱 가지는
 - **Design system** — 리포지토리의 실제 디자인 소스에서 추론된 인터페이스 범위의 `DESIGN.md`(`docs/DESIGN.md`에 위치하며 `AGENTS.md`에서 참조됨)로, 비주얼 UI, 스타일이 입혀진 CLI 출력, 대화형 메시징을 위한 프로필을 갖추어 에이전트가 브랜드에 맞는 인터페이스 출력을 생성합니다. 디자인 시스템이 감지되면 제안은 필수이지만 설치는 수락으로 제어됩니다: 비주얼 프로필은 감지 시 강력히 권장되고, CLI와 대화형 프로필은 감지 시 권장되며 언제나 먼저 물어봅니다.
 - **AI Diff Reviewer** — 필수 로컬 리뷰입니다: 온보딩이 [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`를 설치하고, 모든 Final Review의 보안 점검이 이를 실행합니다; 선택적인 Flow B는 동일한 extension을 공유하는 CI PR 병합 게이트를 추가하며, 명시적으로 제안되고 요청 없이 설치되지 않습니다.
 - **[Herdr](/ko/kit/herdr)** — 대화형 위임: 계획이 경계가 정해진 작업을 다른 Herdr 페인의 코딩 에이전트에게 넘기고, 승인된 단일 응답을 기록합니다.
-- **[DeepWorkPlan Vim](/ko/kit/vim)** — Deep Work Plan을 위한 터미널 편집기로, 명령 색인, 읽기 전용 계획 브라우저, Markdown 뷰어를 갖추고 있습니다.
+- **[DeepWorkPlan Vim](/ko/kit/vim)** — 코딩 에이전트가 바꾼 내용을 검토하는 터미널 편집기로, 파일 탐색기, 검색기, 나란히 보는 git diff를 갖추고 있습니다.
 - **[Agentkit](/ko/kit/agentkit)** — 모든 터미널 코딩 에이전트를 위한 하나의 `ak` 명령과, 경계가 정해진 계획 작업의 헤드리스 위임.
 
 ### 생태계
@@ -67,12 +67,12 @@ onboard 흐름이 리포지토리에 얹는 기능들입니다. 일곱 가지는
 **방법론은 단독으로 작동합니다. 애드온은 이를 강화합니다.** 각 애드온은 Deep Work Plan 스킬 내부의 얇은 통합 계층으로, 자체 리포지토리, 릴리스, 인터페이스 버전을 갖춘 제품에 태그로 고정됩니다. 모든 제품은 Deep Work Plan 없이도 작동하며, 필수 애드온은 없습니다.
 
 - **Deep Work Plan 스킬** — 계획을 생성, 실행, 검증, 재개, 개선합니다. 애드온이 필요하지 않습니다.
-- **[herdr](/ko/kit/herdr)** — 어떤 머신에서든 Herdr 페인에 있는 피어: 승인된 응답 한 번으로 이루어지는 대화형 위임. 고정 버전 `herdr-peers@v2.4.3`.
-- **[agentkit](/ko/kit/agentkit)** — 모든 터미널 코딩 에이전트를 위한 하나의 ak 명령: 기본은 자율 실행(옵트아웃 가능), 그리고 worktree에서의 헤드리스 위임. 고정 버전 `coding-agents-kit@v1.7.1`.
-- **[devcontainer](/ko/kit/devcontainer)** — 하나의 템플릿으로 만드는 리포지토리별 개발 컨테이너: 에이전트는 ak로, Herdr는 양방향, SSH 키는 옵트인 시에만. 고정 버전 `devcontainer-kit@v1.5.3`.
-- **[vim](/ko/kit/vim)** — 읽기 전용 계획 브라우저와 Markdown 뷰어를 갖춘 터미널 편집기. 고정 버전 `deepworkplan-vim@v1.1.4`.
+- **[herdr](/ko/kit/herdr)** — 어떤 머신에서든 Herdr 페인에 있는 피어: 승인된 응답 한 번으로 이루어지는 대화형 위임. 고정 버전 `herdr-peers@v2.6.0`.
+- **[agentkit](/ko/kit/agentkit)** — 모든 터미널 코딩 에이전트를 위한 하나의 ak 명령: 기본은 자율 실행(옵트아웃 가능), 그리고 worktree에서의 헤드리스 위임. 고정 버전 `coding-agents-kit@v1.8.0`.
+- **[devcontainer](/ko/kit/devcontainer)** — 하나의 템플릿으로 만드는 리포지토리별 개발 컨테이너: 에이전트는 ak로, Herdr는 양방향, SSH 키는 옵트인 시에만. 고정 버전 `devcontainer-kit@v1.6.0`.
+- **[vim](/ko/kit/vim)** — 에이전트가 바꾼 내용을 검토하는 터미널 편집기: 탐색기, 검색기, 나란히 보는 diff. 고정 버전 `deepworkplan-vim@v2.0.1`.
 
-애드온 레지스트리와 디스크립터는 Deep Work Plan v8에 포함되어 있습니다: `v8.1.8`
+애드온 레지스트리와 디스크립터는 Deep Work Plan v8에 포함되어 있습니다: `v8.2.0`
 
 ### 예시
 

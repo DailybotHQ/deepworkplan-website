@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer 附加组件
 
-为仓库提供一个可复现、隔离的开发容器——人、编辑器和编码代理都能使用。在 **DWP v8**（技能包 `v8.1.8`）中，这个附加组件集成了 **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**——一个脱离 Deep Work Plan 也能使用的 MIT 产品。它是可选的：一个仓库不带它也完全符合规范。
+为仓库提供一个可复现、隔离的开发容器——人、编辑器和编码代理都能使用。在 **DWP v8**（技能包 `v8.2.0`）中，这个附加组件集成了 **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**——一个脱离 Deep Work Plan 也能使用的 MIT 产品。它是可选的：一个仓库不带它也完全符合规范。
 
 Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loop engineering 和可测量的效率。插件与集成可以扩展 harness 和循环；方法论本身即可独立运作。
 
@@ -23,20 +23,20 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 ## 安装
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-要求：Linux 或 macOS 主机上的 `bash` 3.2 或更新版本和 `python3` 3.11 或更新版本，以及用于容器命令的 Docker 与 Compose v2。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。请固定 `v1.5.3`：`v0.2.0` 不受支持。
+要求：Linux 或 macOS 主机上的 `bash` 3.2 或更新版本和 `python3` 3.11 或更新版本，以及用于容器命令的 Docker 与 Compose v2。可使用发布版本的 `SHA256SUMS` 资产对其进行校验。请固定 `v1.6.0`：`v0.2.0` 不受支持。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/devcontainer-kit`，标签 `v1.5.3`，接口 2 |
+| 产品 | `DailybotHQ/devcontainer-kit`，标签 `v1.6.0`，接口 2 |
 | 注册表键 | `.dwp/config.json` 中的 `devcontainer` |
 | 每仓库配置 | `.devcontainer/dck.toml` |
 | 检测 | `dck doctor --json` |
 
-**自 `v1.0.0` 起稳定。** 公共接口遵循语义化版本，仅在新的主版本中才会发生不兼容变更（对于文件而言，还会提升接口编号）：`dck` 动词及其文档化的参数和退出码（`0` 成功、`1` 失败、`2` 用法错误、`3` 配置错误、`4` 环境错误、`5` 已拒绝），`dck.toml`、主机配置文件和 `dck doctor --json` 的模式（接口 2），以及渲染契约——`dck init` 写入并拥有的文件、它所保留的 `dck:managed` 标记和用户块，以及入口点读取的环境。从 `v0.3.7` 升级不会破坏任何内容：运行 `dck init` 和 `dck rebuild`，让镜像带上当前的固定版本。`v1.5.3` 镜像内置 Herdr 0.9.5、herdr-peers 2.4.3、coding-agents-kit 1.7.1 和 DeepWorkPlan Vim 1.1.4。
+**自 `v1.0.0` 起稳定。** 公共接口遵循语义化版本，仅在新的主版本中才会发生不兼容变更（对于文件而言，还会提升接口编号）：`dck` 动词及其文档化的参数和退出码（`0` 成功、`1` 失败、`2` 用法错误、`3` 配置错误、`4` 环境错误、`5` 已拒绝），`dck.toml`、主机配置文件和 `dck doctor --json` 的模式（接口 2），以及渲染契约——`dck init` 写入并拥有的文件、它所保留的 `dck:managed` 标记和用户块，以及入口点读取的环境。从 `v0.3.7` 升级不会破坏任何内容：运行 `dck init` 和 `dck rebuild`，让镜像带上当前的固定版本。`v1.6.0` 镜像内置 Herdr 0.9.5、herdr-peers 2.6.0、coding-agents-kit 1.8.0 和 DeepWorkPlan Vim 2.0.1。
 
 ## 层
 
@@ -155,6 +155,13 @@ copy_keys = true              # default false
 ## devcontainer-kit 1.5.3 起（接口 2）
 
 1.5.3 版本是一个补丁：镜像改用 coding-agents-kit 1.7.1 和 herdr-peers 2.4.3，每一项都与其发布摘要核对；仓库自身使用 pack 8.1.7 和 AI Diff Reviewer 3.4.5。`agents` 层照旧安装 coding-agents-kit，不提供其新增的 `qwen` 或 `*-local` 类型。接口 2、Herdr 0.9.5、DeepWorkPlan Vim 1.1.4、Dailybot CLI 的固定版本以及 dck 自身的接口均保持不变。运行 `dck init` 和 `dck rebuild`，让镜像带上新的固定版本。
+
+## devcontainer-kit 1.6.0 起（接口 2）
+
+1.6.0 版本更新了镜像内置的各个版本，每一项都与其发布摘要核对：DeepWorkPlan Vim 2.0.1、`agents` 层中的 coding-agents-kit 1.8.0，以及 herdr-peers 2.6.0。接口 2、Herdr 0.9.5、`dck` 命令和 `dck.toml` 均保持不变。运行 `dck init` 和 `dck rebuild`，让镜像带上新的固定版本。
+
+- **编辑器会随重建而改变。** [DeepWorkPlan Vim](/kit/vim) 2 是一款新的编辑器，按键和设置都不同，也不再有版本 1 的插件、计划视图和 Markdown 预览。在 `[layers]` 下设置 `editor = false` 即可不包含它。
+- **图片与音频。** 启用 `agents` 层后，`ak image` 和 `ak audio` 通过以 ChatGPT 登录的 Codex 账户生成文件；音频还需要在该配置档中安装 Sound 插件。镜像既不安装该插件，也不安装除 PNG 和 WAV 之外的格式所需的 `ffmpeg`。
 
 ## 安全默认值
 

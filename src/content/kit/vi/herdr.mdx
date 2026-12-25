@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) đặt các coding agent vào các pane, trên máy của bạn và trên các máy mà nó kết nối tới qua SSH. Addon này cho phép một Deep Work Plan sử dụng các agent đó như **peer** (tác tử ngang hàng): một kế hoạch có thể giao một tác vụ có giới hạn cho một agent trong pane khác, nhận đúng một phản hồi được ủy quyền và lưu lại bản ghi của lần trao đổi đó.
 
-Đây là một addon tùy chọn của **DWP v8** (pack `v8.1.8`). Phương pháp hoạt động y như cũ khi không có nó: nếu addon không có mặt hoặc bị tắt, mọi tác vụ đều chạy trong phiên hiện tại, đúng như trước đây.
+Đây là một addon tùy chọn của **DWP v8** (pack `v8.2.0`). Phương pháp hoạt động y như cũ khi không có nó: nếu addon không có mặt hoặc bị tắt, mọi tác vụ đều chạy trong phiên hiện tại, đúng như trước đây.
 
 Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harness, loop engineering và hiệu quả đo được. Addon và các tích hợp có thể mở rộng harness và vòng lặp; phương pháp vẫn hoạt động độc lập.
 
@@ -20,28 +20,28 @@ Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harne
 
 ## Addon tích hợp những gì
 
-Addon này là một lớp tích hợp mỏng. Công việc thực sự do **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** đảm nhận: một skill MIT độc lập được ghim ở **`v2.4.3`**, vẫn hữu ích khi không dùng Deep Work Plan. Nó định nghĩa những điều mà bản thân Herdr để ngỏ: ai được phép trả lời, câu trả lời tìm đường quay về qua các máy như thế nào, làm sao để hai agent không trả lời nhau mãi mãi, và bản ghi "tôi đã hỏi, nó đã trả lời" được lưu ở đâu.
+Addon này là một lớp tích hợp mỏng. Công việc thực sự do **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** đảm nhận: một skill MIT độc lập được ghim ở **`v2.6.0`**, vẫn hữu ích khi không dùng Deep Work Plan. Nó định nghĩa những điều mà bản thân Herdr để ngỏ: ai được phép trả lời, câu trả lời tìm đường quay về qua các máy như thế nào, làm sao để hai agent không trả lời nhau mãi mãi, và bản ghi "tôi đã hỏi, nó đã trả lời" được lưu ở đâu.
 
 | Mục | Giá trị |
 |---|---|
-| Sản phẩm | `DailybotHQ/herdr-peers`, tag `v2.4.3`, giao thức 2 |
+| Sản phẩm | `DailybotHQ/herdr-peers`, tag `v2.6.0`, giao thức 2 |
 | Khóa registry | `herdr` trong `.dwp/config.json` |
 | Phương thức truyền | tương tác: một peer trong pane Herdr |
 | Cung cấp | `subagents`, `cancel_children` |
 | Yêu cầu | quyền `agent_delegation` trong hợp đồng của kế hoạch |
 
-**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning: các động từ CLI cùng các cờ được tài liệu hóa, mã thoát `0`–`7`, các biến `HERDR_PEERS_*`, `DWP_PLAN` và `DWP_TASK` được tài liệu hóa, giao thức 1, và các hợp đồng JSON `herdr-peers/lanes-v1`, `herdr-peers/lead-v1` cùng bản ghi ủy thác. Một thay đổi phá vỡ tương thích ở bất kỳ thành phần nào trong số đó sẽ tăng phiên bản chính, và một thay đổi định dạng truyền tải còn tăng cả số giao thức. `v1.0.0` không thay đổi hành vi nào so với `v0.3.3`, và các bản phát hành 0.x không còn được hỗ trợ.
+**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning: các động từ CLI cùng các cờ được tài liệu hóa, mã thoát `0`–`7`, các biến `HERDR_PEERS_*`, `DWP_PLAN` và `DWP_TASK` được tài liệu hóa, giao thức 2, và các hợp đồng JSON `herdr-peers/lanes-v1`, `herdr-peers/lead-v1` cùng bản ghi ủy thác. Một thay đổi phá vỡ tương thích ở bất kỳ thành phần nào trong số đó sẽ tăng phiên bản chính, và một thay đổi định dạng truyền tải còn tăng cả số giao thức. `v1.0.0` không thay đổi hành vi nào so với `v0.3.3`, và các bản phát hành 0.x không còn được hỗ trợ.
 
 ## Cài đặt
 
 Cài đặt herdr-peers và skill chính thức của Herdr mà nó phụ thuộc vào. Mọi máy có agent cần trả lời cũng phải có skill này.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-Yêu cầu: Herdr 0.9.1 trở lên, `bash` và `python3` 3.9 trở lên (chỉ dùng thư viện chuẩn). Onboarding đề xuất addon này và ghi lại câu trả lời của bạn vào registry addon; addon không bao giờ được bật khi chưa có sự đồng ý.
+Yêu cầu: Herdr 0.9.1 trở lên, `bash` và `python3` 3.9 trở lên (chỉ dùng thư viện chuẩn). Hỗ trợ Linux, macOS và Windows; trên Windows, hãy dùng Git Bash, hoặc `herdr-peers.cmd` trong PowerShell. Onboarding đề xuất addon này và ghi lại câu trả lời của bạn vào registry addon; addon không bao giờ được bật khi chưa có sự đồng ý.
 
 ## Addon bổ sung gì cho một kế hoạch
 
@@ -64,7 +64,7 @@ herdr-peers không xác thực bên gửi: trường `from=` trong một con d�
 
 ## Container và máy host
 
-Với addon [devcontainer](/kit/devcontainer) trên devcontainer-kit `v1.5.3`, mọi container dck đều có sẵn herdr-peers và tham gia mạng lưới khi `dck up`: các agent của nó có thể hỏi các agent trên máy host, trong các container khác và trong các container loopback khác của máy host, rồi nhận lại phản hồi. `dck setup` cài đặt một herdr-peers đã được xác minh trên máy host, nên các agent trên máy host cũng phản hồi được. Listener trên máy host và các khóa bổ sung cho phép container khác truy cập là quyết định của bạn trong hồ sơ host của bộ kit; addon này không bao giờ thiết lập chúng. Từ herdr-peers (`v0.2.3`), mỗi máy giữ trạng thái riêng của mình (`$XDG_STATE_HOME/herdr-peers/<server>/`), nên một bản checkout được máy host và một container dùng chung không còn trộn lẫn bản ghi của chúng, và từ devcontainer-kit (`v0.3.3`), container tự export `HERDR_PEERS_SELF`, nên các agent Codex bên trong có thể tiếp cận máy khác mà không cần bước thủ công nào.
+Với addon [devcontainer](/kit/devcontainer) trên devcontainer-kit `v1.6.0`, mọi container dck đều có sẵn herdr-peers và tham gia mạng lưới khi `dck up`: các agent của nó có thể hỏi các agent trên máy host, trong các container khác và trong các container loopback khác của máy host, rồi nhận lại phản hồi. `dck setup` cài đặt một herdr-peers đã được xác minh trên máy host, nên các agent trên máy host cũng phản hồi được. Listener trên máy host và các khóa bổ sung cho phép container khác truy cập là quyết định của bạn trong hồ sơ host của bộ kit; addon này không bao giờ thiết lập chúng. Từ herdr-peers (`v0.2.3`), mỗi máy giữ trạng thái riêng của mình (`$XDG_STATE_HOME/herdr-peers/<server>/`), nên một bản checkout được máy host và một container dùng chung không còn trộn lẫn bản ghi của chúng, và từ devcontainer-kit (`v0.3.3`), container tự export `HERDR_PEERS_SELF`, nên các agent Codex bên trong có thể tiếp cận máy khác mà không cần bước thủ công nào.
 
 ## Herdr hay agentkit
 
@@ -77,7 +77,7 @@ Cả hai addon đều triển khai cùng một giao diện ủy thác — `launc
 
 Với một lead chạy nhiều lane cùng lúc — các pane trên máy host, trong container và trên máy khác, mỗi lane trên tài khoản riêng — `herdr-peers lanes` liệt kê mọi lane cùng trạng thái của nó, `herdr-peers status <pane>` phân loại màn hình mà một lane bị chặn đang ở, và mỗi bản ghi ủy thác nêu tài khoản và nhà cung cấp đã đảm nhận nó. Xem [Chạy nhiều agent](/methodology/06-orchestration).
 
-**Mỗi lane tự nêu pane của mình.** Theo quy tắc tự chủ swarm (Guide §17.2), mỗi lane truyền pane riêng của mình qua  trên mọi lệnh herdr-peers (, , , , , , ) để ngăn phân bổ sai tin nhắn và bão hòa khe cắm phân phối. Các lane Codex yêu cầu điều này đặc biệt nghiêm ngặt do máy chủ nền được chia sẻ giữa các phiên.
+**Mỗi lane tự nêu pane của mình.** Theo quy tắc tự chủ swarm (Guide §17.2), mỗi lane truyền pane riêng của mình qua `--pane <pane>` trên mọi lệnh herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`) để ngăn phân bổ sai tin nhắn và bão hòa khe cắm phân phối. Các lane Codex yêu cầu điều này đặc biệt nghiêm ngặt do máy chủ nền được chia sẻ giữa các phiên.
 
 ## Thông báo và quyền lead
 
@@ -90,6 +90,20 @@ herdr-peers (`v0.3.2`) bổ sung những gì giúp một bầy agent tồn tại
 - **Màn hình `usage_limit`.** `status` và `lanes` nhận diện thông báo giới hạn sử dụng của một CLI là lớp màn hình `usage_limit`, với bước tiếp theo là bàn giao. Nó không bao giờ được gửi phím. `lanes --json` bổ sung kế hoạch, lead của nó, epoch và năng lực được báo cáo gần nhất của mỗi lane.
 
 Các lane cũng có thể hỏi nhau để lấy thông tin và phối hợp — một giao diện, một tên cờ, trạng thái một nhánh — nhưng chỉ lead mới giao việc. Độ sâu 1 và giới hạn phân nhánh vẫn giữ nguyên. Với `v0.2.x` không có thông báo hay bản ghi lead: các lane hỏi địa chỉ của lead lấy từ chỉ dẫn của chúng, và việc thay đổi lead do nhà phát triển chuyển tiếp.
+
+<a id="images-and-audio-from-a-peer" class="scroll-mt-24"></a>
+
+## Hình ảnh và âm thanh từ một peer
+
+Từ herdr-peers 2.6.0, một agent có thể yêu cầu một agent khác tạo hình ảnh hoặc tệp âm thanh. Hiện nay peer có thể tạo chúng là một agent Codex đã đăng nhập bằng tài khoản ChatGPT; âm thanh còn cần plugin Sound của Codex. Yêu cầu này là một ask thông thường với một phản hồi.
+
+- **Tệp đi qua đĩa, không bao giờ nằm trong tin nhắn.** Ask nêu từng tệp đầu ra bằng đường dẫn tuyệt đối, và peer ghi đúng những tệp đó. Nó không bao giờ ghi đè một tệp đã có trừ khi ask nói rõ như vậy.
+- **Phản hồi là một dòng JSON.** Nó cho biết `complete`, `partial`, `blocked` hoặc `failed`, và liệt kê từng tệp kèm định dạng, kích thước và SHA-256. Bên hỏi kiểm tra các tệp trước khi dùng.
+- **Một lời từ chối trung thực.** Một peer không tạo được media sẽ trả lời `blocked`. Nó không bao giờ đưa một SVG tự vẽ hay một âm tổng hợp để thay thế.
+- **Một máy khác.** Đường dẫn không phải là việc truyền tệp: ask nêu rõ tệp quay về bằng cách nào, qua một thư mục dùng chung, một bản sao SSH hoặc một nhánh mà peer vốn đã được phép push.
+- **Những gì vẫn thuộc về bạn.** Tạo hoặc nhân bản một giọng nói, chân dung của một người có thật, cài plugin, đăng nhập, mua credit và công bố kết quả.
+
+Tính năng này hoạt động mà không cần [Agentkit](/kit/agentkit). Với coding-agents-kit 1.8.0 trở lên, `ak media check` cho biết tài khoản nào của bạn tạo được media, còn `ak image` hoặc `ak audio` tạo tệp mà không cần peer nào. Việc tạo tiêu tốn hạn mức của tài khoản tạo ra tệp, và không agent nào đánh giá được một đoạn âm thanh nghe ra sao: hãy tự nghe. Với âm thanh, hãy ưu tiên `ak audio`: việc yêu cầu một pane Codex đang mở tạo clip chưa được thử, và pane như vậy thường không lưu được clip.
 
 ## Tranh luận
 
@@ -145,6 +159,12 @@ Bản v2.3.0 giữ nguyên giao thức 2. `herdr-peers autopilot start … --res
 Bản v2.4.0 giữ nguyên giao thức 2; mọi trường mới đều chỉ bổ sung. Với coding-agents-kit 1.6.0 trở lên, có `ak ps --json` trả về `sessions-v1`, mỗi agent khởi chạy qua `ak` mang theo tài khoản của nó trên bản đồ: `herdr-peers fleet` in ra tài khoản và `fleet ui` hiển thị phần mức sử dụng còn lại, đánh dấu các lần đọc thấp và nguy cấp, và liệt kê một lần đọc nguy cấp mới dưới `Attention`. Tên hồ sơ không bao giờ rời khỏi máy của nó, và khi không có kit, tài khoản được coi là không rõ chứ không phải không giới hạn. `herdr-peers plans --json` có thêm danh sách `pending` gồm các kế hoạch đang mở hoặc bị chặn đã thay đổi trong 14 ngày qua mà không bản ghi lead nào nêu tên, và `fleet` cùng `fleet ui` hiển thị chúng; việc quét chỉ đọc và có giới hạn. Hai tùy chọn khởi động mới, mỗi tùy chọn là một sự cấp quyền của con người, mở rộng vòng lặp: `--handoff` bàn giao công việc của một agent có tài khoản sắp chạm giới hạn cho một agent mới trên tài khoản khác, qua một tệp bàn giao đã kiểm tra mà nội dung không bao giờ đi vào lời nhắc, bản ghi hay log; `--adopt` yêu cầu agent rảnh duy nhất của một kế hoạch đang chờ đã được duyệt và đã bắt đầu nhận quyền lead, hoặc khởi chạy một agent mới qua `ak pick` cho một kế hoạch mồ côi. Cả hai được giới hạn chung với revive, và không thông điệp peer nào có thể yêu cầu bàn giao, nhận nuôi hay khởi chạy. Các bản v2.4.1 và v2.4.2 không thay đổi hành vi đã phát hành; chúng chuyển công cụ riêng của repository sang các bản phát hành gói và reviewer của đợt này.
 
 Bản v2.4.3 giữ nguyên giao thức 2 và mọi định dạng thông điệp. Lời nhắc dạng văn xuôi của autopilot, gửi đến một agent đã kết thúc lượt bằng một câu hỏi dạng văn xuôi, không còn tuyên bố có sự chấp thuận của nhà phát triển: lời nhắc nói rằng nó đến từ autopilot, không phê duyệt gì và không thêm thẩm quyền nào, đồng thời yêu cầu agent để lại ở trạng thái chờ, liệt kê ở cuối, mọi việc vượt ra ngoài tác vụ và thẩm quyền mà nó đã có. Lần thử lại sau giới hạn sử dụng tiếp tục kế hoạch trong phạm vi thẩm quyền đã được ghi nhận và nói rõ rằng nó không thêm thẩm quyền nào.
+
+Bản v2.5.0 giữ nguyên giao thức 2 và chạy trực tiếp trên Windows, không cần WSL: công cụ hỗ trợ và daemon autopilot hoạt động từ Git Bash, hoặc từ PowerShell qua `herdr-peers.cmd`. Một daemon trên bất kỳ hệ thống nào giờ có thể đọc các kế hoạch của một máy Windows, và một tiêu đề tác vụ dài không còn che mất các kế hoạch của cả một máy.
+
+Bản v2.5.1 giữ nguyên giao thức 2. Khi nhiều máy cùng chạy autopilot, mỗi máy giờ để yên brain của các máy khác, nên mọi máy chạy autopilot đều cần phiên bản này. Nếu bạn chạy nhiều hơn một autopilot, hãy chia các máy giữa chúng bằng `--scope`.
+
+Bản v2.6.0 giữ nguyên giao thức 2 và mọi định dạng thông điệp. Nó bổ sung [các yêu cầu tạo hình ảnh và âm thanh](#images-and-audio-from-a-peer), và `debate panel` giờ tính một mô hình cục bộ là một nhà cung cấp riêng, nên tỷ lệ kết hợp mà nó báo cáo là tỷ lệ thực.
 
 ## Ghi chú
 

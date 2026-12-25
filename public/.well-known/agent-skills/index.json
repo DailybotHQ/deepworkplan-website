@@ -6,28 +6,28 @@
       "type": "skill-md",
       "description": "Advertise machine-readable resources via HTTP Link response headers per RFC 8288 and RFC 9727.",
       "url": "https://isitagentready.com/.well-known/agent-skills/link-headers/SKILL.md",
-      "digest": "sha256:90e89e75a88634a1f009813095fe5cf89d771c483dec3da074a108a998493d92"
+      "digest": "sha256:4465ca2456406a692313c98a7965d8fce54fae22fa32a830a95a166a23c7630b"
     },
     {
       "name": "content-signals",
       "type": "skill-md",
       "description": "Declare AI content usage preferences (ai-train, search, ai-input) in robots.txt.",
       "url": "https://isitagentready.com/.well-known/agent-skills/content-signals/SKILL.md",
-      "digest": "sha256:810108b0171c9c16ead091d5d7e9b5d0c72086b5dc6ef2b4e84fece01d72a91e"
+      "digest": "sha256:437bfd80f283e3b1a112761296d727b902aa5d1f304a868744855e3e48e5e3c8"
     },
     {
       "name": "api-catalog",
       "type": "skill-md",
       "description": "Publish an API catalog at /.well-known/api-catalog per RFC 9727, using the linkset+json format.",
       "url": "https://isitagentready.com/.well-known/agent-skills/api-catalog/SKILL.md",
-      "digest": "sha256:1d702680dd6b8de8362b9dab02ba355016a8daac65b18749a462b7774699db42"
+      "digest": "sha256:dfcceca990d862c224fb966806dd718b0caaef1b5bb5b67ee8b717891a589430"
     },
     {
       "name": "oauth-discovery",
       "type": "skill-md",
       "description": "Publish OAuth 2.0 or OIDC discovery metadata so agents can discover authentication endpoints.",
       "url": "https://isitagentready.com/.well-known/agent-skills/oauth-discovery/SKILL.md",
-      "digest": "sha256:d24afc965b01da8c491d9618d9c7b141e3b11a2f83338c3a1c702052326cbdd1"
+      "digest": "sha256:cce358084278844e960ffbfac320dc1880280fc20f8977622d1f0f45e0e557c0"
     },
     {
       "name": "oauth-protected-resource",
@@ -41,21 +41,21 @@
       "type": "skill-md",
       "description": "Publish an MCP server card at /.well-known/mcp/server-card.json so agents can discover this site as an MCP-compatible surface.",
       "url": "https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md",
-      "digest": "sha256:9a1af2376a9741bc29f97ff40120a7f115c1618188d40f2c9674b729485bd0d8"
+      "digest": "sha256:fbae000f8b62623784f2c1c26e6d96e758984059ef1100191f0a11163db98816"
     },
     {
       "name": "agent-skills",
       "type": "skill-md",
       "description": "Publish an agent skills discovery index at /.well-known/agent-skills/index.json per the Cloudflare Agent Skills Discovery RFC v0.2.0.",
       "url": "https://isitagentready.com/.well-known/agent-skills/agent-skills/SKILL.md",
-      "digest": "sha256:2cdda60ea052eb8af4ae8a4d96dc0d173151d5386ee724a4e98f93ed21adbae5"
+      "digest": "sha256:9caf0cfb41c0bfaca78cfec8f44c810462f11a0df93eaf14f01007bbc1bdd3d8"
     },
     {
       "name": "webmcp",
       "type": "skill-md",
       "description": "Expose site tools to in-browser AI agents via the WebMCP navigator.modelContext.registerTool() API.",
       "url": "https://isitagentready.com/.well-known/agent-skills/webmcp/SKILL.md",
-      "digest": "sha256:1f260b3bab0459d31d130db0b137c984686025bd47b5056b6ae602119368b69d"
+      "digest": "sha256:808d6accd6331e3b39105da5ca9b2ae1595ef5b5d94efe27a472c98a225b7a73"
     }
   ]
 }

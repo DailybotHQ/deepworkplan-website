@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) colloca gli agenti di codice in pannelli, sulla tua macchina e sulle macchine che raggiunge via SSH. Questo addon consente a un Deep Work Plan di usare quegli agenti come **peer**: un piano può affidare un task delimitato a un agente in un altro pannello, ricevere esattamente una risposta autorizzata e conservare una traccia dello scambio.
 
-È un addon opzionale di **DWP v8** (pack `v8.1.8`). La metodologia funziona allo stesso modo senza di esso: con l’addon assente o disattivato, ogni task viene eseguito nella sessione corrente, esattamente come prima.
+È un addon opzionale di **DWP v8** (pack `v8.2.0`). La metodologia funziona allo stesso modo senza di esso: con l’addon assente o disattivato, ogni task viene eseguito nella sessione corrente, esattamente come prima.
 
 Deep Work Plan ha quattro pilastri: prima la specifica, il repository è la harness, loop engineering ed efficienza misurata. Addon e integrazioni possono estendere la harness e il loop; la metodologia funziona da sola.
 
@@ -20,28 +20,28 @@ Deep Work Plan ha quattro pilastri: prima la specifica, il repository è la harn
 
 ## Cosa integra
 
-L’addon è un integratore leggero. Il lavoro è svolto da **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, una skill autonoma con licenza MIT fissata a **`v2.4.3`**, utile anche senza Deep Work Plan. Definisce ciò che Herdr stesso lascia aperto: chi può rispondere, come la risposta ritrova la strada tra le macchine, come due agenti evitano di rispondersi all’infinito e dove si trova la traccia di "ho chiesto, ha risposto".
+L’addon è un integratore leggero. Il lavoro è svolto da **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, una skill autonoma con licenza MIT fissata a **`v2.6.0`**, utile anche senza Deep Work Plan. Definisce ciò che Herdr stesso lascia aperto: chi può rispondere, come la risposta ritrova la strada tra le macchine, come due agenti evitano di rispondersi all’infinito e dove si trova la traccia di "ho chiesto, ha risposto".
 
 | Elemento | Valore |
 |---|---|
-| Prodotto | `DailybotHQ/herdr-peers`, tag `v2.4.3`, protocollo 2 |
+| Prodotto | `DailybotHQ/herdr-peers`, tag `v2.6.0`, protocollo 2 |
 | Chiave di registro | `herdr` in `.dwp/config.json` |
 | Trasporto | interattivo: un peer in un pannello Herdr |
 | Fornisce | `subagents`, `cancel_children` |
 | Richiede | la concessione `agent_delegation` del contratto del piano |
 
-**Stabile da `v1.0.0`.** L’interfaccia pubblica segue il versionamento semantico: i verbi della CLI e i relativi flag documentati, i codici di uscita `0`–`7`, le variabili documentate `HERDR_PEERS_*`, `DWP_PLAN` e `DWP_TASK`, il protocollo 1 e i contratti JSON `herdr-peers/lanes-v1`, `herdr-peers/lead-v1` e il record di delega. Una modifica incompatibile a uno qualsiasi di essi incrementa la versione major, e una modifica al formato di trasmissione incrementa anche il numero di protocollo. `v1.0.0` non cambia alcun comportamento rispetto a `v0.3.3`, e le release 0.x non sono più supportate.
+**Stabile da `v1.0.0`.** L’interfaccia pubblica segue il versionamento semantico: i verbi della CLI e i relativi flag documentati, i codici di uscita `0`–`7`, le variabili documentate `HERDR_PEERS_*`, `DWP_PLAN` e `DWP_TASK`, il protocollo 2 e i contratti JSON `herdr-peers/lanes-v1`, `herdr-peers/lead-v1` e il record di delega. Una modifica incompatibile a uno qualsiasi di essi incrementa la versione major, e una modifica al formato di trasmissione incrementa anche il numero di protocollo. `v1.0.0` non cambia alcun comportamento rispetto a `v0.3.3`, e le release 0.x non sono più supportate.
 
 ## Installazione
 
 Installa herdr-peers e la skill ufficiale di Herdr, da cui dipende. Ogni macchina i cui agenti devono rispondere ha bisogno anch’essa della skill.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-Requisiti: Herdr 0.9.1 o successivo, `bash` e `python3` 3.9 o successivo (solo libreria standard). L’onboarding propone l’addon e registra la tua risposta nel registro degli addon; non viene mai attivato senza consenso.
+Requisiti: Herdr 0.9.1 o successivo, `bash` e `python3` 3.9 o successivo (solo libreria standard). Linux, macOS e Windows sono supportati; su Windows, usa Git Bash, oppure `herdr-peers.cmd` in PowerShell. L’onboarding propone l’addon e registra la tua risposta nel registro degli addon; non viene mai attivato senza consenso.
 
 ## Cosa aggiunge a un piano
 
@@ -64,7 +64,7 @@ herdr-peers non autentica il mittente: il campo `from=` di un timbro è un’aff
 
 ## Container e host
 
-Con l’addon [devcontainer](/kit/devcontainer) su devcontainer-kit `v1.5.3`, ogni container dck include herdr-peers ed entra nella mesh al `dck up`: i suoi agenti possono interrogare gli agenti sull’host, negli altri container e negli altri container loopback dell’host, e ricevere la risposta. `dck setup` installa un herdr-peers verificato sull’host, quindi rispondono anche gli agenti dell’host. Il listener dell’host e le chiavi aggiuntive che lasciano entrare altri container sono decisioni tue nel profilo host del kit; questo addon non le imposta mai. Da herdr-peers (`v0.2.3`), ogni macchina mantiene il proprio stato (`$XDG_STATE_HOME/herdr-peers/<server>/`), quindi un checkout condiviso dall’host e da un container non mescola più i loro registri, e da devcontainer-kit (`v0.3.3`) il container esporta `HERDR_PEERS_SELF` da sé, così gli agenti Codex al suo interno raggiungono altre macchine senza passaggi manuali.
+Con l’addon [devcontainer](/kit/devcontainer) su devcontainer-kit `v1.6.0`, ogni container dck include herdr-peers ed entra nella mesh al `dck up`: i suoi agenti possono interrogare gli agenti sull’host, negli altri container e negli altri container loopback dell’host, e ricevere la risposta. `dck setup` installa un herdr-peers verificato sull’host, quindi rispondono anche gli agenti dell’host. Il listener dell’host e le chiavi aggiuntive che lasciano entrare altri container sono decisioni tue nel profilo host del kit; questo addon non le imposta mai. Da herdr-peers (`v0.2.3`), ogni macchina mantiene il proprio stato (`$XDG_STATE_HOME/herdr-peers/<server>/`), quindi un checkout condiviso dall’host e da un container non mescola più i loro registri, e da devcontainer-kit (`v0.3.3`) il container esporta `HERDR_PEERS_SELF` da sé, così gli agenti Codex al suo interno raggiungono altre macchine senza passaggi manuali.
 
 ## Herdr o agentkit
 
@@ -77,7 +77,7 @@ Entrambi gli addon implementano la stessa interfaccia di delega — `launch`, `o
 
 Per un lead che esegue molte corsie insieme — pannelli sull’host, nei container e su altre macchine, ciascuno sul proprio account — `herdr-peers lanes` elenca ogni corsia con il suo stato, `herdr-peers status <pane>` classifica la schermata in cui si trova una corsia bloccata, e ogni record di delega indica l’account e il fornitore che l’hanno svolta. Vedi [Eseguire molti agenti](/methodology/06-orchestration).
 
-**Ogni lane indica il proprio pannello.** In base alle regole di autonomia dello swarm (Guide §17.2), ogni lane passa il proprio pannello con  su ogni verbo herdr-peers (, , , , , , ) per evitare attribuzioni errate dei messaggi e saturazione degli slot di distribuzione. Le lane Codex lo richiedono con particolare rigore a causa della condivisione del server in background tra le sessioni.
+**Ogni lane indica il proprio pannello.** In base alle regole di autonomia dello swarm (Guide §17.2), ogni lane passa il proprio pannello con `--pane <pane>` su ogni verbo herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`) per evitare attribuzioni errate dei messaggi e saturazione degli slot di distribuzione. Le lane Codex lo richiedono con particolare rigore a causa della condivisione del server in background tra le sessioni.
 
 ## Notifiche e guida
 
@@ -90,6 +90,20 @@ herdr-peers (`v0.3.2`) aggiunge ciò che permette a uno sciame di sopravvivere a
 - **Schermate `usage_limit`.** `status` e `lanes` riconoscono il messaggio di limite d’uso di una CLI come la classe di schermata `usage_limit`, il cui passo successivo è un passaggio di consegne. Non vi si inviano mai tasti. `lanes --json` aggiunge il piano, il suo lead, l’epoca e l’ultima capacità riportata da ogni corsia.
 
 Le corsie possono anche chiedersi a vicenda informazioni e coordinarsi — un’interfaccia, il nome di un flag, lo stato di un branch —, ma solo il lead assegna il lavoro. La profondità 1 e il limite di fan-out restano validi. Con `v0.2.x` non esistono notifiche né record di lead: le corsie interpellano l’indirizzo del lead indicato nel loro brief, e un cambio di lead viene inoltrato dallo sviluppatore.
+
+<a id="images-and-audio-from-a-peer" class="scroll-mt-24"></a>
+
+## Immagini e audio da un peer
+
+Da herdr-peers 2.6.0, un agente può chiedere a un altro un’immagine o un file audio. Oggi il peer in grado di generarli è un agente Codex con login tramite un account ChatGPT; per l’audio serve anche il plugin Sound di Codex. La richiesta è una richiesta ordinaria con una sola risposta.
+
+- **I file viaggiano su disco, mai nel messaggio.** La richiesta indica ogni file di output con il percorso assoluto, e il peer scrive esattamente quei file. Non ne sovrascrive mai uno esistente, a meno che la richiesta non lo dica.
+- **La risposta è una riga di JSON.** Dice `complete`, `partial`, `blocked` o `failed`, ed elenca ogni file con formato, dimensione e SHA-256. Chi chiede controlla i file prima di usarli.
+- **Un no onesto.** Un peer che non può generare contenuti multimediali risponde `blocked`. Non consegna mai al loro posto un SVG disegnato o un tono sintetizzato.
+- **Un’altra macchina.** Un percorso non è un trasferimento: la richiesta dice come torna il file, tramite una directory condivisa, una copia via SSH o un branch su cui il peer può già fare push.
+- **Cosa resta a te.** Creare o clonare una voce, l’immagine di una persona reale, installare un plugin, eseguire il login, acquistare crediti e pubblicare il risultato.
+
+Funziona senza [Agentkit](/kit/agentkit). Con coding-agents-kit 1.8.0 o successivo, `ak media check` mostra quali dei tuoi account possono generare, e `ak image` o `ak audio` crea il file senza coinvolgere alcun peer. La generazione consuma l’account che crea il file, e nessun agente può giudicare come suona una clip: ascoltala tu. Per l’audio, preferisca `ak audio`: chiedere una clip a un pannello Codex aperto non è stato provato, e spesso un pannello così non riesce a salvarla.
 
 ## Dibattiti
 
@@ -145,6 +159,12 @@ La versione v2.3.0 mantiene il protocollo 2. `herdr-peers autopilot start … --
 La versione v2.4.0 mantiene il protocollo 2; ogni nuovo campo è additivo. Con coding-agents-kit 1.6.0 o successivo, il cui `ak ps --json` risponde `sessions-v1`, ogni agente avviato tramite `ak` porta il proprio account sulla mappa: `herdr-peers fleet` lo stampa e `fleet ui` mostra la quota di utilizzo rimanente, evidenzia le letture basse e critiche ed elenca una lettura critica recente sotto Attention. I nomi dei profili non lasciano mai la propria macchina, e senza il kit l’account è sconosciuto anziché illimitato. `herdr-peers plans --json` guadagna un elenco `pending` di piani aperti o bloccati modificati negli ultimi 14 giorni che nessun record di lead nomina, e `fleet` e `fleet ui` li mostrano; la scansione è in sola lettura e limitata. Due nuove opzioni di avvio, ciascuna un’autorizzazione della persona, estendono il loop: `--handoff` affida il lavoro di un agente il cui account è vicino al suo limite a un nuovo agente su un altro account, tramite un file di passaggio di consegne verificato il cui contenuto non entra mai in un prompt, in un record o in un log; `--adopt` chiede all’unico agente inattivo di un piano pending approvato e avviato di rivendicarne il lead, oppure avvia un nuovo agente tramite `ak pick` per un piano orfano. Entrambe condividono i limiti con i revive, e nessun messaggio di peer può richiedere un passaggio di consegne, un’adozione o un avvio. Le versioni v2.4.1 e v2.4.2 non cambiano alcun comportamento già rilasciato; spostano gli strumenti propri del repository sulle release del pacchetto e del revisore di questa ondata.
 
 La versione v2.4.3 mantiene il protocollo 2 e ogni formato dei messaggi. Il sollecito in prosa dell’autopilot, inviato a un agente che ha chiuso il proprio turno ponendo una domanda in prosa, non dichiara più l’approvazione dello sviluppatore: dice che proviene dall’autopilot, non approva nulla e non aggiunge alcuna autorità, e chiede all’agente di lasciare in sospeso, elencato alla fine, tutto ciò che va oltre il task e l’autorità che già possiede. Il nuovo tentativo dopo un limite di utilizzo prosegue il piano entro l’autorità già registrata e dichiara di non aggiungerne.
+
+La versione v2.5.0 mantiene il protocollo 2 e funziona in modo nativo su Windows, senza WSL: l’helper e il daemon dell’autopilot funzionano da Git Bash, oppure da PowerShell tramite `herdr-peers.cmd`. Un daemon su qualsiasi sistema può ora leggere i piani di una macchina Windows, e un titolo di task lungo non nasconde più i piani di un’intera macchina.
+
+La versione v2.5.1 mantiene il protocollo 2. Quando più macchine eseguono un autopilot, ciascuno ora lascia stare i cervelli degli altri, quindi ogni macchina che esegue un autopilot ha bisogno di questa versione. Se ne esegui più di uno, ripartisci le macchine tra loro con `--scope`.
+
+La versione v2.6.0 mantiene il protocollo 2 e ogni formato dei messaggi. Aggiunge le [richieste di immagini e audio](#images-and-audio-from-a-peer), e `debate panel` ora conta un modello locale come fornitore a sé, quindi la combinazione che riporta è quella reale.
 
 ## Note
 

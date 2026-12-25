@@ -34,6 +34,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "Rilis skill v8.1.8"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
+  - label: "Rilis skill v8.2.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.2.0"
   - label: "LOOP_ENGINEERING.md (normatif, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering di pembaca spesifikasi"
@@ -105,6 +107,16 @@ Rilis 8.1.1 adalah patch hasil audit independen atas permukaan loop. Rencana v8 
 
 Rilis 8.1.6 menutup celah verifikasi. `ledger.py gate` mencatat bukti teramati hanya untuk pemeriksaan yang dideklarasikan `gate_intent` tugas untuk kriteria tersebut, dibandingkan sebagai kata-kata shell; perintah lain apa pun ditolak dan tidak ada yang dicatat, dan pemeriksaan kesesuaian gagal untuk jurnal yang sudah memuat eksekusi seperti itu. Rencana v8 tidak pernah dilaporkan selesai selama Final Review-nya masih terutang: `done` pada langkah aksi berikutnya membawa field aditif `final_review` (`owed` atau `recorded`), dan selama review itu masih terutang, `loop.sh` menjalankan agen sekali dengan prompt Final Review lalu keluar dengan kode 7 alih-alih melaporkan rencana selesai. Konsumen yang memvalidasi keluaran ini terhadap salinan lama skema `dwp-next-action/v1` harus memperbarui salinan tersebut. `materialize` untuk kontrak v8 mewajibkan `analysis_results/HUMAN_NOTE.md`, yaitu permintaan apa adanya, dan review terpandu didefinisikan sebelum materialisasi. Klaim portabilitas menyatakan tingkat buktinya per agen, dan otomatisasi rilis memasang dengan skills CLI 1.11.0, yang menolak `--force`. Rilis 8.1.7 memindahkan deskriptor addon ke coding-agents-kit v1.7.0, devcontainer-kit v1.5.2, dan Dailybot v3.25.7. Rilis 8.1.8 hanya mengubah pin deskriptor: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1, dan devcontainer-kit v1.5.3.
 
+## Rilis 8.2.0: gambar dan audio, serta editor baru
+
+Rilis 8.2.0 mendukung rilis baru dari empat produk addon; tidak ada kontrak atau skema yang berubah. Deskriptor mematok coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1, dan devcontainer-kit v1.6.0.
+
+- **Gambar dan audio dalam rencana.** Tugas yang menyebutkan file yang harus dihasilkan dapat meminta akun Codex membuatnya dengan `ak image` atau `ak audio`, atau memintanya kepada agen rekan melalui Herdr. Ini memerlukan izin `agent_delegation` dari rencana dan akun Codex yang login dengan ChatGPT; audio juga memerlukan plugin Sound. Kit memeriksa bahwa sebuah file utuh, bukan bahwa tampilan atau bunyinya sudah tepat.
+- **Giliran lanjutan.** Selama tugasnya masih terbuka, lead dapat mengirim koreksi kepada agen delegasi headless dengan `ak run --resume`, di worktree yang sama.
+- **DeepWorkPlan Vim 2** adalah editor baru untuk meninjau apa yang diubah agen, di bawah lisensi MIT dan tanpa plugin. Editor ini tidak memiliki penjelajah rencana, tampilan lane, atau pratinjau Markdown, sehingga agen meningkatkan instalasi versi 1 hanya setelah ada jawaban ya yang eksplisit.
+- **Windows.** Helper herdr-peers dan autopilot-nya berjalan secara native di sana.
+- **Peringatan yang lebih jelas.** Produk `vim` atau `devcontainer` terpasang yang antarmukanya tidak didukung pack kini menampilkan peringatannya; sebelumnya ia diam saja.
+
 Rilis v7 terakhir adalah **7.12.2**.
 
-Rilis skill yang terpasang: **8.1.8**.
+Rilis skill yang terpasang: **8.2.0**.

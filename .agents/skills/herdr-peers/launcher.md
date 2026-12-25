@@ -92,6 +92,15 @@ Rules that keep this safe:
 - **Clean up.** Close the tab and panes you created when the work is
   joined; release the leases.
 
+## Kinds that share a CLI
+
+Herdr reports the program in the pane, not the provider behind it: an agent
+started with `ak claude-local`, `ak codex-xai` or an alias of the human's is
+listed as `claude` or `codex`. Record what it really runs on with the ask —
+`--vendor local`, `--vendor xai` — or the record derives the vendor from the
+program. A model served locally has a smaller context: keep its brief short.
+Such a Codex pane cannot generate images or audio ([media.md](media.md) §2).
+
 ## Without `ak`
 
 Start the agent with the CLI's own home — `herdr agent start <name> --kind

@@ -12,7 +12,7 @@ Kit adalah semua yang Anda perlukan untuk menjalankan metodologi dalam praktik. 
 `DailybotHQ/deepworkplan-skill`:
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 Paket 8.x saat ini membuat rencana baru dengan kontrak v8 (`plan-contract/v8`) secara default. Rencana v7, v6, dan v5 mempertahankan generasi tercatatnya; migrasi hanya terjadi melalui migrasi `refine` yang eksplisit.
@@ -60,7 +60,7 @@ Kemampuan yang ditambahkan alur onboard ke sebuah repo. Tujuh bersifat opsional 
 - **Sistem desain** — sebuah `DESIGN.md` bercakupan antarmuka (di `docs/DESIGN.md`, dirujuk dari `AGENTS.md`) yang dinalar dari sumber desain nyata repo, dengan profil untuk UI visual, output CLI yang bergaya, dan perpesanan percakapan, sehingga agent menghasilkan keluaran antarmuka yang sesuai brand; ketika sebuah sistem desain terdeteksi, penawarannya wajib tetapi instalasinya dijaga oleh penerimaan — profil visual sangat direkomendasikan saat terdeteksi, profil CLI dan percakapan direkomendasikan ketika terdeteksi dan selalu ditanyakan.
 - **AI Diff Reviewer** — tinjauan lokal yang wajib: onboarding memasang [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, dan pemeriksaan keamanan setiap Final Review menjalankannya; Flow B opsional menambahkan gerbang merge PR CI yang berbagi ekstensi yang sama, ditawarkan secara eksplisit dan tidak pernah dipasang tanpa diminta.
 - **[Herdr](/id/kit/herdr)** — delegasi interaktif: sebuah rencana menyerahkan tugas terbatas kepada coding agent di pane Herdr lain dan mencatat satu-satunya balasan yang diizinkan.
-- **[DeepWorkPlan Vim](/id/kit/vim)** — editor terminal untuk Deep Work Plan, dengan indeks perintah, penjelajah rencana hanya-baca, dan penampil Markdown.
+- **[DeepWorkPlan Vim](/id/kit/vim)** — editor terminal untuk meninjau apa yang diubah agen pemrograman: penjelajah berkas, pencari berkas, dan diff git berdampingan.
 - **[Agentkit](/id/kit/agentkit)** — satu perintah `ak` untuk setiap coding agent terminal, dan delegasi headless untuk tugas rencana yang terbatas.
 
 ### Ekosistem
@@ -68,12 +68,12 @@ Kemampuan yang ditambahkan alur onboard ke sebuah repo. Tujuh bersifat opsional 
 **Metodologi bekerja sendiri. Addon memperkuatnya.** Setiap addon adalah integrator tipis di dalam skill Deep Work Plan, dipatok berdasarkan tag ke sebuah produk dengan repositori, rilis, dan versi antarmukanya sendiri. Setiap produk berfungsi tanpa Deep Work Plan, dan tidak ada addon yang wajib.
 
 - **Skill Deep Work Plan** — Membuat, menjalankan, memverifikasi, melanjutkan, dan menyempurnakan rencana. Tidak memerlukan addon.
-- **[herdr](/id/kit/herdr)** — Rekan di panel Herdr, di mesin mana pun: delegasi interaktif dengan satu balasan yang diotorisasi. Dipatok pada `herdr-peers@v2.4.3`.
-- **[agentkit](/id/kit/agentkit)** — Satu perintah ak untuk setiap coding agent di terminal: otonomi secara default dengan opt-out, dan delegasi headless di dalam worktree. Dipatok pada `coding-agents-kit@v1.7.1`.
-- **[devcontainer](/id/kit/devcontainer)** — Dev container milik setiap repositori dari satu template: agen melalui ak, Herdr dua arah, kunci SSH hanya lewat opt-in. Dipatok pada `devcontainer-kit@v1.5.3`.
-- **[vim](/id/kit/vim)** — Editor terminal, dengan penjelajah rencana hanya-baca dan penampil Markdown. Dipatok pada `deepworkplan-vim@v1.1.4`.
+- **[herdr](/id/kit/herdr)** — Rekan di panel Herdr, di mesin mana pun: delegasi interaktif dengan satu balasan yang diotorisasi. Dipatok pada `herdr-peers@v2.6.0`.
+- **[agentkit](/id/kit/agentkit)** — Satu perintah ak untuk setiap coding agent di terminal: otonomi secara default dengan opt-out, dan delegasi headless di dalam worktree. Dipatok pada `coding-agents-kit@v1.8.0`.
+- **[devcontainer](/id/kit/devcontainer)** — Dev container milik setiap repositori dari satu template: agen melalui ak, Herdr dua arah, kunci SSH hanya lewat opt-in. Dipatok pada `devcontainer-kit@v1.6.0`.
+- **[vim](/id/kit/vim)** — Editor terminal untuk meninjau apa yang diubah agen: penjelajah, pencari, dan diff berdampingan. Dipatok pada `deepworkplan-vim@v2.0.1`.
 
-Registri addon dan deskriptor dikirimkan dalam Deep Work Plan v8: `v8.1.8`
+Registri addon dan deskriptor dikirimkan dalam Deep Work Plan v8: `v8.2.0`
 
 ### Contoh
 

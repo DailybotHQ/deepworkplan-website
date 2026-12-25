@@ -29,7 +29,9 @@ import base64
 import calendar
 import hashlib
 import json
+import ntpath
 import os
+import posixpath
 import re
 import select
 import shutil
@@ -114,6 +116,46 @@ ACCOUNT_KEYS = ('kind', 'profile', 'provider', 'posture', 'verdict', 'headroom_p
                 'age_s', 'cli', 'pid_verified')
 
 
+WINPORT_B64 = None  # replaced by the daemon when it sends this file to a Windows machine
+
+
+def _load_winport():
+    """winport.py, the Windows side of this module: sent along by the daemon, or
+    next to this file. None on every other system."""
+    if os.name != 'nt':
+        return None
+    if WINPORT_B64:
+        import types
+        module = types.ModuleType('winport')
+        exec(compile(base64.b64decode(WINPORT_B64).decode('utf-8'), 'winport.py', 'exec'), module.__dict__)
+        return module
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import winport as module
+    return module
+
+
+winport = _load_winport()
+
+
+def open_fd(path, flags, mode=0o600):
+    """os.open without following a symlink; on Windows a new file is private by its ACL."""
+    if winport:
+        return winport.open_fd(path, flags, mode)
+    return os.open(path, flags | NOFOLLOW, mode)
+
+
+def trusted_fd(fd, info, others):
+    """True when the open file is this user's and grants nobody else the access
+    in the mode bits `others` (on Windows: by its owner and its ACL)."""
+    if winport:
+        return winport.trusted(fd, others)
+    return info.st_uid == os.getuid() and not info.st_mode & others
+
+
+def replace_file(source, target):
+    (winport.replace if winport else os.replace)(source, target)
+
+
 def state_root():
     root = os.environ.get('XDG_STATE_HOME')
     if not root:
@@ -121,20 +163,44 @@ def state_root():
     return os.path.join(root, 'herdr-peers')
 
 
-def clean_path(value):
-    """An absolute path free of control characters, or None."""
-    if not isinstance(value, str) or not value or len(value) > 4096 or not os.path.isabs(value):
+DRIVE_RE = re.compile(r'[A-Za-z]:[\\/]')
+
+
+def map_path(value):
+    """An absolute path of any machine — `/…` or `C:\\…` — free of control
+    characters, or None. For what a report or the map says about a machine
+    that may run another system; never for a path to open here (clean_path)."""
+    if not isinstance(value, str) or not value or len(value) > 4096 \
+            or not (value.startswith('/') or DRIVE_RE.match(value)):
         return None
     if any(ord(c) < 32 or ord(c) == 127 for c in value):
         return None
     return value
 
 
+def clean_path(value):
+    """map_path() of this machine's own system, or None. On Windows a drive
+    path only: opening `//host/share` would send this user's login to `host`."""
+    if map_path(value) is None or bool(DRIVE_RE.match(value)) != (os.name == 'nt'):
+        return None
+    return value
+
+
+def path_join(base, *parts):
+    """os.path.join in the form `base` has, whatever this machine runs."""
+    return (ntpath if DRIVE_RE.match(base) else posixpath).join(base, *parts)
+
+
+def path_name(path):
+    """The last component of a path of any machine."""
+    return ntpath.basename(path.rstrip('\\/')) if DRIVE_RE.match(path) else os.path.basename(path.rstrip('/'))
+
+
 def read_small(path, limit):
     """The bytes of a regular file opened without following a symlink, or
     None when it is missing, not regular, a symlink or larger than `limit`."""
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
     except OSError:
         return None
     try:
@@ -213,7 +279,8 @@ def default_server_dir():
     path. Outside a pane there is no socket in the environment, so this is
     how the report tells the current server's records from those an older
     server left behind."""
-    config = os.environ.get('XDG_CONFIG_HOME') or os.path.join(os.path.expanduser('~'), '.config')
+    config = os.environ.get('XDG_CONFIG_HOME') or (os.environ.get('APPDATA') if os.name == 'nt' else None) \
+        or os.path.join(os.path.expanduser('~'), '.config')
     socket_path = os.environ.get('HERDR_SOCKET_PATH') or os.path.join(config, 'herdr', 'herdr.sock')
     server_id = 'sha256:' + hashlib.sha256(('socket:' + socket_path).encode('utf-8')).hexdigest()
     return hashlib.sha256(server_id.encode('utf-8')).hexdigest()
@@ -299,7 +366,9 @@ def clean_text(value, limit=TITLE_MAX):
     text = ''.join(' ' if unicodedata.category(ch) in UNSAFE_CATEGORIES else ch
                    for ch in value[:limit * 4])
     text = ' '.join(redact(text).split())
-    return text[:limit] or None
+    # No space left at the cut: valid_line() takes only text this returns unchanged,
+    # and one refused title refuses the whole machine's report.
+    return text[:limit].rstrip() or None
 
 
 def task_progress(state):
@@ -470,6 +539,11 @@ def plan_state_path(base, plan_id):
     return path if os.path.isfile(path) else None
 
 
+def native_path(path):
+    """A path git printed, in this system's own form (on Windows git writes `C:/…`)."""
+    return os.path.realpath(path) if winport and clean_path(path) else path
+
+
 class Git(object):
     """Top level and branch of a directory, asked once per directory."""
 
@@ -514,12 +588,12 @@ class Git(object):
                     timeout=GIT_TIMEOUT, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
                 lines = proc.stdout.decode('utf-8', 'replace').splitlines()
                 if proc.returncode == 0 and lines:
-                    top = clean_path(lines[0])
+                    top = clean_path(native_path(lines[0]))
                     if len(lines) > 1 and BRANCH_RE.fullmatch(lines[1]):
                         branch = lines[1]
                 elif lines:
                     # A repository with no commit yet: the top level is still known.
-                    top = clean_path(lines[0])
+                    top = clean_path(native_path(lines[0]))
             except (OSError, subprocess.SubprocessError):
                 pass
         self.seen[cwd] = (top, branch)
@@ -540,7 +614,7 @@ def caller_records(path):
     at most MAX_LOG_BYTES), streamed so memory stays flat whatever its size;
     None when it cannot be read."""
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
     except OSError:
         return None
     try:
@@ -675,7 +749,8 @@ def find_ak():
     found = shutil.which('ak')
     if found:
         return found
-    path = os.path.join(os.path.expanduser('~'), '.local', 'bin', 'ak')
+    path = os.path.join(os.path.expanduser('~'), '.local', *(
+        ('share', 'agentkit', 'bin', 'ak.cmd') if winport else ('bin', 'ak')))
     try:
         if stat.S_ISREG(os.stat(path).st_mode) and os.access(path, os.X_OK):
             return path
@@ -689,6 +764,9 @@ def run_bounded(argv, timeout, limit, env=None):
     0 within `timeout` seconds having printed at most `limit` bytes; else
     None. Never more than `limit` bytes are kept, and the child is killed
     when it is slow or prints too much."""
+    if winport:
+        code, out = winport.run(argv, None, limit, timeout, env)
+        return out if code == 0 else None
     try:
         # Its own session: a slow or talkative child is killed with everything it started.
         proc = subprocess.Popen(list(argv), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -914,7 +992,7 @@ def store_fleet(root, text):
             return 'unchanged'
         tmp = '%s.%d.tmp' % (path, os.getpid())
         try:
-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+            fd = open_fd(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             try:
                 data = text.encode('utf-8')
                 while data:
@@ -922,7 +1000,7 @@ def store_fleet(root, text):
                 os.fsync(fd)
             finally:
                 os.close(fd)
-            os.replace(tmp, path)
+            replace_file(tmp, path)
         except OSError:
             try:
                 os.unlink(tmp)
@@ -1139,7 +1217,7 @@ def valid_report(doc):
         if asks is not None and (not isinstance(asks, int) or isinstance(asks, bool) or asks < 0):
             return False
         for key in ('repo_root', 'plan_dir'):
-            if plan.get(key) is not None and clean_path(plan[key]) is None:
+            if plan.get(key) is not None and map_path(plan[key]) is None:
                 return False
         stamp = plan.get('state_updated_at')
         if stamp is not None and not (isinstance(stamp, str) and TS_RE.fullmatch(stamp)):
@@ -1148,7 +1226,7 @@ def valid_report(doc):
     if not isinstance(queues, list) or len(queues) > MAX_PANES:
         return False
     for q in queues:
-        if not isinstance(q, dict) or clean_path(q.get('repo_root')) is None \
+        if not isinstance(q, dict) or map_path(q.get('repo_root')) is None \
                 or not isinstance(q.get('items'), list) or len(q['items']) > MAX_QUEUE_ITEMS:
             return False
         for it in q['items']:
@@ -1169,9 +1247,9 @@ def valid_report(doc):
             return False
         if not isinstance(agent.get('pane'), str) or not re.fullmatch(PANE_RE, agent['pane']):
             return False
-        if clean_path(agent.get('cwd')) is None:
+        if map_path(agent.get('cwd')) is None:
             return False
-        if agent.get('repo_root') is not None and clean_path(agent['repo_root']) is None:
+        if agent.get('repo_root') is not None and map_path(agent['repo_root']) is None:
             return False
         branch = agent.get('branch')
         if branch is not None and not (isinstance(branch, str) and BRANCH_RE.fullmatch(branch)):
@@ -1307,7 +1385,7 @@ def journal_facts(plan_dir):
     changed."""
     path = os.path.join(plan_dir, 'journal.ndjson')
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
     except OSError:
         return None
     try:
@@ -1532,13 +1610,13 @@ def _known_repos_file(root, now=None):
     now = time.time() if now is None else now
     path = os.path.join(root, KNOWN_REPOS_FILE)
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW | getattr(os, 'O_NONBLOCK', 0))
+        fd = open_fd(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
     except OSError:
         return {}, False
     try:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_KNOWN_BYTES or info.st_nlink != 1 \
-                or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                or not trusted_fd(fd, info, 0o077):
             return {}, False
         data = b''
         while len(data) <= MAX_KNOWN_BYTES:
@@ -1587,14 +1665,14 @@ def store_known_repos(root, repos):
         os.makedirs(root, 0o700, exist_ok=True)
         if os.path.islink(path):
             os.unlink(path)   # a link is never written through: it is replaced
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | NOFOLLOW, 0o600)
+        fd = open_fd(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
             left = data
             while left:
                 left = left[os.write(fd, left):]
         finally:
             os.close(fd)
-        os.replace(tmp, path)
+        replace_file(tmp, path)
         return True
     except OSError:
         try:
@@ -1685,7 +1763,7 @@ def journal_tail(plan_dir):
     task start, gate and observation, also while the state file stands still."""
     path = os.path.join(plan_dir, 'journal.ndjson')
     try:
-        fd = os.open(path, os.O_RDONLY | NOFOLLOW)
+        fd = open_fd(path, os.O_RDONLY)
     except OSError:
         return None
     try:
@@ -1856,8 +1934,8 @@ def valid_pending(items):
             return False
         if not isinstance(p['plan'], str) or not PLAN_RE.fullmatch(p['plan']) or '/' in p['plan']:
             return False
-        if clean_path(p['repo_root']) is None or clean_path(p['plan_dir']) is None \
-                or p['plan_dir'] != os.path.join(p['repo_root'], '.dwp', 'plans', p['plan']):
+        if map_path(p['repo_root']) is None or map_path(p['plan_dir']) is None \
+                or p['plan_dir'] != path_join(p['repo_root'], '.dwp', 'plans', p['plan']):
             return False
         if (p['repo_root'], p['plan']) in seen:
             return False

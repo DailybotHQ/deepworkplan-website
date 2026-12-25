@@ -9,7 +9,7 @@ import {
 const software = {
   applicationCategory: 'DeveloperApplication',
   operatingSystem: ['macOS', 'Linux', 'WSL'],
-  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  license: 'https://opensource.org/license/mit',
   installUrl: 'https://deepworkplan.com/vim/install.sh',
   sameAs: ['https://github.com/DailybotHQ/deepworkplan-vim'],
 };
@@ -52,7 +52,7 @@ describe('buildSoftwareSchema', () => {
       name: 'DeepWorkPlan Vim',
       url: 'https://deepworkplan.com/kit/vim',
       applicationCategory: 'DeveloperApplication',
-      license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+      license: 'https://opensource.org/license/mit',
       installUrl: 'https://deepworkplan.com/vim/install.sh',
       isAccessibleForFree: true,
     });

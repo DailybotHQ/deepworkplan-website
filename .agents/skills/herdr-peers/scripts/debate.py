@@ -363,7 +363,8 @@ def anonymize(src, dst, key, seed=None, redact=(), addr_re=None, secret_check=No
                      % (label, text))
         mapping[label] = name
         report.append({'filing': label, 'redactions': hits})
-    fd = os.open(key, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    from fleet_report import open_fd   # same directory: private on Windows too
+    fd = open_fd(key, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'w', encoding='utf-8') as fh:
         json.dump({'schema': 'herdr-peers/anon-key-v1', 'seed': secret, 'map': mapping}, fh,
                   indent=1, sort_keys=True)
@@ -669,11 +670,13 @@ def reset_commands(kind, pane):
 
 
 # Model provider per agent kind; an agentkit kind like codex-xai runs another
-# provider's models through that CLI, so its suffix wins.
+# provider's models through that CLI, so its suffix wins. A local model server is
+# a provider of its own: claude-local is not an Anthropic model.
 PROVIDERS = {'claude': 'anthropic', 'codex': 'openai', 'grok': 'xai', 'gemini': 'google',
              'antigravity': 'google', 'cursor': 'cursor', 'opencode': 'opencode', 'pi': 'pi',
              'cline': 'cline'}
-PROVIDER_SUFFIXES = {'xai': 'xai', 'glm': 'zhipu', 'azure': 'azure-openai'}
+PROVIDER_SUFFIXES = {'xai': 'xai', 'glm': 'zhipu', 'azure': 'azure-openai',
+                     'local': 'local'}
 
 
 def provider_of(kind):
