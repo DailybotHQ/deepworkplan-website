@@ -10,7 +10,7 @@ order: 8
 
 Jeder Terminal-Coding-Agent hat eigene Flags zum Fortsetzen einer Sitzung, eine eigene Art, ein zweites Konto getrennt zu halten, einen eigenen Headless-Modus und einen eigenen Schalter zum Überspringen von Berechtigungsabfragen. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** legt eine einzige Befehlsoberfläche über alle: `ak <kind> [@profile]`.
 
-Dieses Addon integriert das Kit in **DWP v8** (Paket `v8.1.8`) als **headless** Delegationstransport. Es ist optional: Ohne es läuft jede Aufgabe wie bisher in der aktuellen Sitzung. Das Kit selbst ist ein MIT-Produkt, das ohne Deep Work Plan funktioniert.
+Dieses Addon integriert das Kit in **DWP v8** (Paket `v8.2.0`) als **headless** Delegationstransport. Es ist optional: Ohne es läuft jede Aufgabe wie bisher in der aktuellen Sitzung. Das Kit selbst ist ein MIT-Produkt, das ohne Deep Work Plan funktioniert.
 
 Deep Work Plan hat vier Säulen: Spec-first, das Repository ist das Harness, Loop engineering und gemessene Effizienz. Addons und Integrationen können Harness und Loop erweitern; die Methodik funktioniert auch ohne sie.
 
@@ -19,6 +19,7 @@ Deep Work Plan hat vier Säulen: Spec-first, das Repository ist das Harness, Loo
 - **Eine Grammatik für jede CLI.** `ak claude`, `ak codex`, `ak cursor`, `ak opencode`, `ak pi`, `ak cline`, `ak grok` und `ak antigravity`, dazu Provider-Routen (Z.AI GLM, Azure OpenAI, xAI und die Gemini API), mit denselben Sitzungs-Flags: `-c` setzt fort, `-r <id>` nimmt wieder auf.
 - **Profile.** `ak claude @work` führt ein zweites Konto in einem eigenen Home-Verzeichnis aus, getrennt vom ersten.
 - **Headless-Läufe.** `ak run <kind> -- "<prompt>"` führt einen Prompt nicht interaktiv aus und gibt einen dokumentierten Exit-Code zurück, optional als ein JSON-Objekt.
+- **Bilder und Audio.** Mit `ak image`, `ak audio` und `ak media` kann jeder Agent und jedes Skript Mediendateien von einem Codex-Konto erhalten ([so funktioniert es](#bilder-und-audio)).
 - **Ein Doctor.** `ak doctor --json` meldet, welche CLIs installiert sind, die Profile und die Namen der gesetzten Schlüssel — nie deren Werte.
 - **Verifizierte Installationen.** `ak install <cli>` installiert eine fehlende CLI über den offiziellen Kanal ihres Herstellers in einer fixierten Version, geprüft gegen einen fixierten sha256-Wert oder die Integritätsangabe der npm-Registry.
 - **Vertraute Namen.** Zwei Alias-Presets, ausgeschaltet, bis Sie sie aktivieren: `classic` (`claudex`, `codexx`, `cursorx`, `opencodex`, `pix`, `clinex`, `grokx`) und `providers` (`claude-glm`, `codex-azure`, `codex-xai`, `pi-glm`, …), jeweils ein `ak <kind>`.
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # an andere verliehene Konten �
 
 Arbeit bewegt sich nur zwischen den Konten, die Sie für den Plan deklariert haben, im Rahmen der Bedingungen jedes Anbieters: Kein Agent legt ein Konto an, erneuert eine Anmeldung oder verbraucht einen Codex-Reset. Das Deep-Work-Plan-Paket liest das Urteil über seinen eigenen Helfer und macht daraus Weitermachen, Vorbereiten oder Übergeben; ohne das Kit oder mit einer älteren Version wird die Kapazität als unbekannt gemeldet, nie als ok.
 
+## Bilder und Audio
+
+Seit Kit 1.8.0 kann jeder Agent und jedes Skript ein Codex-Konto um Bilder und Audio bitten. Codex generiert mit seiner eigenen Anmeldung; `ak` prüft die Dateien, legt sie dort ab, wo Sie es angegeben haben, und gibt ihre Pfade aus. Codex ist derzeit der einzige Agent, der generiert.
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # welche Konten generieren können und was fehlt
+```
+
+**Was Sie brauchen**
+
+- Bilder: ein Codex-Konto, das über ChatGPT angemeldet ist.
+- Audio: zusätzlich das Sound-Plugin (`audiogen`), einmal in jedem Profil installiert: Öffnen Sie `ak codex @work`, dann `/plugins`, und wählen Sie Sound. `ak` installiert nie ein Plugin und meldet Sie nie an.
+- `ffmpeg`, für jedes Format außer PNG und WAV.
+
+**Was Sie erwarten können**
+
+- `ak` weist nach, dass eine Datei vollständig ist und das Format hat, das ihr Name angibt. Es beurteilt nicht, wie sie aussieht oder klingt: Prüfen Sie das Ergebnis selbst.
+- Eine vorhandene Datei wird ohne `--overwrite` nie ersetzt. `--skip-existing` behält die gültigen Dateien und erzeugt nur die fehlenden.
+- Jede Generierung zählt gegen die eigenen Limits des Kontos, daher wird nichts automatisch wiederholt.
+- Der generierende Agent kann nur in einen privaten Auftragsordner schreiben, unabhängig von der Berechtigungshaltung.
+- Eine Anfrage umfasst höchstens 8 Bilder, 8 Referenzdateien (`--ref`) und 180 Sekunden Audio. `ak media batch FILE` führt bis zu 32 Aufträge aus, höchstens 4 gleichzeitig.
+- `--new-voice` erlaubt dem Agenten, eine Stimme zu erstellen und im Konto zu speichern. Ohne das Flag endet eine Anfrage, die eine neue Stimme braucht, als `blocked`.
+
+Um einen Codex-Agenten zu beauftragen, der bereits in einem anderen Pane geöffnet ist, schreibt `ak media brief` die Anfrage und `ak media verify` prüft die Dateien, die er zurückgibt. Alle Optionen stehen im [Medien-Leitfaden](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md) des Kits.
+
 ## Installation
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Voraussetzungen: `bash` unter macOS oder Linux und `python3` 3.9 oder neuer; sonst nichts. Windows verwendet `install.ps1`. Fixieren Sie `v1.7.1`: `v0.2.0` und `v0.2.1` werden nicht unterstützt. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets.
+Voraussetzungen: `bash` unter macOS oder Linux und `python3` 3.9 oder neuer; sonst nichts. Windows verwendet `install.ps1`. Fixieren Sie `v1.8.0`: `v0.2.0` und `v0.2.1` werden nicht unterstützt. Prüfen Sie ein Release anhand seines `SHA256SUMS`-Assets.
 
 | Element | Wert |
 |---|---|
-| Produkt | `DailybotHQ/coding-agents-kit`, Tag `v1.7.1`, Schnittstelle 1 |
+| Produkt | `DailybotHQ/coding-agents-kit`, Tag `v1.8.0`, Schnittstelle 1 |
 | Registry-Schlüssel | `agentkit` in `.dwp/config.json` |
 | Transport | headless: ein `ak run` pro Delegiertem in einem eigenen Git-Worktree |
 | Stellt bereit | `subagents`, `cancel_children`, `model_routing` |
@@ -123,6 +152,15 @@ Ein Minor-Release; Interface 1 bleibt unverändert.
 - **Omarchy**: `@default` folgt dem Abonnementkonto, das Omarchy für Claude, Codex und Grok ausgewählt hat, und `ak doctor` zeigt einen Omarchy-Abschnitt; `AGENTKIT_OMARCHY=0` schaltet das ab. `ak update` überspringt eine CLI, die einem Distributionspaket gehört, statt eine Kopie zu installieren, die die Systemversion verdeckt.
 
 Kit v1.7.1 ist ein Patch: Die Kinds für lokale Modelle fordern standardmäßig bis zu 8192 Ausgabetokens an (`LOCAL_LLM_MAX_TOKENS`, bisher 4096), und die im Kit mitgelieferten Skills wechseln auf Pack 8.1.7, herdr-peers 2.4.3 und AI Diff Reviewer 3.4.5. Interface 1 bleibt unverändert.
+
+## Ab coding-agents-kit 1.8.0 (Interface 1)
+
+Ein Minor-Release; Interface 1 bleibt unverändert, weil Schlüssel und Flags nur hinzukommen.
+
+- **Medienbefehle**: `ak image`, `ak audio` und `ak media`, beschrieben unter [Bilder und Audio](#bilder-und-audio), sowie der Skill `agentkit-media` (`ak --skill media`).
+- **`ak run --resume ID`** gibt einer headless Sitzung einen weiteren Turn, für Claude, Codex, Cursor, OpenCode, Pi, Grok, Antigravity und Qwen Code. Der Umschlag von `ak run` enthält jetzt die `session_id` zum Fortsetzen.
+- **Weitere Startmöglichkeiten**: `--with <options> -- "<prompt>"` reicht die eigenen Optionen der CLI durch, `--image FILE` hängt ein Bild an (Codex), `--prompt-file FILE` liest den Prompt aus einer Datei, und `ak <kind> --headless` ist eine andere Schreibweise für `ak run <kind>`.
+- **Modelle**: `--model`, `--class` und die Modellrichtlinie gelten jetzt auch für Cursor, Grok und Antigravity.
 
 ## Autonomie standardmäßig, mit einem Opt-out, das immer gewinnt
 

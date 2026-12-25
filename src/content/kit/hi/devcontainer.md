@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer addon
 
-रिपॉज़िटरी को एक पुनरुत्पाद्य, पृथक development container दें — ऐसा, जिसका उपयोग लोग, एडिटर और कोडिंग एजेंट सभी कर सकें। **DWP v8** (पैक `v8.1.8`) में यह ऐडऑन **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)** को एकीकृत करता है — एक MIT उत्पाद जो Deep Work Plan के बिना भी काम करता है। यह वैकल्पिक है: इसके बिना भी एक रिपॉज़िटरी पूरी तरह अनुरूप होती है।
+रिपॉज़िटरी को एक पुनरुत्पाद्य, पृथक development container दें — ऐसा, जिसका उपयोग लोग, एडिटर और कोडिंग एजेंट सभी कर सकें। **DWP v8** (पैक `v8.2.0`) में यह ऐडऑन **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)** को एकीकृत करता है — एक MIT उत्पाद जो Deep Work Plan के बिना भी काम करता है। यह वैकल्पिक है: इसके बिना भी एक रिपॉज़िटरी पूरी तरह अनुरूप होती है।
 
 Deep Work Plan के चार स्तंभ हैं: स्पेक-फ़र्स्ट योजनाएँ, रिपॉज़िटरी ही हार्नेस है, Loop engineering और मापी गई दक्षता। ऐडऑन और एकीकरण हार्नेस तथा लूप का विस्तार कर सकते हैं; कार्यविधि अपने आप भी काम करती है।
 
@@ -23,20 +23,20 @@ Deep Work Plan के चार स्तंभ हैं: स्पेक-फ�
 ## इंस्टॉल
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-आवश्यकताएँ: Linux या macOS होस्ट पर `bash` 3.2 या नया और `python3` 3.11 या नया, तथा container कमांड के लिए Compose v2 के साथ Docker। किसी रिलीज़ को उसके `SHA256SUMS` asset से सत्यापित करें। `v1.5.3` पिन करें: `v0.2.0` समर्थित नहीं है।
+आवश्यकताएँ: Linux या macOS होस्ट पर `bash` 3.2 या नया और `python3` 3.11 या नया, तथा container कमांड के लिए Compose v2 के साथ Docker। किसी रिलीज़ को उसके `SHA256SUMS` asset से सत्यापित करें। `v1.6.0` पिन करें: `v0.2.0` समर्थित नहीं है।
 
 | मद | मान |
 |---|---|
-| उत्पाद | `DailybotHQ/devcontainer-kit`, tag `v1.5.3`, इंटरफ़ेस 2 |
+| उत्पाद | `DailybotHQ/devcontainer-kit`, tag `v1.6.0`, इंटरफ़ेस 2 |
 | रजिस्ट्री कुंजी | `.dwp/config.json` में `devcontainer` |
 | प्रति-रिपॉज़िटरी config | `.devcontainer/dck.toml` |
 | पहचान | `dck doctor --json` |
 
-**`v1.0.0` से स्थिर।** सार्वजनिक इंटरफ़ेस semantic versioning का पालन करता है और असंगत रूप से केवल नए मेजर संस्करण में बदलता है (और फ़ाइलों के लिए, नई इंटरफ़ेस संख्या के साथ): `dck` क्रियाएँ और उनके प्रलेखित फ़्लैग तथा एग्ज़िट कोड (`0` ठीक, `1` विफल, `2` उपयोग, `3` कॉन्फ़िगरेशन, `4` परिवेश, `5` अस्वीकृत), `dck.toml`, होस्ट-प्रोफ़ाइल और `dck doctor --json` स्कीमा (इंटरफ़ेस 2), और रेंडर अनुबंध — वे फ़ाइलें जिन्हें `dck init` लिखता है और जिनका स्वामी है, वे `dck:managed` मार्कर और उपयोगकर्ता ब्लॉक जिन्हें यह सुरक्षित रखता है, तथा वह परिवेश जिसे entrypoint पढ़ता है। `v0.3.7` से आगे बढ़ने पर कुछ नहीं टूटता: `dck init` और `dck rebuild` चलाएँ ताकि image में मौजूदा पिन आ जाएँ। `v1.5.3` image में Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1 और DeepWorkPlan Vim 1.1.4 शामिल हैं।
+**`v1.0.0` से स्थिर।** सार्वजनिक इंटरफ़ेस semantic versioning का पालन करता है और असंगत रूप से केवल नए मेजर संस्करण में बदलता है (और फ़ाइलों के लिए, नई इंटरफ़ेस संख्या के साथ): `dck` क्रियाएँ और उनके प्रलेखित फ़्लैग तथा एग्ज़िट कोड (`0` ठीक, `1` विफल, `2` उपयोग, `3` कॉन्फ़िगरेशन, `4` परिवेश, `5` अस्वीकृत), `dck.toml`, होस्ट-प्रोफ़ाइल और `dck doctor --json` स्कीमा (इंटरफ़ेस 2), और रेंडर अनुबंध — वे फ़ाइलें जिन्हें `dck init` लिखता है और जिनका स्वामी है, वे `dck:managed` मार्कर और उपयोगकर्ता ब्लॉक जिन्हें यह सुरक्षित रखता है, तथा वह परिवेश जिसे entrypoint पढ़ता है। `v0.3.7` से आगे बढ़ने पर कुछ नहीं टूटता: `dck init` और `dck rebuild` चलाएँ ताकि image में मौजूदा पिन आ जाएँ। `v1.6.0` image में Herdr 0.9.5, herdr-peers 2.6.0, coding-agents-kit 1.8.0 और DeepWorkPlan Vim 2.0.1 शामिल हैं।
 
 ## परतें
 
@@ -155,6 +155,13 @@ copy_keys = true              # default false
 ## devcontainer-kit 1.5.3 से (इंटरफ़ेस 2)
 
 रिलीज़ 1.5.3 एक पैच है: इमेज coding-agents-kit 1.7.1 और herdr-peers 2.4.3 पर जाती है, हर एक को उसकी रिलीज़ के digest से जाँचा जाता है, और रिपॉज़िटरी स्वयं pack 8.1.7 और AI Diff Reviewer 3.4.5 का उपयोग करती है। `agents` लेयर पहले की तरह coding-agents-kit इंस्टॉल करती है और उसके नए `qwen` या `*-local` kinds उपलब्ध नहीं कराती। इंटरफ़ेस 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, Dailybot CLI का pin और dck का अपना इंटरफ़ेस नहीं बदलते। `dck init` और `dck rebuild` चलाएँ ताकि image नए pins रखे।
+
+## devcontainer-kit 1.6.0 से (इंटरफ़ेस 2)
+
+रिलीज़ 1.6.0 इमेज में पहले से शामिल संस्करणों को आगे बढ़ाती है, हर एक को उसकी रिलीज़ के digest से जाँचा जाता है: DeepWorkPlan Vim 2.0.1, `agents` लेयर में coding-agents-kit 1.8.0, और herdr-peers 2.6.0। इंटरफ़ेस 2, Herdr 0.9.5, `dck` कमांड और `dck.toml` नहीं बदलते। `dck init` और `dck rebuild` चलाएँ ताकि image नए pins रखे।
+
+- **एडिटर rebuild के साथ बदलता है।** [DeepWorkPlan Vim](/kit/vim) 2 अलग कुंजियों और सेटिंग्स वाला एक नया एडिटर है, जिसमें संस्करण 1 के प्लगइन, योजना के व्यू या Markdown प्रीव्यू नहीं हैं। इसे बाहर रखने के लिए `[layers]` के अंतर्गत `editor = false` सेट करें।
+- **चित्र और ऑडियो।** `agents` लेयर के साथ, `ak image` और `ak audio` ChatGPT से साइन इन किए हुए Codex खाते के ज़रिए फ़ाइलें बनाते हैं; ऑडियो के लिए उस प्रोफ़ाइल में Sound प्लगइन भी चाहिए। इमेज न तो यह प्लगइन इंस्टॉल करती है और न ही `ffmpeg`, जिसकी ज़रूरत PNG और WAV के अलावा दूसरे फ़ॉर्मैट को होती है।
 
 ## सुरक्षा डिफ़ॉल्ट
 

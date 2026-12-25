@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer eklentisi
 
-Depoya yeniden üretilebilir, yalıtılmış bir geliştirme konteyneri verin — insanların, editörlerin ve kodlama agent'larının hep birlikte kullanabileceği bir konteyner. **DWP v8**'de (paket `v8.1.8`) bu eklenti, Deep Work Plan olmadan da çalışan bir MIT ürünü olan **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**'i entegre eder. İsteğe bağlıdır: bir depo onsuz da tümüyle uyumludur.
+Depoya yeniden üretilebilir, yalıtılmış bir geliştirme konteyneri verin — insanların, editörlerin ve kodlama agent'larının hep birlikte kullanabileceği bir konteyner. **DWP v8**'de (paket `v8.2.0`) bu eklenti, Deep Work Plan olmadan da çalışan bir MIT ürünü olan **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**'i entegre eder. İsteğe bağlıdır: bir depo onsuz da tümüyle uyumludur.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
@@ -23,20 +23,20 @@ Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harne
 ## Kurulum
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Gereksinimler: Linux veya macOS ana makinesinde `bash` 3.2 veya daha yenisi ve `python3` 3.11 veya daha yenisi; konteyner komutları için de Compose v2 ile Docker. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın. `v1.5.3` sürümüne sabitleyin: `v0.2.0` desteklenmez.
+Gereksinimler: Linux veya macOS ana makinesinde `bash` 3.2 veya daha yenisi ve `python3` 3.11 veya daha yenisi; konteyner komutları için de Compose v2 ile Docker. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın. `v1.6.0` sürümüne sabitleyin: `v0.2.0` desteklenmez.
 
 | Öğe | Değer |
 |---|---|
-| Ürün | `DailybotHQ/devcontainer-kit`, `v1.5.3` etiketi, arayüz 2 |
+| Ürün | `DailybotHQ/devcontainer-kit`, `v1.6.0` etiketi, arayüz 2 |
 | Kayıt defteri anahtarı | `.dwp/config.json` içinde `devcontainer` |
 | Depo başına yapılandırma | `.devcontainer/dck.toml` |
 | Algılama | `dck doctor --json` |
 
-**`v1.0.0` sürümünden beri kararlı.** Genel arayüz anlamsal sürümlemeyi izler ve yalnızca yeni bir ana sürümde (dosyalar için ayrıca yeni bir arayüz numarasıyla) uyumsuz biçimde değişir: belgelenmiş bayrakları ve çıkış kodlarıyla (`0` başarılı, `1` başarısız, `2` kullanım, `3` yapılandırma, `4` ortam, `5` reddedildi) `dck` fiilleri; `dck.toml`, ana makine profili ve `dck doctor --json` şemaları (arayüz 2); ve oluşturma sözleşmesi — `dck init` komutunun yazdığı ve sahiplendiği dosyalar, koruduğu `dck:managed` işaretçileri ve kullanıcı blokları ile entrypoint'in okuduğu ortam. `v0.3.7` sürümünden geçişte hiçbir şey bozulmaz: imajın güncel sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın. `v1.5.3` imajı Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1 ve DeepWorkPlan Vim 1.1.4 sürümlerini içerir.
+**`v1.0.0` sürümünden beri kararlı.** Genel arayüz anlamsal sürümlemeyi izler ve yalnızca yeni bir ana sürümde (dosyalar için ayrıca yeni bir arayüz numarasıyla) uyumsuz biçimde değişir: belgelenmiş bayrakları ve çıkış kodlarıyla (`0` başarılı, `1` başarısız, `2` kullanım, `3` yapılandırma, `4` ortam, `5` reddedildi) `dck` fiilleri; `dck.toml`, ana makine profili ve `dck doctor --json` şemaları (arayüz 2); ve oluşturma sözleşmesi — `dck init` komutunun yazdığı ve sahiplendiği dosyalar, koruduğu `dck:managed` işaretçileri ve kullanıcı blokları ile entrypoint'in okuduğu ortam. `v0.3.7` sürümünden geçişte hiçbir şey bozulmaz: imajın güncel sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın. `v1.6.0` imajı Herdr 0.9.5, herdr-peers 2.6.0, coding-agents-kit 1.8.0 ve DeepWorkPlan Vim 2.0.1 sürümlerini içerir.
 
 ## Katmanlar
 
@@ -155,6 +155,13 @@ Açıkken `dck up`, ana makinenin `~/.ssh` dizinini `~/.ssh_host` konumuna salt 
 ## devcontainer-kit 1.5.3'ten itibaren (arayüz 2)
 
 1.5.3 sürümü bir yamadır: imaj coding-agents-kit 1.7.1 ve herdr-peers 2.4.3'e geçer, her biri kendi sürümünün özetiyle doğrulanır; depo da kendi içinde pack 8.1.7 ve AI Diff Reviewer 3.4.5 kullanır. `agents` katmanı coding-agents-kit'i eskisi gibi kurar ve yeni `qwen` ya da `*-local` türlerini sunmaz. Arayüz 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, Dailybot CLI'ın sabitlenmiş sürümü ve dck'nin kendi arayüzü değişmez. İmajın yeni sabitlenmiş sürümleri içermesi için `dck init` ve `dck rebuild` komutlarını çalıştırın.
+
+## devcontainer-kit 1.6.0'dan itibaren (arayüz 2)
+
+1.6.0 sürümü, imaja gömülen sürümleri yükseltir; her biri kendi sürüm özetiyle (digest) doğrulanır: DeepWorkPlan Vim 2.0.1, `agents` katmanında coding-agents-kit 1.8.0 ve herdr-peers 2.6.0. Arayüz 2, Herdr 0.9.5, `dck` komutları ve `dck.toml` değişmez. İmajın yeni sabitlemeleri taşıması için `dck init` ve `dck rebuild` çalıştırın.
+
+- **Düzenleyici yeniden derlemeyle değişir.** [DeepWorkPlan Vim](/kit/vim) 2, tuşları ve ayarları farklı yeni bir düzenleyicidir; 1. sürümün eklentileri, plan görünümleri ve Markdown önizlemesi yoktur. Dışarıda bırakmak için `[layers]` altında `editor = false` ayarlayın.
+- **Görseller ve ses.** `agents` katmanıyla `ak image` ve `ak audio`, ChatGPT ile oturum açılmış bir Codex hesabı üzerinden dosya üretir; ses için ayrıca o profilde Sound eklentisi gerekir. İmaj ne bu eklentiyi ne de PNG ve WAV dışındaki biçimlerin gerektirdiği `ffmpeg` aracını kurar.
 
 ## Güvenlik varsayılanları
 

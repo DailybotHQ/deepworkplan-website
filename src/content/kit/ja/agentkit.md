@@ -10,7 +10,7 @@ order: 8
 
 ターミナルで動くコーディングエージェントは、それぞれが独自のフラグでセッションを継続し、独自の方法で二つめのアカウントを分離し、独自のヘッドレスモードと、権限プロンプトを飛ばすための独自のスイッチを持っています。**[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)** は、それらすべての上に一つのコマンド体系を被せます：`ak <kind> [@profile]`。
 
-このアドオンは、このキットを **DWP v8**（パック `v8.1.8`）に**ヘッドレス**な委任トランスポートとして統合します。任意のアドオンであり、これがなければ、すべてのタスクはこれまでとまったく同じく現在のセッションで実行されます。キット自体は MIT のプロダクトで、Deep Work Plan がなくても動作します。
+このアドオンは、このキットを **DWP v8**（パック `v8.2.0`）に**ヘッドレス**な委任トランスポートとして統合します。任意のアドオンであり、これがなければ、すべてのタスクはこれまでとまったく同じく現在のセッションで実行されます。キット自体は MIT のプロダクトで、Deep Work Plan がなくても動作します。
 
 Deep Work Plan には4つの柱があります。仕様ファースト、リポジトリこそがハーネス、Loop engineering、計測された効率です。アドオンと統合機能はハーネスとループを拡張できますが、方法論はそれ単体でも機能します。
 
@@ -19,6 +19,7 @@ Deep Work Plan には4つの柱があります。仕様ファースト、リポ�
 - **すべての CLI に共通の文法。** `ak claude`、`ak codex`、`ak cursor`、`ak opencode`、`ak pi`、`ak cline`、`ak grok`、`ak antigravity`、さらにプロバイダーごとのルート（Z.AI GLM、Azure OpenAI、xAI、Gemini API）が、同じセッションフラグを使います。`-c` で継続し、`-r <id>` で再開します。
 - **プロファイル。** `ak claude @work` は二つめのアカウントを専用のホームで実行し、一つめのアカウントから分離します。
 - **ヘッドレス実行。** `ak run <kind> -- "<prompt>"` は一つのプロンプトを非対話で実行し、文書化された終了コードを返します。任意で一つの JSON オブジェクトとして返すこともできます。
+- **画像とオーディオ。** `ak image`、`ak audio`、`ak media` を使うと、どのエージェントやスクリプトからでも、Codex アカウントを通じてメディアファイルを取得できます（[仕組み](#画像とオーディオ)）。
 - **ドクター。** `ak doctor --json` は、インストール済みの CLI、プロファイル、そして設定済みのキーの名前を報告します。値を報告することはありません。
 - **検証済みのインストール。** `ak install <cli>` は、不足している CLI をベンダーの公式チャネルから固定バージョンでインストールし、固定された sha256 または npm レジストリの完全性情報と照合します。
 - **なじみのある名前。** 二つのエイリアスプリセットがあり、有効にするまではオフです：`classic`（`claudex`、`codexx`、`cursorx`、`opencodex`、`pix`、`clinex`、`grokx`）と `providers`（`claude-glm`、`codex-azure`、`codex-xai`、`pi-glm`、…）。いずれも一つの `ak <kind>` に対応します。
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # 他者にリースされた�
 
 作業が移るのは、計画のために宣言したアカウントの間だけであり、各ベンダーの規約の範囲内です。どのエージェントもアカウントを作成せず、ログインを更新せず、Codex のリセットを使いません。Deep Work Plan のパックは自身のヘルパーを通じて判定を読み、それを継続、準備、ハンドオフのいずれかに変えます。キットがない場合や古いキットの場合、キャパシティは unknown として報告され、ok として報告されることは決してありません。
 
+## 画像とオーディオ
+
+キット 1.8.0 以降、どのエージェントやスクリプトからでも、Codex アカウントに画像とオーディオを依頼できます。Codex は自身のログインで生成し、`ak` はファイルを検査して、指定された場所に配置し、そのパスを出力します。現時点で生成できるエージェントは Codex だけです。
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # 生成できるアカウントと、足りないもの
+```
+
+**必要なもの**
+
+- 画像：ChatGPT でログインした Codex アカウント。
+- オーディオ：上記に加えて Sound プラグイン（`audiogen`）。プロファイルごとに一度だけインストールします。`ak codex @work` を開き、`/plugins` と入力して Sound を選びます。`ak` がプラグインのインストールやサインインを代行することは決してありません。
+- `ffmpeg`：PNG と WAV 以外のすべての形式で必要です。
+
+**動作について**
+
+- `ak` は、ファイルが完全であり、その名前が示す形式であることを証明します。見た目や音の良し悪しは判断しないため、結果は自分で確認してください。
+- `--overwrite` がない限り、既存のファイルが置き換えられることは決してありません。`--skip-existing` は有効なファイルを残し、足りないものだけを生成します。
+- 生成は毎回そのアカウント自身の上限に算入されるため、自動で再試行されるものはありません。
+- 生成を行うエージェントが書き込めるのは、権限の方針にかかわらず、専用の非公開ジョブフォルダの中だけです。
+- 一つのリクエストで扱えるのは、画像 8 枚、参照ファイル 8 個（`--ref`）、オーディオ 180 秒までです。`ak media batch FILE` は最大 32 個のジョブを、同時に最大 4 個まで実行します。
+- `--new-voice` は、エージェントがアカウントに声を一つ作成して保存することを許可します。これがない場合、新しい声が必要なリクエストは `blocked` として停止します。
+
+別のペインですでに開いている Codex エージェントに依頼する場合は、`ak media brief` が依頼文を書き、`ak media verify` が返されたファイルを検査します。すべてのオプションは、キットの[メディアガイド](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md)にあります。
+
 ## インストール
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.7.1` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
+要件：macOS または Linux 上の `bash`、および `python3` 3.9 以降。それ以外は不要です。Windows では `install.ps1` を使います。`v1.8.0` に固定してください。`v0.2.0` と `v0.2.1` はサポート対象外です。リリースは、その `SHA256SUMS` アセットで検証してください。
 
 | 項目 | 値 |
 |---|---|
-| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.7.1`、インターフェース 1 |
+| プロダクト | `DailybotHQ/coding-agents-kit`、タグ `v1.8.0`、インターフェース 1 |
 | レジストリキー | `.dwp/config.json` 内の `agentkit` |
 | トランスポート | ヘッドレス：委任先ごとに専用の git worktree で `ak run` を一回 |
 | 提供するもの | `subagents`、`cancel_children`、`model_routing` |
@@ -123,6 +152,15 @@ ak doctor
 - **Omarchy**：`@default` は Omarchy が Claude、Codex、Grok 向けに選んだサブスクリプションアカウントに従い、`ak doctor` は Omarchy のセクションを表示します。`AGENTKIT_OMARCHY=0` で無効になります。`ak update` は、ディストリビューションのパッケージが所有する CLI について、システム側に隠れてしまうコピーをインストールせずにスキップします。
 
 キット v1.7.1 はパッチです。ローカルモデルの種別は既定で最大 8192 出力トークンを要求し（`LOCAL_LLM_MAX_TOKENS`、従来は 4096）、キットに同梱されるスキルはパック 8.1.7、herdr-peers 2.4.3、AI Diff Reviewer 3.4.5 に移ります。インターフェース 1 は変わりません。
+
+## coding-agents-kit 1.8.0 から（インターフェース 1）
+
+マイナーリリースです。キーとフラグの追加だけなので、インターフェース 1 は変わりません。
+
+- **メディアコマンド**：[画像とオーディオ](#画像とオーディオ)で説明している `ak image`、`ak audio`、`ak media` と、`agentkit-media` スキル（`ak --skill media`）。
+- **`ak run --resume ID`** は、ヘッドレスセッションにもう一度ターンを与えます。対象は Claude、Codex、Cursor、OpenCode、Pi、Grok、Antigravity、Qwen Code です。実行結果のエンベロープには、再開に使う `session_id` が含まれるようになりました。
+- **実行方法の追加**：`--with <options> -- "<prompt>"` は CLI 自身のオプションを渡し、`--image FILE` は画像を添付し（Codex）、`--prompt-file FILE` はプロンプトをファイルから読み込みます。`ak <kind> --headless` は `ak run <kind>` の別の書き方です。
+- **モデル**：`--model`、`--class`、モデルポリシーは、Cursor、Grok、Antigravity にも対応するようになりました。
 
 ## デフォルトは自律実行、オプトアウトが常に優先
 

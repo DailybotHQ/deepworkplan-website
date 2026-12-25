@@ -8,7 +8,7 @@ order: 1
 
 # Devcontainer addon
 
-Mang đến cho repository một dev container có thể tái lập và được cô lập — dùng chung được cho con người, trình soạn thảo và coding agent. Trong **DWP v8** (gói `v8.1.8`), addon này tích hợp **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, một sản phẩm MIT hoạt động được mà không cần Deep Work Plan. Addon là tùy chọn: một repo vẫn hoàn toàn tuân thủ khi không có nó.
+Mang đến cho repository một dev container có thể tái lập và được cô lập — dùng chung được cho con người, trình soạn thảo và coding agent. Trong **DWP v8** (gói `v8.2.0`), addon này tích hợp **[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)**, một sản phẩm MIT hoạt động được mà không cần Deep Work Plan. Addon là tùy chọn: một repo vẫn hoàn toàn tuân thủ khi không có nó.
 
 Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harness, loop engineering và hiệu quả đo được. Addon và các tích hợp có thể mở rộng harness và vòng lặp; phương pháp vẫn hoạt động độc lập.
 
@@ -23,20 +23,20 @@ Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harne
 ## Cài đặt
 
 ```bash
-git clone --branch v1.5.3 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
+git clone --branch v1.6.0 https://github.com/DailybotHQ/devcontainer-kit && ./devcontainer-kit/install.sh
 cd your-repo && dck init && bash dev.sh up
 ```
 
-Yêu cầu: `bash` 3.2 trở lên và `python3` 3.11 trở lên trên máy host Linux hoặc macOS, cùng Docker với Compose v2 cho các lệnh container. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó. Hãy ghim `v1.5.3`: `v0.2.0` không được hỗ trợ.
+Yêu cầu: `bash` 3.2 trở lên và `python3` 3.11 trở lên trên máy host Linux hoặc macOS, cùng Docker với Compose v2 cho các lệnh container. Hãy xác minh một bản phát hành bằng tệp đính kèm `SHA256SUMS` của nó. Hãy ghim `v1.6.0`: `v0.2.0` không được hỗ trợ.
 
 | Mục | Giá trị |
 |---|---|
-| Sản phẩm | `DailybotHQ/devcontainer-kit`, tag `v1.5.3`, giao diện 2 |
+| Sản phẩm | `DailybotHQ/devcontainer-kit`, tag `v1.6.0`, giao diện 2 |
 | Khóa registry | `devcontainer` trong `.dwp/config.json` |
 | Cấu hình theo từng repository | `.devcontainer/dck.toml` |
 | Phát hiện | `dck doctor --json` |
 
-**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning và chỉ thay đổi không tương thích trong một phiên bản chính mới (và, đối với các tệp, một số giao diện mới): các động từ `dck` cùng các cờ và mã thoát được tài liệu hóa (`0` thành công, `1` thất bại, `2` sai cách dùng, `3` cấu hình, `4` môi trường, `5` bị từ chối), các schema của `dck.toml`, hồ sơ host và `dck doctor --json` (giao diện 2), và hợp đồng render — các tệp mà `dck init` ghi và sở hữu, các marker `dck:managed` và khối người dùng mà nó giữ nguyên, cùng môi trường mà entrypoint đọc. Không có gì bị phá vỡ khi chuyển từ `v0.3.7`: hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim hiện tại. Image `v1.5.3` đóng gói Herdr 0.9.5, herdr-peers 2.4.3, coding-agents-kit 1.7.1 và DeepWorkPlan Vim 1.1.4.
+**Ổn định từ `v1.0.0`.** Giao diện công khai tuân theo semantic versioning và chỉ thay đổi không tương thích trong một phiên bản chính mới (và, đối với các tệp, một số giao diện mới): các động từ `dck` cùng các cờ và mã thoát được tài liệu hóa (`0` thành công, `1` thất bại, `2` sai cách dùng, `3` cấu hình, `4` môi trường, `5` bị từ chối), các schema của `dck.toml`, hồ sơ host và `dck doctor --json` (giao diện 2), và hợp đồng render — các tệp mà `dck init` ghi và sở hữu, các marker `dck:managed` và khối người dùng mà nó giữ nguyên, cùng môi trường mà entrypoint đọc. Không có gì bị phá vỡ khi chuyển từ `v0.3.7`: hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim hiện tại. Image `v1.6.0` đóng gói Herdr 0.9.5, herdr-peers 2.6.0, coding-agents-kit 1.8.0 và DeepWorkPlan Vim 2.0.1.
 
 ## Các lớp
 
@@ -155,6 +155,13 @@ Bản phát hành 1.5.2 là một bản vá: image chuyển sang coding-agents-k
 ## Từ devcontainer-kit 1.5.3 (giao diện 2)
 
 Bản phát hành 1.5.3 là một bản vá: image chuyển sang coding-agents-kit 1.7.1 và herdr-peers 2.4.3, mỗi thành phần được đối chiếu với digest của bản phát hành tương ứng, còn kho mã tự dùng pack 8.1.7 và AI Diff Reviewer 3.4.5. Lớp `agents` vẫn cài coding-agents-kit như trước và không cung cấp các kind mới `qwen` hay `*-local` của nó. Giao diện 2, Herdr 0.9.5, DeepWorkPlan Vim 1.1.4, phiên bản ghim của Dailybot CLI và giao diện riêng của dck không thay đổi. Hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim mới.
+
+## Từ devcontainer-kit 1.6.0 (giao diện 2)
+
+Bản phát hành 1.6.0 nâng các phiên bản được đóng gói sẵn trong image, mỗi thành phần được đối chiếu với digest của bản phát hành tương ứng: DeepWorkPlan Vim 2.0.1, coding-agents-kit 1.8.0 trong lớp `agents` và herdr-peers 2.6.0. Giao diện 2, Herdr 0.9.5, các lệnh `dck` và `dck.toml` không thay đổi. Hãy chạy `dck init` và `dck rebuild` để image mang các phiên bản ghim mới.
+
+- **Trình soạn thảo thay đổi khi rebuild.** [DeepWorkPlan Vim](/kit/vim) 2 là một trình soạn thảo mới với các phím và thiết lập khác, không có plugin, chế độ xem kế hoạch hay phần xem trước Markdown của phiên bản 1. Đặt `editor = false` dưới `[layers]` để không đưa nó vào.
+- **Hình ảnh và âm thanh.** Với lớp `agents`, `ak image` và `ak audio` tạo tệp thông qua một tài khoản Codex đã đăng nhập bằng ChatGPT; âm thanh còn cần plugin Sound trong hồ sơ đó. Image không cài plugin này, cũng không cài `ffmpeg`, thứ mà các định dạng ngoài PNG và WAV cần đến.
 
 ## Mặc định bảo mật
 

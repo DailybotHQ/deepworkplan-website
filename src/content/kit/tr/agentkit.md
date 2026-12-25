@@ -10,7 +10,7 @@ order: 8
 
 Her terminal kodlama agent'ının bir oturumu sürdürmek için kendi bayrakları, ikinci bir hesabı ayrı tutmak için kendi yolu, kendi başsız (headless) modu ve izin istemlerini atlamak için kendi anahtarı vardır. **[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)**, hepsinin üzerine tek bir komut yüzeyi koyar: `ak <kind> [@profile]`.
 
-Bu eklenti, kiti **DWP v8**'ye (paket `v8.1.8`) **başsız** devretme taşıması olarak entegre eder. İsteğe bağlıdır: o olmadan her görev, tıpkı önceden olduğu gibi mevcut oturumda çalışır. Kitin kendisi, Deep Work Plan olmadan da çalışan bir MIT ürünüdür.
+Bu eklenti, kiti **DWP v8**'ye (paket `v8.2.0`) **başsız** devretme taşıması olarak entegre eder. İsteğe bağlıdır: o olmadan her görev, tıpkı önceden olduğu gibi mevcut oturumda çalışır. Kitin kendisi, Deep Work Plan olmadan da çalışan bir MIT ürünüdür.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
@@ -19,6 +19,7 @@ Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harne
 - **Her CLI için tek bir söz dizimi.** `ak claude`, `ak codex`, `ak cursor`, `ak opencode`, `ak pi`, `ak cline`, `ak grok` ve `ak antigravity`, ayrıca sağlayıcı rotaları (Z.AI GLM, Azure OpenAI, xAI ve Gemini API), aynı oturum bayraklarıyla: `-c` sürdürür, `-r <id>` devam ettirir.
 - **Profiller.** `ak claude @work`, ikinci bir hesabı birincisinden ayrı tutulan kendi ana dizininde çalıştırır.
 - **Başsız çalıştırmalar.** `ak run <kind> -- "<prompt>"` tek bir istemi etkileşimsiz olarak çalıştırır ve belgelenmiş bir çıkış kodu döndürür; isteğe bağlı olarak tek bir JSON nesnesi biçiminde.
+- **Görseller ve ses.** `ak image`, `ak audio` ve `ak media`, herhangi bir agent'ın ya da betiğin bir Codex hesabından medya dosyaları almasını sağlar ([nasıl çalışır](#görseller-ve-ses)).
 - **Bir doktor.** `ak doctor --json`, hangi CLI'ların kurulu olduğunu, profilleri ve ayarlanmış anahtarların adlarını raporlar — değerlerini asla.
 - **Doğrulanmış kurulumlar.** `ak install <cli>`, eksik bir CLI'ı sağlayıcısının resmî kanalından sabitlenmiş bir sürümde kurar ve sabitlenmiş bir sha256 değerine ya da npm kayıt defterinin bütünlük bilgisine karşı doğrular.
 - **Tanıdık adlar.** Siz açana kadar kapalı kalan iki takma ad ön ayarı: `classic` (`claudex`, `codexx`, `cursorx`, `opencodex`, `pix`, `clinex`, `grokx`) ve `providers` (`claude-glm`, `codex-azure`, `codex-xai`, `pi-glm`, …); her biri bir `ak <kind>` komutudur.
@@ -64,18 +65,46 @@ ak pick codex --owner local:w1:p1 --count 2      # başkalarına kiralanmış he
 
 İş yalnızca plan için bildirdiğiniz hesaplar arasında, her sağlayıcının koşulları içinde hareket eder: hiçbir agent hesap oluşturmaz, oturum yenilemez ya da bir Codex sıfırlamasını harcamaz. Deep Work Plan paketi kararı kendi yardımcısıyla okur ve onu devam et, hazırlan ya da devret kararına dönüştürür; kit olmadan ya da daha eski bir kitle kapasite asla ok olarak değil, bilinmiyor olarak raporlanır.
 
+## Görseller ve ses
+
+Kit 1.8.0'dan itibaren herhangi bir agent ya da betik, bir Codex hesabından görsel ve ses isteyebilir. Codex bunları kendi oturumuyla üretir; `ak` dosyaları denetler, istediğiniz yere koyar ve yollarını yazdırır. Bugün üretim yapan tek agent Codex'tir.
+
+```bash
+ak image -o hero.png --aspect 16:9 -- "A lighthouse at dusk, flat illustration, no text"
+ak audio -o ding.mp3 --type sfx --seconds 2 -- "One soft bell, close and dry"
+ak media -o cover.png -o theme.mp3 -- "A cover and a short theme for a podcast about the sea"
+ak media check --json   # hangi hesaplar üretebilir ve ne eksik
+```
+
+**Gerekenler**
+
+- Görseller için: ChatGPT ile oturum açılmış bir Codex hesabı.
+- Ses için: ayrıca her profile bir kez kurulan Sound eklentisi (`audiogen`). `ak codex @work` ile açın, ardından `/plugins` yazın ve Sound'u seçin. `ak` asla sizin yerinize eklenti kurmaz ya da oturum açmaz.
+- PNG ve WAV dışındaki tüm biçimler için `ffmpeg`.
+
+**Ne beklemelisiniz**
+
+- `ak`, bir dosyanın eksiksiz olduğunu ve adının belirttiği biçimde olduğunu kanıtlar. Nasıl göründüğünü ya da duyulduğunu değerlendirmez: sonucu kendiniz kontrol edin.
+- Var olan bir dosya, `--overwrite` olmadan asla değiştirilmez. `--skip-existing` geçerli dosyaları korur ve yalnızca eksik olanları üretir.
+- Her üretim hesabın kendi limitlerinden düşer; bu yüzden hiçbir şey kendiliğinden yeniden denenmez.
+- Üretimi yapan agent, izin duruşu ne olursa olsun yalnızca özel bir iş klasörüne yazabilir.
+- Tek bir istek en fazla 8 görsel, 8 referans dosyası (`--ref`) ve 180 saniye ses kabul eder. `ak media batch FILE`, aynı anda en fazla 4 tane olmak üzere 32'ye kadar iş çalıştırır.
+- `--new-voice`, agent'ın hesapta bir konuşma sesi oluşturup kaydetmesine izin verir. Bu bayrak olmadan, yeni bir konuşma sesi gerektiren istek `blocked` olarak durur.
+
+Başka bir bölmede zaten açık olan bir Codex agent'ından istemek için `ak media brief` isteği yazar, `ak media verify` ise döndürdüğü dosyaları denetler. Tüm seçenekler kitin [medya kılavuzunda](https://github.com/DailybotHQ/coding-agents-kit/blob/v1.8.0/docs/media.md) yer alır.
+
 ## Kurulum
 
 ```bash
-git clone --branch v1.7.1 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
+git clone --branch v1.8.0 https://github.com/DailybotHQ/coding-agents-kit && ./coding-agents-kit/install.sh
 ak doctor
 ```
 
-Gereksinimler: macOS veya Linux üzerinde `bash` ve `python3` 3.9 veya daha yenisi; başka hiçbir şey. Windows `install.ps1` kullanır. `v1.7.1` sürümüne sabitleyin: `v0.2.0` ve `v0.2.1` desteklenmez. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın.
+Gereksinimler: macOS veya Linux üzerinde `bash` ve `python3` 3.9 veya daha yenisi; başka hiçbir şey. Windows `install.ps1` kullanır. `v1.8.0` sürümüne sabitleyin: `v0.2.0` ve `v0.2.1` desteklenmez. Bir sürümü `SHA256SUMS` varlığıyla doğrulayın.
 
 | Öğe | Değer |
 |---|---|
-| Ürün | `DailybotHQ/coding-agents-kit`, `v1.7.1` etiketi, arayüz 1 |
+| Ürün | `DailybotHQ/coding-agents-kit`, `v1.8.0` etiketi, arayüz 1 |
 | Kayıt defteri anahtarı | `.dwp/config.json` içinde `agentkit` |
 | Taşıma | başsız: her delege için ayrılmış bir git worktree'de bir `ak run` |
 | Sağladıkları | `subagents`, `cancel_children`, `model_routing` |
@@ -123,6 +152,15 @@ Bir minor sürüm; arayüz 1 değişmez.
 - **Omarchy**: `@default`, Omarchy’nin Claude, Codex ve Grok için seçtiği abonelik hesabını izler ve `ak doctor` bir Omarchy bölümü gösterir; `AGENTKIT_OMARCHY=0` bunu kapatır. `ak update`, sistemdekinin gölgeleyeceği bir kopya kurmak yerine bir dağıtım paketine ait CLI’ı atlar.
 
 Kit v1.7.1 bir yamadır: yerel model türleri varsayılan olarak en fazla 8192 çıktı token’ı ister (`LOCAL_LLM_MAX_TOKENS`, önceden 4096) ve kitin içerdiği skill’ler pack 8.1.7, herdr-peers 2.4.3 ve AI Diff Reviewer 3.4.5 sürümlerine geçer. Arayüz 1 değişmez.
+
+## coding-agents-kit 1.8.0'dan itibaren (arayüz 1)
+
+Bir minor sürüm; yalnızca anahtar ve bayrak eklendiği için arayüz 1 değişmez.
+
+- **Medya komutları**: [Görseller ve ses](#görseller-ve-ses) bölümünde anlatılan `ak image`, `ak audio` ve `ak media` ile `agentkit-media` skill'i (`ak --skill media`).
+- **`ak run --resume ID`**, Claude, Codex, Cursor, OpenCode, Pi, Grok, Antigravity ve Qwen Code için başsız bir oturuma bir tur daha verir. Çalıştırma zarfı artık sürdürülecek `session_id` değerini taşır.
+- **Daha fazla çalıştırma yolu**: `--with <options> -- "<prompt>"` CLI'ın kendi seçeneklerini iletir, `--image FILE` bir görsel ekler (Codex), `--prompt-file FILE` istemi bir dosyadan okur ve `ak <kind> --headless`, `ak run <kind>` yazmanın başka bir yoludur.
+- **Modeller**: `--model`, `--class` ve model politikası artık Cursor, Grok ve Antigravity'yi de kapsar.
 
 ## Varsayılan olarak özerklik, her zaman üstün gelen bir devre dışı bırakma seçeneğiyle
 

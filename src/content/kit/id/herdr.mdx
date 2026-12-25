@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) menempatkan coding agent di dalam panel, di mesin Anda dan di mesin yang dijangkaunya melalui SSH. Addon ini memungkinkan sebuah Deep Work Plan menggunakan agen-agen tersebut sebagai **rekan** (peer): sebuah rencana dapat menyerahkan tugas yang terbatas kepada agen di panel lain, menerima tepat satu balasan yang diotorisasi, dan menyimpan catatan pertukaran tersebut.
 
-Ini adalah addon opsional dari **DWP v8** (pack `v8.1.8`). Metodologinya bekerja sama saja tanpanya: jika addon tidak ada atau dinonaktifkan, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya.
+Ini adalah addon opsional dari **DWP v8** (pack `v8.2.0`). Metodologinya bekerja sama saja tanpanya: jika addon tidak ada atau dinonaktifkan, setiap tugas berjalan di sesi saat ini, persis seperti sebelumnya.
 
 Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harness, loop engineering, dan efisiensi terukur. Addon dan integrasi dapat memperluas harness dan loop; metodologinya tetap berfungsi sendiri.
 
@@ -20,11 +20,11 @@ Deep Work Plan memiliki empat pilar: rencana spec-first, repositori adalah harne
 
 ## Apa yang diintegrasikan
 
-Addon ini adalah integrator yang tipis. Pekerjaannya dilakukan oleh **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, sebuah skill MIT mandiri yang dipatok pada **`v2.4.3`** dan berguna tanpa Deep Work Plan. Skill ini mendefinisikan hal-hal yang dibiarkan terbuka oleh Herdr sendiri: siapa yang boleh menjawab, bagaimana jawaban menemukan jalan kembali lintas mesin, bagaimana dua agen menghindari saling menjawab tanpa henti, dan di mana catatan "saya bertanya, ia menjawab" disimpan.
+Addon ini adalah integrator yang tipis. Pekerjaannya dilakukan oleh **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)**, sebuah skill MIT mandiri yang dipatok pada **`v2.6.0`** dan berguna tanpa Deep Work Plan. Skill ini mendefinisikan hal-hal yang dibiarkan terbuka oleh Herdr sendiri: siapa yang boleh menjawab, bagaimana jawaban menemukan jalan kembali lintas mesin, bagaimana dua agen menghindari saling menjawab tanpa henti, dan di mana catatan "saya bertanya, ia menjawab" disimpan.
 
 | Item | Nilai |
 |---|---|
-| Produk | `DailybotHQ/herdr-peers`, tag `v2.4.3`, protokol 2 |
+| Produk | `DailybotHQ/herdr-peers`, tag `v2.6.0`, protokol 2 |
 | Kunci registri | `herdr` di `.dwp/config.json` |
 | Transport | interaktif: rekan di panel Herdr |
 | Menyediakan | `subagents`, `cancel_children` |
@@ -37,11 +37,11 @@ Addon ini adalah integrator yang tipis. Pekerjaannya dilakukan oleh **[herdr-pee
 Instal herdr-peers dan skill resmi Herdr yang menjadi dependensinya. Setiap mesin yang agennya perlu menjawab juga membutuhkan skill tersebut.
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-Persyaratan: Herdr 0.9.1 atau lebih baru, `bash`, dan `python3` 3.9 atau lebih baru (hanya pustaka standar). Onboarding menawarkan addon ini dan mencatat jawaban Anda di registri addon; addon ini tidak pernah diaktifkan tanpa persetujuan.
+Persyaratan: Herdr 0.9.1 atau lebih baru, `bash`, dan `python3` 3.9 atau lebih baru (hanya pustaka standar). Linux, macOS, dan Windows didukung; di Windows, gunakan Git Bash, atau `herdr-peers.cmd` di PowerShell. Onboarding menawarkan addon ini dan mencatat jawaban Anda di registri addon; addon ini tidak pernah diaktifkan tanpa persetujuan.
 
 ## Yang ditambahkan ke rencana
 
@@ -64,7 +64,7 @@ herdr-peers tidak mengautentikasi pengirim: kolom `from=` dalam cap adalah sebua
 
 ## Container dan host
 
-Dengan addon [devcontainer](/kit/devcontainer) pada devcontainer-kit `v1.5.3`, setiap container dck menyertakan herdr-peers dan bergabung ke mesh saat `dck up`: agennya dapat bertanya kepada agen di host, di container lain, dan di container loopback lain milik host, lalu menerima balasannya. `dck setup` memasang herdr-peers yang terverifikasi di host, sehingga agen host juga dapat membalas. Listener host dan kunci tambahan yang mengizinkan container lain masuk adalah keputusan Anda di profil host kit; addon ini tidak pernah menyetelnya. Sejak herdr-peers (`v0.2.3`), setiap mesin menyimpan state-nya sendiri (`$XDG_STATE_HOME/herdr-peers/<server>/`), sehingga checkout yang dipakai bersama oleh host dan container tidak lagi mencampur catatan keduanya, dan sejak devcontainer-kit (`v0.3.3`) container mengekspor `HERDR_PEERS_SELF` sendiri, sehingga agen Codex di dalamnya menjangkau mesin lain tanpa langkah manual.
+Dengan addon [devcontainer](/kit/devcontainer) pada devcontainer-kit `v1.6.0`, setiap container dck menyertakan herdr-peers dan bergabung ke mesh saat `dck up`: agennya dapat bertanya kepada agen di host, di container lain, dan di container loopback lain milik host, lalu menerima balasannya. `dck setup` memasang herdr-peers yang terverifikasi di host, sehingga agen host juga dapat membalas. Listener host dan kunci tambahan yang mengizinkan container lain masuk adalah keputusan Anda di profil host kit; addon ini tidak pernah menyetelnya. Sejak herdr-peers (`v0.2.3`), setiap mesin menyimpan state-nya sendiri (`$XDG_STATE_HOME/herdr-peers/<server>/`), sehingga checkout yang dipakai bersama oleh host dan container tidak lagi mencampur catatan keduanya, dan sejak devcontainer-kit (`v0.3.3`) container mengekspor `HERDR_PEERS_SELF` sendiri, sehingga agen Codex di dalamnya menjangkau mesin lain tanpa langkah manual.
 
 ## Herdr atau agentkit
 
@@ -77,7 +77,7 @@ Kedua addon mengimplementasikan antarmuka delegasi yang sama — `launch`, `obse
 
 Untuk lead yang menjalankan banyak lane sekaligus — panel di host, di container, dan di mesin lain, masing-masing pada akunnya sendiri — `herdr-peers lanes` mencantumkan setiap lane beserta statusnya, `herdr-peers status <pane>` mengklasifikasikan layar tempat lane yang blocked berada, dan setiap catatan delegasi menyebut akun dan vendor yang mengerjakannya. Lihat [Menjalankan banyak agent](/methodology/06-orchestration).
 
-**Setiap lane menyebut panelnya sendiri.** Di bawah aturan otonomi swarm (Guide §17.2), setiap lane meneruskan panelnya sendiri dengan  pada setiap kata kerja herdr-peers (, , , , , , ) untuk mencegah salah atribusi pesan dan saturasi slot distribusi. Lane Codex mewajibkannya secara khusus karena berbagi server latar belakang antar sesi.
+**Setiap lane menyebut panelnya sendiri.** Di bawah aturan otonomi swarm (Guide §17.2), setiap lane meneruskan panelnya sendiri dengan `--pane <pane>` pada setiap kata kerja herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`) untuk mencegah salah atribusi pesan dan saturasi slot distribusi. Lane Codex mewajibkannya secara khusus karena berbagi server latar belakang antar sesi.
 
 ## Pemberitahuan dan kepemimpinan
 
@@ -90,6 +90,20 @@ herdr-peers (`v0.3.2`) menambahkan hal yang memungkinkan sebuah swarm bertahan l
 - **Layar `usage_limit`.** `status` dan `lanes` mengenali pesan batas penggunaan sebuah CLI sebagai kelas layar `usage_limit`, yang langkah berikutnya adalah handoff. Layar ini tidak pernah dijawab dengan tombol. `lanes --json` menambahkan rencana, lead-nya, epoch, dan kapasitas terakhir yang dilaporkan setiap lane.
 
 Lane juga boleh saling bertanya untuk informasi dan koordinasi — sebuah antarmuka, nama flag, status branch — tetapi hanya lead yang menugaskan pekerjaan. Kedalaman 1 dan batas fan-out tetap berlaku. Dengan `v0.2.x` tidak ada pemberitahuan maupun catatan lead: lane menanyakan alamat lead dari arahannya, dan pergantian lead diteruskan oleh pengembang.
+
+<a id="images-and-audio-from-a-peer" class="scroll-mt-24"></a>
+
+## Gambar dan audio dari rekan
+
+Sejak herdr-peers 2.6.0, sebuah agen dapat meminta gambar atau file audio kepada agen lain. Saat ini rekan yang dapat membuatnya adalah agen Codex yang login dengan akun ChatGPT; audio juga memerlukan plugin Sound milik Codex. Permintaannya adalah ask biasa dengan satu balasan.
+
+- **File berpindah lewat disk, tidak pernah di dalam pesan.** Ask menyebut setiap file keluaran dengan path absolut, dan rekan menulis tepat file-file itu. Ia tidak pernah menimpa file yang sudah ada kecuali ask menyatakannya.
+- **Balasannya satu baris JSON.** Isinya `complete`, `partial`, `blocked`, atau `failed`, dan mencantumkan setiap file beserta format, ukuran, dan SHA-256-nya. Peminta memeriksa file sebelum menggunakannya.
+- **Penolakan yang jujur.** Rekan yang tidak dapat membuat media menjawab `blocked`. Ia tidak pernah menyerahkan SVG hasil gambar atau nada sintetis sebagai gantinya.
+- **Mesin lain.** Path bukanlah transfer: ask menyebutkan bagaimana file kembali, lewat direktori bersama, salinan SSH, atau branch yang memang sudah boleh di-push oleh rekan.
+- **Yang tetap menjadi urusan Anda.** Membuat atau mengkloning suara, keserupaan dengan orang sungguhan, memasang plugin, login, membeli kredit, dan memublikasikan hasilnya.
+
+Ini berfungsi tanpa [Agentkit](/kit/agentkit). Dengan coding-agents-kit 1.8.0 atau lebih baru, `ak media check` menunjukkan akun Anda yang dapat membuat media, dan `ak image` atau `ak audio` membuat file tanpa melibatkan rekan. Pembuatan memakai jatah akun yang membuat file, dan tidak ada agen yang dapat menilai bagaimana bunyi sebuah klip: dengarkan sendiri. Untuk audio, utamakan `ak audio`: meminta klip kepada panel Codex yang terbuka belum pernah dicoba, dan panel seperti itu sering tidak dapat menyimpannya.
 
 ## Debat
 
@@ -145,6 +159,12 @@ Rilis v2.3.0 mempertahankan protokol 2. `herdr-peers autopilot start … --resum
 Rilis v2.4.0 mempertahankan protokol 2; setiap field baru bersifat aditif. Dengan coding-agents-kit 1.6.0 atau lebih baru, yang `ak ps --json`-nya menjawab `sessions-v1`, setiap agen yang dimulai lewat `ak` membawa akunnya di peta: `herdr-peers fleet` mencetaknya dan `fleet ui` menampilkan sisa porsi penggunaan, menandai pembacaan rendah dan kritis, serta mencantumkan pembacaan kritis yang baru di bawah `Attention`. Nama profil tidak pernah meninggalkan mesinnya, dan tanpa kit, akunnya tidak diketahui, bukan tak terbatas. `herdr-peers plans --json` mendapat daftar `pending` berisi rencana terbuka atau terblokir yang berubah dalam 14 hari terakhir dan tidak disebut oleh catatan lead mana pun, dan `fleet` serta `fleet ui` menampilkannya; pemindaiannya hanya-baca dan terbatas. Dua opsi start baru, masing-masing merupakan pemberian izin dari manusia, memperluas loop: `--handoff` menyerahkan pekerjaan agen yang akunnya mendekati batas kepada satu agen baru di akun lain, melalui file handoff yang diperiksa dan isinya tidak pernah masuk ke prompt, catatan, atau log; `--adopt` meminta satu-satunya agen idle dari rencana pending yang sudah disetujui dan dimulai untuk mengklaim lead-nya, atau meluncurkan satu agen baru melalui `ak pick` untuk rencana yatim. Keduanya dibatasi bersama revive, dan tidak ada pesan peer yang dapat meminta handoff, adopsi, atau peluncuran. Rilis v2.4.1 dan v2.4.2 tidak mengubah perilaku yang dikirimkan; keduanya memindahkan tooling repositori itu sendiri ke rilis paket dan reviewer dari gelombang ini.
 
 Rilis v2.4.3 mempertahankan protokol 2 dan setiap format pesan. Dorongan berbentuk prosa dari autopilot, yang dikirim ke agen yang mengakhiri gilirannya dengan bertanya dalam prosa, tidak lagi mengklaim persetujuan developer: dorongan itu menyatakan bahwa ia berasal dari autopilot, tidak menyetujui apa pun dan tidak menambah otoritas apa pun, serta meminta agen membiarkan tertunda, tercantum di akhir, apa pun yang melampaui tugas dan otoritas yang sudah dimilikinya. Percobaan ulang setelah batas penggunaan melanjutkan rencana dalam otoritas yang sudah tercatat dan menyatakan bahwa ia tidak menambah otoritas apa pun.
+
+Rilis v2.5.0 mempertahankan protokol 2 dan berjalan secara native di Windows, tanpa WSL: helper dan daemon autopilot bekerja dari Git Bash, atau dari PowerShell melalui `herdr-peers.cmd`. Daemon di sistem apa pun kini dapat membaca rencana di mesin Windows, dan satu judul tugas yang panjang tidak lagi menyembunyikan rencana seluruh mesin.
+
+Rilis v2.5.1 mempertahankan protokol 2. Ketika beberapa mesin menjalankan autopilot, masing-masing kini tidak menyentuh brain milik yang lain, sehingga setiap mesin yang menjalankan autopilot memerlukan versi ini. Jika Anda menjalankan lebih dari satu, bagi mesin-mesin di antara mereka dengan `--scope`.
+
+Rilis v2.6.0 mempertahankan protokol 2 dan setiap format pesan. Rilis ini menambahkan [permintaan gambar dan audio](#images-and-audio-from-a-peer), dan `debate panel` kini menghitung model lokal sebagai penyedianya sendiri, sehingga campuran yang dilaporkannya adalah campuran yang sebenarnya.
 
 ## Catatan
 

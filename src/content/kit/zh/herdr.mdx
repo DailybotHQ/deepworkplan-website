@@ -12,7 +12,7 @@ import HerdrLoop from '@/components/diagrams/kit/HerdrLoop.astro';
 
 [Herdr](https://herdr.dev) 把编码代理放进窗格中，既可在你的机器上，也可在它通过 SSH 连接到的机器上。这个附加组件让 Deep Work Plan 把这些代理当作**对等方**来使用：计划可以把一项有边界的任务交给另一个窗格中的代理，接收恰好一条获授权的回复，并保留这次交互的记录。
 
-它是 **DWP v8**（pack `v8.1.8`）的一个可选附加组件。没有它，方法论的运作方式完全相同：附加组件缺失或被禁用时，每项任务都在当前会话中运行，与以往完全一样。
+它是 **DWP v8**（pack `v8.2.0`）的一个可选附加组件。没有它，方法论的运作方式完全相同：附加组件缺失或被禁用时，每项任务都在当前会话中运行，与以往完全一样。
 
 Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loop engineering 和可测量的效率。插件与集成可以扩展 harness 和循环；方法论本身即可独立运作。
 
@@ -20,11 +20,11 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 
 ## 它集成了什么
 
-该附加组件是一个轻量的集成层。实际工作由 **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** 完成，它是一个独立的 MIT 技能，固定在 **`v2.4.3`**，脱离 Deep Work Plan 也能使用。它定义了 Herdr 本身留白的部分：谁可以回答，答复如何跨机器返回，两个代理如何避免无休止地互相回答，以及“我提问、它回答”的记录存放在哪里。
+该附加组件是一个轻量的集成层。实际工作由 **[herdr-peers](https://github.com/DailybotHQ/herdr-peers)** 完成，它是一个独立的 MIT 技能，固定在 **`v2.6.0`**，脱离 Deep Work Plan 也能使用。它定义了 Herdr 本身留白的部分：谁可以回答，答复如何跨机器返回，两个代理如何避免无休止地互相回答，以及“我提问、它回答”的记录存放在哪里。
 
 | 项目 | 值 |
 |---|---|
-| 产品 | `DailybotHQ/herdr-peers`，标签 `v2.4.3`，协议 2 |
+| 产品 | `DailybotHQ/herdr-peers`，标签 `v2.6.0`，协议 2 |
 | 注册表键 | `.dwp/config.json` 中的 `herdr` |
 | 传输方式 | 交互式：Herdr 窗格中的一个对等方 |
 | 提供 | `subagents`、`cancel_children` |
@@ -37,11 +37,11 @@ Deep Work Plan 有四大支柱：规范先行、代码仓库就是 harness、Loo
 安装 herdr-peers 及其所依赖的 Herdr 官方技能。凡是其代理需要作答的机器，也都需要安装该技能。
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.4.3 --skill herdr-peers -g -y
+npx --yes skills add https://github.com/DailybotHQ/herdr-peers/tree/v2.6.0 --skill herdr-peers -g -y
 npx --yes skills add https://github.com/herdrdev/herdr/tree/v0.9.5 --skill herdr -g -y
 ```
 
-要求：Herdr 0.9.1 或更新版本、`bash`，以及 `python3` 3.9 或更新版本（仅使用标准库）。接入流程会提供该附加组件，并把你的回答记录在附加组件注册表中；未经同意，它绝不会被启用。
+要求：Herdr 0.9.1 或更新版本、`bash`，以及 `python3` 3.9 或更新版本（仅使用标准库）。支持 Linux、macOS 和 Windows；在 Windows 上，请使用 Git Bash，或在 PowerShell 中使用 `herdr-peers.cmd`。接入流程会提供该附加组件，并把你的回答记录在附加组件注册表中；未经同意，它绝不会被启用。
 
 ## 它为计划添加了什么
 
@@ -64,7 +64,7 @@ herdr-peers 不对发送方进行身份验证：戳记中的 `from=` 字段只�
 
 ## 容器与主机
 
-借助基于 devcontainer-kit `v1.5.3` 的 [devcontainer](/kit/devcontainer) 附加组件，每个 dck 容器都自带 herdr-peers，并在 `dck up` 时加入网格：其中的代理可以向主机上、其他容器中以及主机的其他 loopback 容器中的代理提问，并收到回复。`dck setup` 会在主机上安装经过校验的 herdr-peers，因此主机上的代理也能回复。主机监听器以及允许其他容器接入的额外密钥由你在工具包的主机配置文件中决定；本附加组件从不设置它们。自 herdr-peers (`v0.2.3`) 起，每台机器都保留自己的状态（`$XDG_STATE_HOME/herdr-peers/<server>/`），因此主机与容器共享的检出不再混淆彼此的记录；自 devcontainer-kit (`v0.3.3`) 起，容器会自行导出 `HERDR_PEERS_SELF`，因此容器内的 Codex 代理无需手动步骤即可访问其他机器。
+借助基于 devcontainer-kit `v1.6.0` 的 [devcontainer](/kit/devcontainer) 附加组件，每个 dck 容器都自带 herdr-peers，并在 `dck up` 时加入网格：其中的代理可以向主机上、其他容器中以及主机的其他 loopback 容器中的代理提问，并收到回复。`dck setup` 会在主机上安装经过校验的 herdr-peers，因此主机上的代理也能回复。主机监听器以及允许其他容器接入的额外密钥由你在工具包的主机配置文件中决定；本附加组件从不设置它们。自 herdr-peers (`v0.2.3`) 起，每台机器都保留自己的状态（`$XDG_STATE_HOME/herdr-peers/<server>/`），因此主机与容器共享的检出不再混淆彼此的记录；自 devcontainer-kit (`v0.3.3`) 起，容器会自行导出 `HERDR_PEERS_SELF`，因此容器内的 Codex 代理无需手动步骤即可访问其他机器。
 
 ## Herdr 还是 agentkit
 
@@ -77,7 +77,7 @@ herdr-peers 不对发送方进行身份验证：戳记中的 `from=` 字段只�
 
 如果主导者要同时运行多条通道——位于主机、容器和其他机器上的窗格，各自使用自己的账户——`herdr-peers lanes` 会列出每条通道及其状态，`herdr-peers status <pane>` 会对受阻通道所停留的界面进行分类，而每条委派记录都会写明承担该工作的账户和厂商。参见[运行多个代理](/methodology/06-orchestration)。
 
-**Codex 通道要指明自己的窗格。** Codex 通过同一账户所有会话共享的后台服务器运行通道的命令，因此它继承的窗格 id 可能属于另一个通道。Codex 通道在每个 herdr-peers 命令（`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`）上用 `--pane <pane>` 传入主导者任务说明中给出的自身窗格。
+**每条通道都要指明自己的窗格。** 按照集群自主规则（Guide §17.2），每条通道在每个 herdr-peers 命令（`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`）上都用 `--pane <pane>` 传入自己的窗格，以避免消息归属错误和扇出名额被占满。Codex 通道尤其必须严格遵守，因为它的后台服务器由多个会话共享。
 
 ## 通知与主导权
 
@@ -90,6 +90,20 @@ herdr-peers (`v0.3.2`) 加入了让代理集群在主导者离开后仍能延续
 - **`usage_limit` 界面。** `status` 和 `lanes` 会把 CLI 的用量限额消息识别为界面类别 `usage_limit`，其下一步是交接。绝不对它发送按键。`lanes --json` 会加上计划、其主导者、epoch 以及每条通道最近一次报告的容量。
 
 通道之间也可以互相询问信息并进行协调——一个接口、一个参数名、一个分支状态——但只有主导者分配工作。深度为一和扇出上限依然有效。在 `v0.2.x` 中没有通知，也没有主导者记录：通道从任务说明中获得主导者地址并向其询问，主导者变更由开发者转达。
+
+<a id="images-and-audio-from-a-peer" class="scroll-mt-24"></a>
+
+## 由对等方提供图片与音频
+
+自 herdr-peers 2.6.0 起，一个代理可以向另一个代理请求图片或音频文件。目前能够制作它们的对等方，是以 ChatGPT 账户登录的 Codex 代理；音频还需要 Codex 的 Sound 插件。这种请求是一次普通的 ask，只有一条回复。
+
+- **文件经由磁盘传递，绝不放在消息里。** ask 用绝对路径指明每个输出文件，对等方只写入这些文件。除非 ask 明确说明，否则它绝不覆盖已有文件。
+- **回复是一行 JSON。** 它给出 `complete`、`partial`、`blocked` 或 `failed`，并列出每个文件的格式、大小和 SHA-256。提问方在使用文件之前会先检查它们。
+- **如实说不。** 无法生成媒体的对等方会回答 `blocked`。它绝不会用手绘的 SVG 或合成的提示音来顶替。
+- **另一台机器。** 路径不等于传输：ask 会说明文件如何送回，可以经由共享目录、SSH 复制，或对等方本来就有权推送的分支。
+- **仍由你决定的事。** 创建或克隆声音、使用真实人物的形象、安装插件、登录、购买额度，以及发布结果。
+
+它不依赖 [Agentkit](/kit/agentkit)。使用 coding-agents-kit 1.8.0 或更高版本时，`ak media check` 会显示你的哪些账户能够生成，而 `ak image` 或 `ak audio` 无需任何对等方参与即可制作文件。生成会消耗制作该文件的账户的额度，而且没有代理能判断一段音频听起来如何：请自己听一遍。音频请优先使用 `ak audio`：向已打开的 Codex 窗格请求音频片段尚未经过实测，而且这样的窗格往往无法保存它。
 
 ## 辩论
 
@@ -145,6 +159,12 @@ v2.3.0 版保持协议 2。`herdr-peers autopilot start … --resume` 把人类�
 v2.4.0 版保持协议 2；每个新字段都是增量添加的。使用 coding-agents-kit 1.6.0 或更高版本时（其 `ak ps --json` 返回 `sessions-v1`），每个通过 `ak` 启动的 agent 都会在地图上带上其账户：`herdr-peers fleet` 会打印它，`fleet ui` 则显示剩余用量占比，标出 low 和 critical 读数，并把新出现的 critical 读数列在 Attention 之下。配置名称绝不会离开其所在的机器；没有该 kit 时，账户是未知，而不是不限量。`herdr-peers plans --json` 新增一个 `pending` 列表，列出最近 14 天内有过改动、但没有任何 lead 记录指名的未完成或受阻的计划，`fleet` 和 `fleet ui` 会显示它们；该扫描只读且有界。两个新的启动选项扩展了循环，每一个都代表人类的授权：`--handoff` 把账户接近限额的 agent 的工作，移交给另一个账户上的一个新 agent，交接经由一个经过检查的交接文件完成，其内容绝不会进入任何提示、记录或日志；`--adopt` 请一个已批准、已开始的 pending 计划中唯一的空闲 agent 认领其 lead，或者为孤立的计划通过 `ak pick` 启动一个新 agent。两者与 revive 共用同一上限，任何对等方消息都不能请求交接、认领或启动。v2.4.1 和 v2.4.2 版未改变任何已发布的行为；它们把仓库自身的工具升级到本轮发布的技能包和审查器版本。
 
 v2.4.3 版保持协议 2 及所有消息格式不变。autopilot 发给以散文提问结束其回合的 agent 的散文提醒，不再声称已获得开发者的批准：它说明自己来自 autopilot，不批准任何事项，也不增加任何权限，并要求 agent 将超出任务及其已有权限的一切事项保留为待定，并在末尾列出。达到用量上限后的重试在已记录的权限范围内继续执行计划，并说明不增加任何权限。
+
+v2.5.0 版保持协议 2，并可在 Windows 上原生运行，无需 WSL：辅助程序和 autopilot 守护进程可在 Git Bash 中运行，也可在 PowerShell 中通过 `herdr-peers.cmd` 运行。任何系统上的 daemon 现在都能读取 Windows 机器上的计划，并且一个过长的任务标题不再会让整台机器的计划都无法显示。
+
+v2.5.1 版保持协议 2。当多台机器都运行 autopilot 时，每个 autopilot 现在都不会再去动其他 autopilot 的 brain，因此每台运行 autopilot 的机器都需要此版本。如果你运行不止一个，请用 `--scope` 在它们之间划分机器。
+
+v2.6.0 版保持协议 2 及所有消息格式不变。它新增了[图片与音频请求](#images-and-audio-from-a-peer)，并且 `debate panel` 现在把本地模型计为独立的提供商，因此它报告的组合就是真实的组合。
 
 ## 备注
 
