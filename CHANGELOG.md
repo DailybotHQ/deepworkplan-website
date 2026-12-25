@@ -9,6 +9,16 @@ existing GitHub release notes.
 
 ## [Unreleased]
 
+## [5.0.105] - 2026-12-25
+
+### Changed
+
+- fix: say when a follow-up turn is possible and refresh the 8.2.0 verification dates
+- chore: pin pack v8.2.0, agentkit v1.8.0, herdr-peers v2.6.0, devcontainer-kit v1.6.0 and Vim v2.0.1
+- docs: document images and audio with agentkit v1.8.0 and herdr-peers v2.6.0, and devcontainer-kit v1.6.0
+- feat: support DeepWorkPlan Vim v2.0.1, the new editor without plugins
+- chore: vendor pack v8.2.0 and herdr-peers v2.6.0
+
 ## [5.0.104] - 2026-12-17
 
 ### Changed
@@ -1782,7 +1792,8 @@ This release brings the site fully up to date with the v7 generation of Deep Wor
 - content(aeo): sync .md endpoints with the living-kit narrative (Task 6 follow-up)
 - docs,content: narrate the author sub-skill, maintenance addon, and DWP dogfooding
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.104...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-website/compare/v5.0.105...HEAD
+[5.0.105]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.105
 [5.0.104]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.104
 [5.0.103]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.103
 [5.0.102]: https://github.com/DailybotHQ/deepworkplan-website/releases/tag/v5.0.102
