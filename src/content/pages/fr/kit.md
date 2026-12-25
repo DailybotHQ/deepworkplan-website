@@ -12,7 +12,7 @@ Le kit est tout ce dont vous avez besoin pour exécuter la méthodologie en prat
 `DailybotHQ/deepworkplan-skill` :
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 Le pack 8.x actuel crée les nouveaux plans avec le contrat v8 (`plan-contract/v8`) par défaut. Les plans v7, v6 et v5 conservent leur génération enregistrée ; la migration ne se fait que par une migration `refine` explicite.
@@ -59,7 +59,7 @@ Des capacités que le flux onboard superpose à un dépôt. Sept sont facultativ
 - **Système de conception** — un `DESIGN.md` à périmètre d'interface (à `docs/DESIGN.md`, référencé depuis `AGENTS.md`) raisonné à partir de la véritable source de conception du dépôt, avec des profils pour l'UI visuelle, la sortie CLI stylée et la messagerie conversationnelle, afin que les agents génèrent une sortie d'interface fidèle à la marque ; lorsqu'un système de conception est détecté, l'offre est obligatoire mais l'installation est conditionnée à une acceptation — le profil visuel est fortement recommandé lorsqu'il est détecté, et les profils CLI et conversationnel sont recommandés lorsqu'ils sont détectés et toujours soumis à une question.
 - **AI Diff Reviewer** — la revue locale requise : l’onboarding installe [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 + `.review/extension.md`, et la passe de sécurité de chaque Final Review l’exécute ; le Flow B optionnel ajoute un point de contrôle de fusion de PR en CI partageant la même extension, proposé explicitement et jamais installé sans demande.
 - **[Herdr](/fr/kit/herdr)** — délégation interactive : un plan confie une tâche bornée à un agent de code dans un autre panneau Herdr et enregistre son unique réponse autorisée.
-- **[DeepWorkPlan Vim](/fr/kit/vim)** — l’éditeur de terminal pour Deep Work Plan, avec un index des commandes, un navigateur de plans en lecture seule et une visionneuse Markdown.
+- **[DeepWorkPlan Vim](/fr/kit/vim)** — l’éditeur de terminal pour examiner ce que les agents de programmation ont changé : explorateur de fichiers, recherche et diff git côte à côte.
 - **[Agentkit](/fr/kit/agentkit)** — une seule commande `ak` pour chaque agent de code en terminal, et la délégation en mode headless des tâches de plan bornées.
 
 ### Écosystème
@@ -67,12 +67,12 @@ Des capacités que le flux onboard superpose à un dépôt. Sept sont facultativ
 **La méthodologie fonctionne seule. Les addons l’amplifient.** Chaque addon est un intégrateur léger au sein de la skill Deep Work Plan, épinglé par tag à un produit doté de son propre dépôt, de sa propre version et de sa propre version d’interface. Chaque produit fonctionne sans Deep Work Plan, et aucun addon n’est requis.
 
 - **Skill Deep Work Plan** — Créer, exécuter, vérifier, reprendre et affiner des plans. Ne nécessite aucun addon.
-- **[herdr](/fr/kit/herdr)** — Des pairs dans des panneaux Herdr, sur n’importe quelle machine : délégation interactive avec une seule réponse autorisée. Épinglé à `herdr-peers@v2.4.3`.
-- **[agentkit](/fr/kit/agentkit)** — Une seule commande ak pour chaque agent de code en terminal : autonomie par défaut avec possibilité de retrait, et délégation sans interface dans un worktree. Épinglé à `coding-agents-kit@v1.7.1`.
-- **[devcontainer](/fr/kit/devcontainer)** — Le conteneur de développement propre à chaque dépôt, issu d’un seul modèle : agents via ak, Herdr dans les deux sens, clés SSH uniquement sur activation explicite. Épinglé à `devcontainer-kit@v1.5.3`.
-- **[vim](/fr/kit/vim)** — L’éditeur de terminal, avec un navigateur de plans en lecture seule et une visionneuse Markdown. Épinglé à `deepworkplan-vim@v1.1.4`.
+- **[herdr](/fr/kit/herdr)** — Des pairs dans des panneaux Herdr, sur n’importe quelle machine : délégation interactive avec une seule réponse autorisée. Épinglé à `herdr-peers@v2.6.0`.
+- **[agentkit](/fr/kit/agentkit)** — Une seule commande ak pour chaque agent de code en terminal : autonomie par défaut avec possibilité de retrait, et délégation sans interface dans un worktree. Épinglé à `coding-agents-kit@v1.8.0`.
+- **[devcontainer](/fr/kit/devcontainer)** — Le conteneur de développement propre à chaque dépôt, issu d’un seul modèle : agents via ak, Herdr dans les deux sens, clés SSH uniquement sur activation explicite. Épinglé à `devcontainer-kit@v1.6.0`.
+- **[vim](/fr/kit/vim)** — L’éditeur de terminal pour examiner ce que les agents ont changé : explorateur, recherche et diff côte à côte. Épinglé à `deepworkplan-vim@v2.0.1`.
 
-Le registre des addons et les descripteurs sont livrés dans Deep Work Plan v8 : `v8.1.8`
+Le registre des addons et les descripteurs sont livrés dans Deep Work Plan v8 : `v8.2.0`
 
 ### Exemples
 

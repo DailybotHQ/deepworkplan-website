@@ -69,7 +69,7 @@ Lanes und Lead kommunizieren über [herdr-peers](/de/kit/herdr): Ein **ask** tr�
 - **Ein Nachweis, wer was getan hat.** Jeder Delegationsnachweis nennt das Konto und den Anbieter der Lane, sodass der übergeordnete Plan zeigt, welches Konto welche Arbeit getragen hat.
 - **Codex-Lanes nennen ihr Pane.** Codex führt die Befehle einer Lane über einen Hintergrundserver aus, den sich alle Sitzungen dieses Kontos teilen; die geerbte Pane-ID kann also zu einer anderen Lane gehören. Eine Codex-Lane übergibt ihr eigenes Pane aus dem Auftrag des Leads mit `--pane <pane>` bei jedem herdr-peers-Befehl (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
 
-Der Lead kann das gesamte Orchester auf einen Blick sehen: `herdr-peers lanes` listet jede Lane mit ihrem Zustand auf, und [DeepWorkPlan Vim](/de/kit/vim) zeigt die Lanes eines Orchestrator-Plans neben dem Plan selbst (`:DwpLanes`).
+Der Lead kann das gesamte Orchester auf einen Blick sehen: `herdr-peers lanes` listet jede Lane mit ihrem Zustand auf.
 
 ## Ein Branch, ein Release pro Repository
 

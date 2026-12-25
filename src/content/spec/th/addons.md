@@ -31,7 +31,7 @@ section: Addons
 
 ### Devcontainer (addon แรก)
 
-ตัวผสานรวมแบบบางของ [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) (`dck` ตรึงไว้ที่ `v1.5.3` อินเทอร์เฟซ `2`): เทมเพลต Dev Containers ที่ `dck init` เรนเดอร์ลงในรีโพเป็นคอนเทนเนอร์ของรีโพเอง พร้อม skill `dck-dockerfile`
+ตัวผสานรวมแบบบางของ [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) (`dck` ตรึงไว้ที่ `v1.6.0` อินเทอร์เฟซ `2`): เทมเพลต Dev Containers ที่ `dck init` เรนเดอร์ลงในรีโพเป็นคอนเทนเนอร์ของรีโพเอง พร้อม skill `dck-dockerfile`
 
 - **หน้า kit:** [Devcontainer](/kit/devcontainer)
 - **สิ่งที่เพิ่ม:** `docker/local/<service>/Dockerfile` จากอิมเมจทางการของรันไทม์ที่ตรึงด้วย digest (`python-3.13` `node-24` หรือ `debian` ไม่มีอิมเมจพื้นฐานที่ใช้ร่วมกัน) `dev.sh` ที่ทำงานบนตัวเรียกใช้ `dck` (`up`, `shell`, `rebuild`, `doctor`) เอเจนต์เขียนโค้ดเป็นเลเยอร์แบบ opt-in พอร์ตเฉพาะ loopback git ผ่าน SSH โดยใช้ agent ของโฮสต์โดยไม่มีคีย์อยู่ภายใน เว้นแต่นักพัฒนาจะเลือกเปิดใช้ `[ssh] copy_keys` ในโปรไฟล์โฮสต์ของตน และเครื่อง Herdr ต่อคอนเทนเนอร์พร้อมเลย์เอาต์มาตรฐาน
@@ -82,7 +82,7 @@ section: Addons
 
 ### Herdr (addon ที่หก)
 
-ตัวผสานรวมแบบบางของ [herdr-peers](https://github.com/DailybotHQ/herdr-peers) (ปักหมุดที่ `v2.4.3`, protocol `2`) ซึ่งเป็นช่องทางการมอบหมายงานแบบ **โต้ตอบ** ของแผน v7
+ตัวผสานรวมแบบบางของ [herdr-peers](https://github.com/DailybotHQ/herdr-peers) (ปักหมุดที่ `v2.6.0`, protocol `2`) ซึ่งเป็นช่องทางการมอบหมายงานแบบ **โต้ตอบ** ของแผน v7
 
 - **หน้า kit:** [Herdr](/kit/herdr)
 - **สิ่งที่เพิ่ม:** แผนสามารถส่งงานที่มีขอบเขตให้ coding agent ใน pane อื่นของ [Herdr](https://herdr.dev) บนเครื่องเดียวกันหรือเครื่องที่ Herdr เข้าถึงผ่าน SSH และบันทึกการตอบกลับที่ได้รับอนุญาตเพียงครั้งเดียวลงใน journal
@@ -93,16 +93,16 @@ section: Addons
 
 ### DeepWorkPlan Vim (addon ที่เจ็ด)
 
-ตัวผสานรวมแบบบางของ [DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim) (ปักหมุดที่ `v1.1.4`, interface `1`) ตัวแก้ไขบนเทอร์มินัลสำหรับ Deep Work Plan (Neovim 0.12+)
+ตัวผสานรวมแบบบางของ [DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim) (ปักหมุดที่ `v2.0.1`, interface `2`) ตัวแก้ไขบนเทอร์มินัลสำหรับตรวจทานสิ่งที่ agent เขียนโค้ดเปลี่ยนแปลง (Neovim 0.12+)
 
 - **หน้า kit:** [DeepWorkPlan Vim](/kit/vim)
-- **สิ่งที่เพิ่ม:** พื้นผิวตัวแก้ไขระดับเครื่องแบบเลือกได้สำหรับ agent และมนุษย์ — ดัชนีคำสั่งที่สร้างขึ้น ตัวเรียกดูแผนแบบอ่านอย่างเดียว และตัวแสดง Markdown ทุกข้อกล่าวอ้างอ่านจากพื้นผิวที่เครื่องอ่านได้ซึ่งปักหมุดไว้ของผลิตภัณฑ์
-- **พฤติกรรม:** การกำหนดค่า Neovim ที่มีอยู่จะไม่ถูกเขียนทับหากไม่ได้รับความยินยอมอย่างชัดเจน การตรวจหาเป็นแบบอ่านอย่างเดียว
+- **สิ่งที่เพิ่ม:** พื้นผิวตัวแก้ไขระดับเครื่องแบบเลือกได้สำหรับ agent และมนุษย์ — ตัวสำรวจไฟล์ ตัวค้นหา การตรวจทาน git แบบเคียงข้างกัน และดัชนีคำสั่งที่ค้นหาได้ ทุกข้อกล่าวอ้างอ่านจากพื้นผิวที่เครื่องอ่านได้ซึ่งปักหมุดไว้ของผลิตภัณฑ์
+- **พฤติกรรม:** การกำหนดค่า Neovim อื่นจะไม่ถูกเขียนทับหากไม่ได้รับความยินยอมอย่างชัดเจน และเอเจนต์จะอัปเดตเวอร์ชัน 1 ของตัวแก้ไขนี้หลังได้รับคำยินยอมอย่างชัดเจนเท่านั้น การตรวจหาเป็นแบบอ่านอย่างเดียว
 - **เมื่อเสนอ:** เลือกเข้าร่วมอย่างชัดเจนระหว่าง Phase 7b เป็นเพียงข้อมูลเมื่อไม่มี Neovim 0.12+
 
 ### Agentkit (addon ที่แปด)
 
-ตัวผสานรวมแบบบางของ [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) (`ak`, ปักหมุดที่ `v1.7.1`, interface `1`) ซึ่งเป็นช่องทางการมอบหมายงานแบบ **headless** ของแผน v7
+ตัวผสานรวมแบบบางของ [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) (`ak`, ปักหมุดที่ `v1.8.0`, interface `1`) ซึ่งเป็นช่องทางการมอบหมายงานแบบ **headless** ของแผน v7
 
 - **หน้า kit:** [Agentkit](/kit/agentkit)
 - **สิ่งที่เพิ่ม:** พื้นผิวคำสั่ง `ak` เดียวครอบ coding agent บนเทอร์มินัล ใช้รันงานในแผนที่มีขอบเขตแบบ headless โดยมอบความสามารถ `subagents`, `cancel_children` และ `model_routing` เฉพาะในขณะรันเมื่อเปิดใช้ ตรวจพบ และ interface เข้ากันได้เท่านั้น

@@ -174,7 +174,7 @@ export const SITE_SECTIONS: {
     name: 'DeepWorkPlan Vim',
     path: '/kit/vim',
     description:
-      'Optional addon for DWP v8: the terminal editor for Deep Work Plan, with a plan browser and a consent-first installer.',
+      'Optional addon for DWP v8: a terminal editor to review what coding agents changed, with a side-by-side git diff and a consent-first installer.',
   },
   {
     name: 'Examples',

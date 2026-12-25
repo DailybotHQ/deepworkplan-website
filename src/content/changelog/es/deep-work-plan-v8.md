@@ -34,6 +34,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "Lanzamiento del skill v8.1.8"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
+  - label: "Lanzamiento del skill v8.2.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.2.0"
   - label: "LOOP_ENGINEERING.md (normativo, v8)"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "Loop engineering en el lector de especificaciones"
@@ -105,6 +107,16 @@ La versión 8.1.1 es un parche que nace de una auditoría independiente de las s
 
 La versión 8.1.6 cierra huecos de verificación. `ledger.py gate` registra evidencia observada solo para la comprobación que el `gate_intent` de la tarea declara para el criterio, comparada como palabras de shell; cualquier otro comando se rechaza y no se registra nada, y la conformidad falla ante un diario que ya contenga una ejecución así. Un plan v8 nunca se informa como terminado mientras su Final Review siga pendiente: el `done` del paso de siguiente acción lleva el campo aditivo `final_review` (`owed` o `recorded`), y mientras la revisión siga pendiente `loop.sh` ejecuta el agente una vez con un prompt de Final Review y sale con 7 en lugar de informar el plan como completo. Un consumidor que valide esta salida con una copia anterior del esquema `dwp-next-action/v1` debe actualizar esa copia. `materialize` de un contrato v8 exige `analysis_results/HUMAN_NOTE.md`, la petición literal, y la revisión guiada queda definida antes de la materialización. Las afirmaciones de portabilidad indican su nivel de evidencia por agente, y la automatización de lanzamientos instala con la CLI de skills 1.11.0, que rechaza `--force`. La versión 8.1.7 pasa los descriptores de addons a coding-agents-kit v1.7.0, devcontainer-kit v1.5.2 y Dailybot v3.25.7. La versión 8.1.8 solo cambia los pines de los descriptores: herdr-peers v2.4.3, AI Diff Reviewer v3.4.5, coding-agents-kit v1.7.1 y devcontainer-kit v1.5.3.
 
+## Versión 8.2.0: imágenes y audio, y un editor nuevo
+
+La versión 8.2.0 da soporte a las nuevas versiones de cuatro productos de los addons; no cambia ningún contrato ni esquema. Los descriptores fijan coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 y devcontainer-kit v1.6.0.
+
+- **Imágenes y audio en un plan.** Una tarea que nombra los archivos que debe producir puede hacer que una cuenta de Codex los genere con `ak image` o `ak audio`, o pedírselos a un agente par a través de Herdr. Necesita la concesión `agent_delegation` del plan y una cuenta de Codex con la sesión iniciada con ChatGPT; el audio también necesita el plugin Sound. El kit comprueba que un archivo está completo, no que se vea o suene bien.
+- **Turnos de seguimiento.** Con `ak run --resume`, un líder puede enviar una corrección a un delegado sin interfaz que ya terminó.
+- **DeepWorkPlan Vim 2** es un editor nuevo para revisar lo que cambiaron los agentes, con licencia MIT y sin plugins. No tiene navegador de planes, vista de carriles ni vista previa de Markdown, así que un agente actualiza una instalación de la versión 1 solo tras un sí explícito.
+- **Windows.** El helper de herdr-peers y su autopilot funcionan allí de forma nativa.
+- **Un aviso más claro.** Un producto `vim` o `devcontainer` instalado cuya interfaz no es compatible con el pack ahora muestra su aviso; antes no decía nada.
+
 La última versión de v7 fue la **7.12.2**.
 
-Versión del skill instalada: **8.1.8**.
+Versión del skill instalada: **8.2.0**.

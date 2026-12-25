@@ -31,7 +31,7 @@ section: Addons
 
 ### Devcontainer（第一个附加组件）
 
-[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)（`dck`，固定为 `v1.5.3`，接口 `2`）的轻量集成器：一个由 `dck init` 渲染到仓库中、作为仓库自有容器的 Dev Containers 模板，外加 `dck-dockerfile` 技能。
+[devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit)（`dck`，固定为 `v1.6.0`，接口 `2`）的轻量集成器：一个由 `dck init` 渲染到仓库中、作为仓库自有容器的 Dev Containers 模板，外加 `dck-dockerfile` 技能。
 
 - **套件页：** [Devcontainer](/kit/devcontainer)
 - **新增内容：** 基于按 digest 固定的运行时官方镜像生成的 `docker/local/<service>/Dockerfile`（`python-3.13`、`node-24` 或 `debian`，无共享基础镜像）、构建在 `dck` 启动器（`up`、`shell`、`rebuild`、`doctor`）之上的 `dev.sh`、作为可选启用层的编码代理、仅限回环地址的端口、经由宿主机 agent 通过 SSH 使用的 git（容器内不放任何密钥，除非开发者在其主机配置文件中通过 `[ssh] copy_keys` 选择启用），以及每个容器采用标准布局的 Herdr 机器
@@ -82,7 +82,7 @@ section: Addons
 
 ### Herdr（第六个附加组件）
 
-[herdr-peers](https://github.com/DailybotHQ/herdr-peers)（固定为 `v2.4.3`，协议 `2`）的轻量集成器，是 v7 计划的**交互式**委托传输。
+[herdr-peers](https://github.com/DailybotHQ/herdr-peers)（固定为 `v2.6.0`，协议 `2`）的轻量集成器，是 v7 计划的**交互式**委托传输。
 
 - **套件页：** [Herdr](/kit/herdr)
 - **新增内容：** 计划可以把一项有界任务交给另一个 [Herdr](https://herdr.dev) 窗格中的编码代理——位于同一台机器，或 Herdr 通过 SSH 可达的机器——并在日志中记录其唯一一次获授权的回复
@@ -93,16 +93,16 @@ section: Addons
 
 ### DeepWorkPlan Vim（第七个附加组件）
 
-[DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim)（固定为 `v1.1.4`，接口 `1`）的轻量集成器，是 Deep Work Plan 的终端编辑器（Neovim 0.12+）。
+[DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim)（固定为 `v2.0.1`，接口 `2`）的轻量集成器，是用于审阅编程代理更改了什么的终端编辑器（Neovim 0.12+）。
 
 - **套件页：** [DeepWorkPlan Vim](/kit/vim)
-- **新增内容：** 一个可选的、机器级的编辑器层面，供代理与人类使用——生成的命令索引、只读计划浏览器和 Markdown 查看器；每一项说明都读取自该产品固定版本的机器可读层面
-- **行为：** 未经明确同意，绝不覆盖现有的 Neovim 配置；检测是只读的
+- **新增内容：** 一个可选的、机器级的编辑器层面，供代理与人类使用——文件浏览器、查找器、并排 git 审阅和可搜索的命令索引；每一项说明都读取自该产品固定版本的机器可读层面
+- **行为：** 未经明确同意，绝不覆盖其他 Neovim 配置，代理也只有在得到明确同意后才会更新此编辑器的版本 1；检测是只读的
 - **何时提供：** 第 7b 阶段中明确的可选项；缺少 Neovim 0.12+ 时仅作提示
 
 ### Agentkit（第八个附加组件）
 
-[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)（`ak`，固定为 `v1.7.1`，接口 `1`）的轻量集成器，是 v7 计划的**无头**委托传输。
+[coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit)（`ak`，固定为 `v1.8.0`，接口 `1`）的轻量集成器，是 v7 计划的**无头**委托传输。
 
 - **套件页：** [Agentkit](/kit/agentkit)
 - **新增内容：** 一个覆盖各终端编码代理的 `ak` 命令层面，用于以无头方式运行有界的计划任务；仅在运行时、且已启用、已检测到并处于兼容接口时，才提供 `subagents`、`cancel_children` 与 `model_routing` 能力

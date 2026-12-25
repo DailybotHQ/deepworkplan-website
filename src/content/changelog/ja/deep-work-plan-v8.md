@@ -34,6 +34,8 @@ sourceLinks:
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.7"
   - label: "Skill リリース v8.1.8"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.1.8"
+  - label: "Skill リリース v8.2.0"
+    url: "https://github.com/DailybotHQ/deepworkplan-skill/releases/tag/v8.2.0"
   - label: "LOOP_ENGINEERING.md（v8 規範）"
     url: "https://github.com/DailybotHQ/deepworkplan-skill/blob/v8.0.0/skills/deepworkplan/spec/LOOP_ENGINEERING.md"
   - label: "仕様リーダーの Loop engineering"
@@ -105,6 +107,16 @@ Deep Work Plan v8 は、spec-first 開発、エージェント harness として
 
 リリース 8.1.6 は検証の抜け穴を解消します。`ledger.py gate` は、タスクの `gate_intent` がその基準に対して宣言したチェックについてのみ、観測された証拠を記録します（シェルの単語単位で比較）。それ以外のコマンドは拒否され、何も記録されません。そうした実行をすでに含むジャーナルは適合性チェックで不合格になります。v8 の計画は、Final Review が未了のあいだ完了と報告されることはありません。next-action ステップの `done` は追加フィールド `final_review`（`owed` または `recorded`）を持ち、レビューが未了のあいだ、`loop.sh` は計画を完了と報告する代わりに Final Review のプロンプトでエージェントを一度実行し、終了コード 7 で終了します。この出力を `dwp-next-action/v1` スキーマの以前のコピーで検証する利用側は、そのコピーを更新する必要があります。v8 コントラクトの `materialize` には、依頼をそのまま記録した `analysis_results/HUMAN_NOTE.md` が必要になり、ガイド付きレビューは materialize の前に定義されます。移植性の主張はエージェントごとに証拠レベルを明示し、リリース自動化は `--force` を拒否する skills CLI 1.11.0 でインストールします。リリース 8.1.7 はアドオン記述子を coding-agents-kit v1.7.0、devcontainer-kit v1.5.2、Dailybot v3.25.7 に移します。リリース 8.1.8 が変更するのは記述子のピンだけです：herdr-peers v2.4.3、AI Diff Reviewer v3.4.5、coding-agents-kit v1.7.1、devcontainer-kit v1.5.3。
 
+## リリース 8.2.0：画像とオーディオ、そして新しいエディタ
+
+リリース 8.2.0 は、四つのアドオン製品の新しいリリースに対応します。コントラクトやスキーマの変更はありません。記述子は coding-agents-kit v1.8.0、herdr-peers v2.6.0、deepworkplan-vim v2.0.1、devcontainer-kit v1.6.0 に固定されています。
+
+- **計画の中の画像とオーディオ。** 作成するファイルを指定したタスクは、`ak image` や `ak audio` を使って Codex アカウントに生成させるか、Herdr を通じてピアエージェントに依頼できます。これには、計画の `agent_delegation` 付与と、ChatGPT でサインインした Codex アカウントが必要です。オーディオには Sound プラグインも必要です。キットが検査するのはファイルが完全であることであり、見た目や音が適切かどうかではありません。
+- **追加のターン。** リードは `ak run --resume` を使って、完了したヘッドレスの委任先に修正を送れます。
+- **DeepWorkPlan Vim 2** は、エージェントが変更した内容をレビューするための新しいエディタで、MIT ライセンスで提供され、プラグインはありません。計画ブラウザ、レーンビュー、Markdown プレビューがないため、エージェントがインストール済みのバージョン 1 をアップグレードするのは、明示的な同意を得た後だけです。
+- **Windows。** herdr-peers のヘルパーとその autopilot は、Windows でネイティブに動作します。
+- **より明確な警告。** インストール済みの `vim` または `devcontainer` 製品のインターフェースに pack が対応していない場合、その警告が表示されるようになりました。以前は何も表示されませんでした。
+
 v7 の最終リリースは **7.12.2** です。
 
-インストール済みスキルのリリースは **8.1.8** です。
+インストール済みスキルのリリースは **8.2.0** です。

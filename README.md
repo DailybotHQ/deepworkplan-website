@@ -52,11 +52,11 @@ Read and follow the instructions at https://deepworkplan.com/init.md to make thi
 To install the skill by hand, pinned to its release and verified first:
 
 ```bash
-git clone --branch v8.1.8 https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkplan-skill
-curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.1.8/SHA256SUMS
+git clone --branch v8.2.0 https://github.com/DailybotHQ/deepworkplan-skill.git && cd deepworkplan-skill
+curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-skill/releases/download/v8.2.0/SHA256SUMS
 shasum -a 256 SHA256SUMS   # compare with the digest in /init.md → Pinned releases
 ./setup.sh --verify        # non-zero exit means a file does not match — stop
-cd .. && npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+cd .. && npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 Then run `/deepworkplan-onboard` in your agent, and `/dwp-create <goal>` → `/dwp-execute` → `/dwp-verify` from there.
@@ -103,7 +103,7 @@ It also **dogfoods** the methodology: the Deep Work Plan skill is vendored under
 | [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) | Addon: agentkit | One command for every coding agent: accounts, quota, `ak pick`, headless runs |
 | [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) | Addon: devcontainer | A reproducible dev container per repository, wired to Herdr and the host's accounts |
 | [herdr-peers](https://github.com/DailybotHQ/herdr-peers) | Addon: Herdr | Ask an agent in another Herdr pane, on any machine, and get one authorized reply |
-| [deepworkplan-vim](https://github.com/DailybotHQ/deepworkplan-vim) | Addon: DeepWorkPlan Vim | The terminal editor for plans: plan browser, lanes view, Markdown viewer |
+| [deepworkplan-vim](https://github.com/DailybotHQ/deepworkplan-vim) | Addon: DeepWorkPlan Vim | The terminal editor to review what agents changed: explorer, finder, side-by-side git diff |
 | [ai-diff-reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) | Required local review | Reviews a change set locally and in CI; every Final Review runs it |
 | [agent-skill](https://github.com/DailybotHQ/agent-skill) | Addon: Dailybot | The Dailybot agent skill: progress reports, check-ins, chat and more |
 | [deepworkplan.com](https://deepworkplan.com) ([source](https://github.com/DailybotHQ/deepworkplan-website)) (this repository) | Site and hub | The methodology, specification, kit catalog and `/init.md`; coordinates the ecosystem |

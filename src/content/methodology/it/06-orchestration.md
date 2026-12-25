@@ -69,7 +69,7 @@ Le corsie e il lead comunicano tramite [herdr-peers](/it/kit/herdr): una **richi
 - **Una traccia di chi ha fatto cosa.** Ogni record di delega indica l’account e il fornitore della corsia, così il piano padre mostra quale account ha svolto quale lavoro.
 - **Le lane Codex indicano il proprio pannello.** Codex esegue i comandi di una lane da un server in background condiviso da tutte le sessioni di quell’account, quindi l’id di pannello ereditato può appartenere a un’altra lane. Una lane Codex passa il proprio pannello, indicato nel brief del lead, con `--pane <pane>` su ogni verbo di herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
 
-Il lead può vedere tutta l’orchestra in un colpo d’occhio: `herdr-peers lanes` elenca ogni corsia con il suo stato, e [DeepWorkPlan Vim](/it/kit/vim) mostra le corsie di un piano orchestratore accanto al piano stesso (`:DwpLanes`).
+Il lead può vedere tutta l’orchestra in un colpo d’occhio: `herdr-peers lanes` elenca ogni corsia con il suo stato.
 
 ## Un branch, un rilascio per repository
 

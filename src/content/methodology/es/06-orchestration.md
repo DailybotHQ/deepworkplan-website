@@ -69,7 +69,7 @@ Los carriles y el líder se comunican mediante [herdr-peers](/es/kit/herdr): una
 - **Un registro de quién hizo qué.** Cada registro de delegación nombra la cuenta y el proveedor del carril, de modo que el plan padre muestra qué cuenta llevó qué trabajo.
 - **Los lanes de Codex nombran su panel.** Codex ejecuta los comandos de un lane desde un servidor en segundo plano compartido por todas las sesiones de esa cuenta, así que el id de panel que hereda puede ser de otro lane. Un lane de Codex pasa su propio panel, tomado del encargo del líder, con `--pane <pane>` en cada verbo de herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
 
-El líder puede ver toda la orquesta a la vez: `herdr-peers lanes` enumera cada carril con su estado, y [DeepWorkPlan Vim](/es/kit/vim) muestra los carriles de un plan orquestador junto al propio plan (`:DwpLanes`).
+El líder puede ver toda la orquesta a la vez: `herdr-peers lanes` enumera cada carril con su estado.
 
 ## Una rama, una publicación por repositorio
 

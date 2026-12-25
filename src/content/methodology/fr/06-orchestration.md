@@ -69,7 +69,7 @@ Les couloirs et le coordinateur communiquent via [herdr-peers](/fr/kit/herdr) : 
 - **Une trace de qui a fait quoi.** Chaque enregistrement de délégation nomme le compte et le fournisseur du couloir, si bien que le plan parent montre quel compte a porté quel travail.
 - **Les lanes Codex nomment leur panneau.** Codex exécute les commandes d’une lane depuis un serveur d’arrière-plan partagé par toutes les sessions de ce compte : l’identifiant de panneau hérité peut donc appartenir à une autre lane. Une lane Codex passe son propre panneau, indiqué dans la consigne du lead, avec `--pane <pane>` sur chaque verbe de herdr-peers (`ask`, `reply`, `notify`, `check`, `wait`, `lanes`, `cancel`).
 
-Le coordinateur peut voir tout l’orchestre d’un coup d’œil : `herdr-peers lanes` liste chaque couloir avec son état, et [DeepWorkPlan Vim](/fr/kit/vim) affiche les couloirs d’un plan orchestrateur à côté du plan lui-même (`:DwpLanes`).
+Le coordinateur peut voir tout l’orchestre d’un coup d’œil : `herdr-peers lanes` liste chaque couloir avec son état.
 
 ## Une branche, une publication par dépôt
 

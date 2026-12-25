@@ -11,7 +11,7 @@ Deep Work Plan には4つの柱があります。仕様ファースト、リポ�
 キットは、この方法論を実際に実行するために必要なものすべてです。`DailybotHQ/deepworkplan-skill` からインストールします。
 
 ```bash
-npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.1.8 --skill deepworkplan -y
+npx --yes skills add https://github.com/DailybotHQ/deepworkplan-skill/tree/v8.2.0 --skill deepworkplan -y
 ```
 
 現在の 8.x パックは新しい計画を既定で v8 コントラクト（`plan-contract/v8`）で作成します。v7、v6、v5 の計画は記録された世代を維持し、移行は明示的な `refine` による移行でのみ行われます。
@@ -56,7 +56,7 @@ onboard フローがリポジトリに重ねる各機能です。七つはオプ
 - **Design system** — インターフェイスに限定された `DESIGN.md`（`docs/DESIGN.md` に置かれ、`AGENTS.md` から参照される）で、リポジトリの実際のデザインソースから推論され、ビジュアル UI、スタイルづけされた CLI 出力、会話のメッセージングのプロファイルを備え、エージェントがオンブランドのインターフェイス出力を生成できるようにします。デザインシステムが検出されたときは提供が必須ですが、インストールは受け入れによってゲートされます：ビジュアルのプロファイルは検出されたとき強く推奨され、CLI と会話のプロファイルは検出されたとき推奨され、必ず尋ねられます。
 - **AI Diff Reviewer** — 必須のローカルレビューです。オンボーディングが [AI Diff Reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) v3 と `.review/extension.md` をインストールし、すべての Final Review のセキュリティパスがこれを実行します。オプションの Flow B は同じ extension を共有する CI PR マージゲートを追加し、明示的に提案され、要求なしにインストールされることは決してありません。
 - **[Herdr](/ja/kit/herdr)** — 対話型委任です。計画は範囲の限られたタスクを別の Herdr ペインにいるコーディングエージェントに渡し、認可された返信を一つだけ記録します。
-- **[DeepWorkPlan Vim](/ja/kit/vim)** — Deep Work Plan のためのターミナルエディターで、コマンドインデックス、読み取り専用の計画ブラウザー、Markdown ビューアーを備えます。
+- **[DeepWorkPlan Vim](/ja/kit/vim)** — コーディングエージェントが変更した内容をレビューするターミナルエディターで、ファイルエクスプローラー、ファイル検索、左右に並んだ git 差分を備えます。
 - **[Agentkit](/ja/kit/agentkit)** — あらゆるターミナル型コーディングエージェントに使える一つの `ak` コマンドと、範囲の限られた計画タスクのヘッドレス委任です。
 
 ### エコシステム
@@ -64,12 +64,12 @@ onboard フローがリポジトリに重ねる各機能です。七つはオプ
 **方法論は単独で機能します。アドオンはそれを強化します。** 各アドオンは Deep Work Plan スキル内の薄いインテグレーターであり、独自のリポジトリ、リリース、インターフェースバージョンを持つ製品にタグで固定されています。どの製品も Deep Work Plan なしで動作し、必須のアドオンはありません。
 
 - **Deep Work Plan スキル** — 計画の作成、実行、検証、再開、改善を行います。アドオンは不要です。
-- **[herdr](/ja/kit/herdr)** — 任意のマシン上の Herdr ペインにいるピア：認可された返信を一つだけ受け取る対話型委任。固定バージョン：`herdr-peers@v2.4.3`。
-- **[agentkit](/ja/kit/agentkit)** — あらゆるターミナル型コーディングエージェントに使える一つの ak コマンド：デフォルトで自律実行（オプトアウト可）、そして worktree 内でのヘッドレス委任。固定バージョン：`coding-agents-kit@v1.7.1`。
-- **[devcontainer](/ja/kit/devcontainer)** — 一つのテンプレートから作る、リポジトリごとの開発コンテナ：エージェントは ak 経由、Herdr は双方向、SSH 鍵はオプトイン時のみ。固定バージョン：`devcontainer-kit@v1.5.3`。
-- **[vim](/ja/kit/vim)** — 読み取り専用の計画ブラウザと Markdown ビューアを備えたターミナルエディタ。固定バージョン：`deepworkplan-vim@v1.1.4`。
+- **[herdr](/ja/kit/herdr)** — 任意のマシン上の Herdr ペインにいるピア：認可された返信を一つだけ受け取る対話型委任。固定バージョン：`herdr-peers@v2.6.0`。
+- **[agentkit](/ja/kit/agentkit)** — あらゆるターミナル型コーディングエージェントに使える一つの ak コマンド：デフォルトで自律実行（オプトアウト可）、そして worktree 内でのヘッドレス委任。固定バージョン：`coding-agents-kit@v1.8.0`。
+- **[devcontainer](/ja/kit/devcontainer)** — 一つのテンプレートから作る、リポジトリごとの開発コンテナ：エージェントは ak 経由、Herdr は双方向、SSH 鍵はオプトイン時のみ。固定バージョン：`devcontainer-kit@v1.6.0`。
+- **[vim](/ja/kit/vim)** — エージェントが変更した内容をレビューするターミナルエディタ。エクスプローラー、ファイル検索、左右に並んだ差分を備えます。固定バージョン：`deepworkplan-vim@v2.0.1`。
 
-アドオンのレジストリと記述子は Deep Work Plan v8 に含まれています： `v8.1.8`
+アドオンのレジストリと記述子は Deep Work Plan v8 に含まれています： `v8.2.0`
 
 ### 事例
 
