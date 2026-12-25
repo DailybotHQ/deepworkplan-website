@@ -1,11 +1,11 @@
 ---
 /**
  * VimInDwpLoop — where DeepWorkPlan Vim sits in the Deep Work Plan loop: the
- * plan browser (SPC P) reads plans under .dwp/plans/ and the Markdown viewer
- * (SPC m p / SPC m r) previews a plan's files. Read-only: the editor never
- * writes under .dwp/. Claims limited to the plan's claims ledger (C-04, C-05,
- * C-07). HTML/CSS; language-keyed i18n (en fallback); role="img"; dark mode;
- * zero JS. Spec: docs/DIAGRAM_COMPONENTS.md.
+ * review panel (SPC g s) shows what a task changed, and SPC g h s / SPC g h r
+ * stage or discard one change. The editor has no plan views since 2.0.0.
+ * Claims limited to the product's docs/KEYBINDINGS.md at the pinned release.
+ * HTML/CSS; language-keyed i18n (en fallback); role="img"; dark mode; zero JS.
+ * Spec: docs/DIAGRAM_COMPONENTS.md.
  */
 import type { Language } from '@/lib/i18n';
 
@@ -16,226 +16,209 @@ interface Props {
 const { lang = 'en', class: className = '' } = Astro.props;
 
 // Keybindings are code: identical in every language.
-const browserChord = 'SPC P';
-const viewerChords = 'SPC m p · SPC m r';
+const reviewChord = 'SPC g s';
+const decideChords = 'SPC g h s · SPC g h r';
 
 const i18n = {
   en: {
-    aria: 'The Deep Work Plan loop (plan, tasks, gates, done) with two places where the editor takes part: the plan browser, which reads plans under .dwp/plans/, and the Markdown viewer for a plan’s files.',
+    aria: 'The Deep Work Plan loop (plan, tasks, gates, done) with two places where the editor takes part: the review panel, which shows what a task changed, and the keys that keep or discard each change.',
     steps: ['Plan', 'Tasks', 'Gates', 'Done'],
     editor: 'In the editor',
-    browserTitle: 'Plan browser',
-    browserBody:
-      'Every plan under .dwp/plans/, grouped by status, with progress. Read-only.',
-    viewerTitle: 'Markdown viewer',
-    viewerBody:
-      'Preview or render a plan’s Markdown files without leaving Neovim.',
+    browserTitle: 'Review panel',
+    browserBody: 'The changed files, each with its diff side by side.',
+    viewerTitle: 'Keep or discard',
+    viewerBody: 'Stage or discard one change at a time. A discard asks first.',
     caption:
-      'The editor sits beside the loop: it shows where each plan stands and lets you read its files. It never writes under .dwp/.',
+      'The editor sits beside the loop: you read what a task changed before you accept it. It has no plan views.',
   },
   es: {
-    aria: 'El bucle de Deep Work Plan (plan, tareas, validación, hecho) con dos puntos donde participa el editor: el navegador de planes, que lee los planes de .dwp/plans/, y el visor de Markdown para los archivos de un plan.',
+    aria: 'El bucle de Deep Work Plan (plan, tareas, validación, hecho) con dos puntos donde participa el editor: el panel de revisión, que muestra lo que cambió una tarea, y las teclas que conservan o descartan cada cambio.',
     steps: ['Plan', 'Tareas', 'Validación', 'Hecho'],
     editor: 'En el editor',
-    browserTitle: 'Navegador de planes',
-    browserBody:
-      'Todos los planes de .dwp/plans/, agrupados por estado y con su progreso. Solo lectura.',
-    viewerTitle: 'Visor de Markdown',
+    browserTitle: 'Panel de revisión',
+    browserBody: 'Los archivos modificados, cada uno con su diff en paralelo.',
+    viewerTitle: 'Conservar o descartar',
     viewerBody:
-      'Previsualiza o renderiza los archivos Markdown de un plan sin salir de Neovim.',
+      'Prepara o descarta un cambio a la vez. Descartar pide confirmación antes.',
     caption:
-      'El editor está junto al bucle: muestra en qué punto está cada plan y te deja leer sus archivos. Nunca escribe en .dwp/.',
+      'El editor está junto al bucle: lees lo que cambió una tarea antes de aceptarla. No tiene vistas de planes.',
   },
   pt: {
-    aria: 'O ciclo do Deep Work Plan (plano, tarefas, gates, concluído) com dois pontos em que o editor participa: o navegador de planos, que lê os planos em .dwp/plans/, e o visualizador de Markdown para os ficheiros de um plano.',
+    aria: 'O ciclo do Deep Work Plan (plano, tarefas, gates, concluído) com dois pontos em que o editor participa: o painel de revisão, que mostra o que uma tarefa alterou, e as teclas que mantêm ou descartam cada alteração.',
     steps: ['Plano', 'Tarefas', 'Gates', 'Concluído'],
     editor: 'No editor',
-    browserTitle: 'Navegador de planos',
-    browserBody:
-      'Todos os planos em .dwp/plans/, agrupados por estado e com o progresso. Só de leitura.',
-    viewerTitle: 'Visualizador de Markdown',
+    browserTitle: 'Painel de revisão',
+    browserBody: 'Os ficheiros alterados, cada um com o seu diff lado a lado.',
+    viewerTitle: 'Manter ou descartar',
     viewerBody:
-      'Pré-visualize ou renderize os ficheiros Markdown de um plano sem sair do Neovim.',
+      'Prepare ou descarte uma alteração de cada vez. Descartar pede confirmação primeiro.',
     caption:
-      'O editor fica ao lado do ciclo: mostra em que ponto está cada plano e permite ler os respetivos ficheiros. Nunca escreve em .dwp/.',
+      'O editor fica ao lado do ciclo: lê o que uma tarefa alterou antes de a aceitar. Não tem vistas de planos.',
   },
   zh: {
-    aria: 'Deep Work Plan 循环（计划、任务、关卡、完成），以及编辑器参与的两个位置：读取 .dwp/plans/ 下计划的计划浏览器，和查看计划文件的 Markdown 查看器。',
+    aria: 'Deep Work Plan 循环（计划、任务、关卡、完成），以及编辑器参与的两个位置：显示某个任务更改了什么的审阅面板，和用于保留或丢弃每处更改的按键。',
     steps: ['计划', '任务', '关卡', '完成'],
     editor: '在编辑器中',
-    browserTitle: '计划浏览器',
-    browserBody: '浏览 .dwp/plans/ 下的所有计划，按状态分组并显示进度。只读。',
-    viewerTitle: 'Markdown 查看器',
-    viewerBody: '无需离开 Neovim，即可预览或渲染计划的 Markdown 文件。',
+    browserTitle: '审阅面板',
+    browserBody: '已更改的文件，每个都带有并排差异。',
+    viewerTitle: '保留或丢弃',
+    viewerBody: '一次暂存或丢弃一处更改。丢弃前会先询问。',
     caption:
-      '编辑器位于循环旁：显示每个计划进行到哪一步，并让你阅读其文件。它从不写入 .dwp/。',
+      '编辑器位于循环旁：你先阅读任务更改了什么，再决定是否接受。它没有计划视图。',
   },
   ja: {
-    aria: 'Deep Work Plan のループ（計画、タスク、ゲート、完了）と、エディタが関わる 2 つの場面。.dwp/plans/ 以下の計画を読み取る計画ブラウザと、計画のファイルを見る Markdown ビューアです。',
+    aria: 'Deep Work Plan のループ（計画、タスク、ゲート、完了）と、エディタが関わる 2 つの場面。タスクが何を変更したかを示すレビューパネルと、変更ごとに残すか破棄するかを決めるキーです。',
     steps: ['計画', 'タスク', 'ゲート', '完了'],
     editor: 'エディタ内',
-    browserTitle: '計画ブラウザ',
+    browserTitle: 'レビューパネル',
     browserBody:
-      '.dwp/plans/ 以下のすべての計画を、状態別にまとめ、進捗とともに表示します。読み取り専用です。',
-    viewerTitle: 'Markdown ビューア',
+      '変更されたファイルを、それぞれ左右に並んだ差分とともに表示します。',
+    viewerTitle: '残すか破棄するか',
     viewerBody:
-      'Neovim を離れずに、計画の Markdown ファイルをプレビューまたは描画します。',
+      '変更を一つずつステージまたは破棄します。破棄は先に確認を求めます。',
     caption:
-      'エディタはループの傍らにあり、各計画の現在地を示し、そのファイルを読めるようにします。.dwp/ には書き込みません。',
+      'エディタはループの傍らにあり、タスクが変更した内容を、受け入れる前に読めます。計画のビューはありません。',
   },
   de: {
-    aria: 'Der Deep-Work-Plan-Kreislauf (Plan, Aufgaben, Gates, erledigt) mit zwei Stellen, an denen der Editor mitwirkt: der Plan-Browser, der Pläne unter .dwp/plans/ liest, und der Markdown-Viewer für die Dateien eines Plans.',
+    aria: 'Der Deep-Work-Plan-Kreislauf (Plan, Aufgaben, Gates, erledigt) mit zwei Stellen, an denen der Editor mitwirkt: das Prüfpanel, das zeigt, was eine Aufgabe geändert hat, und die Tasten, mit denen Sie jede Änderung behalten oder verwerfen.',
     steps: ['Plan', 'Aufgaben', 'Gates', 'Erledigt'],
     editor: 'Im Editor',
-    browserTitle: 'Plan-Browser',
-    browserBody:
-      'Jeder Plan unter .dwp/plans/, nach Status gruppiert und mit Fortschritt. Nur lesend.',
-    viewerTitle: 'Markdown-Viewer',
+    browserTitle: 'Prüfpanel',
+    browserBody: 'Die geänderten Dateien, jede mit ihrem Diff in zwei Spalten.',
+    viewerTitle: 'Behalten oder verwerfen',
     viewerBody:
-      'Markdown-Dateien eines Plans anzeigen oder rendern, ohne Neovim zu verlassen.',
+      'Eine Änderung nach der anderen stagen oder verwerfen. Das Verwerfen fragt zuerst nach.',
     caption:
-      'Der Editor steht neben dem Kreislauf: Er zeigt, wo jeder Plan steht, und lässt Sie seine Dateien lesen. Er schreibt nie unter .dwp/.',
+      'Der Editor steht neben dem Kreislauf: Sie lesen, was eine Aufgabe geändert hat, bevor Sie sie abnehmen. Er hat keine Plan-Ansichten.',
   },
   fr: {
-    aria: 'La boucle Deep Work Plan (plan, tâches, portes de validation, terminé) avec deux endroits où l’éditeur intervient : le navigateur de plans, qui lit les plans sous .dwp/plans/, et la visionneuse Markdown pour les fichiers d’un plan.',
+    aria: 'La boucle Deep Work Plan (plan, tâches, portes de validation, terminé) avec deux endroits où l’éditeur intervient : le panneau de revue, qui montre ce qu’une tâche a changé, et les touches qui gardent ou rejettent chaque changement.',
     steps: ['Plan', 'Tâches', 'Validation', 'Terminé'],
     editor: 'Dans l’éditeur',
-    browserTitle: 'Navigateur de plans',
-    browserBody:
-      'Tous les plans sous .dwp/plans/, regroupés par statut, avec leur progression. Lecture seule.',
-    viewerTitle: 'Visionneuse Markdown',
+    browserTitle: 'Panneau de revue',
+    browserBody: 'Les fichiers modifiés, chacun avec son diff côte à côte.',
+    viewerTitle: 'Garder ou rejeter',
     viewerBody:
-      'Prévisualisez ou affichez les fichiers Markdown d’un plan sans quitter Neovim.',
+      'Indexez ou rejetez un changement à la fois. Un rejet demande d’abord confirmation.',
     caption:
-      'L’éditeur se place à côté de la boucle : il montre où en est chaque plan et vous laisse lire ses fichiers. Il n’écrit jamais sous .dwp/.',
+      'L’éditeur se place à côté de la boucle : vous lisez ce qu’une tâche a changé avant de l’accepter. Il n’a pas de vues des plans.',
   },
   ko: {
-    aria: 'Deep Work Plan 루프(계획, 작업, 게이트, 완료)와 에디터가 함께하는 두 곳이에요. .dwp/plans/ 아래의 계획을 읽는 계획 브라우저와 계획 파일을 보는 Markdown 뷰어예요.',
+    aria: 'Deep Work Plan 루프(계획, 작업, 게이트, 완료)와 에디터가 함께하는 두 곳이에요. 작업이 무엇을 바꿨는지 보여 주는 검토 패널과, 각 변경을 유지하거나 버리는 키예요.',
     steps: ['계획', '작업', '게이트', '완료'],
     editor: '에디터에서',
-    browserTitle: '계획 브라우저',
-    browserBody:
-      '.dwp/plans/ 아래의 모든 계획을 상태별로 묶어 진행률과 함께 보여 줘요. 읽기 전용이에요.',
-    viewerTitle: 'Markdown 뷰어',
+    browserTitle: '검토 패널',
+    browserBody: '변경된 파일을 각각 나란히 보는 diff와 함께 보여 줘요.',
+    viewerTitle: '유지하거나 버리기',
     viewerBody:
-      'Neovim을 떠나지 않고 계획의 Markdown 파일을 미리 보거나 렌더링해요.',
+      '한 번에 변경 하나씩 스테이징하거나 버려요. 버리기는 먼저 물어봐요.',
     caption:
-      '에디터는 루프 옆에 있어요. 각 계획이 어디까지 왔는지 보여 주고 파일을 읽게 해 주지만, .dwp/에는 절대 쓰지 않아요.',
+      '에디터는 루프 옆에 있어요. 작업이 바꾼 내용을 받아들이기 전에 읽을 수 있어요. 계획 뷰는 없어요.',
   },
   ru: {
-    aria: 'Цикл Deep Work Plan (план, задачи, validation gates, готово) и два места, где участвует редактор: браузер планов, который читает планы в .dwp/plans/, и просмотрщик Markdown для файлов плана.',
+    aria: 'Цикл Deep Work Plan (план, задачи, validation gates, готово) и два места, где участвует редактор: панель просмотра, которая показывает, что изменила задача, и клавиши, которые оставляют или отменяют каждое изменение.',
     steps: ['План', 'Задачи', 'Gates', 'Готово'],
     editor: 'В редакторе',
-    browserTitle: 'Браузер планов',
-    browserBody:
-      'Все планы в .dwp/plans/, сгруппированные по статусу, с прогрессом. Только чтение.',
-    viewerTitle: 'Просмотрщик Markdown',
+    browserTitle: 'Панель просмотра',
+    browserBody: 'Изменённые файлы, каждый со своим diff в двух колонках.',
+    viewerTitle: 'Оставить или отменить',
     viewerBody:
-      'Просматривайте или отображайте Markdown-файлы плана, не выходя из Neovim.',
+      'Добавляйте в индекс Git или отменяйте по одному изменению. Отмена сначала требует подтверждения.',
     caption:
-      'Редактор стоит рядом с циклом: он показывает, на каком этапе каждый план, и позволяет читать его файлы. Он никогда ничего не записывает в .dwp/.',
+      'Редактор стоит рядом с циклом: вы читаете, что изменила задача, прежде чем принять её. Представлений планов в нём нет.',
   },
   it: {
-    aria: 'Il ciclo di Deep Work Plan (piano, task, validation gate, completato) con due punti in cui interviene l’editor: il browser dei piani, che legge i piani in .dwp/plans/, e il visualizzatore Markdown per i file di un piano.',
+    aria: 'Il ciclo di Deep Work Plan (piano, task, validation gate, completato) con due punti in cui interviene l’editor: il pannello di revisione, che mostra ciò che un task ha modificato, e i tasti che tengono o scartano ogni modifica.',
     steps: ['Piano', 'Task', 'Gate', 'Completato'],
     editor: 'Nell’editor',
-    browserTitle: 'Browser dei piani',
-    browserBody:
-      'Tutti i piani in .dwp/plans/, raggruppati per stato e con l’avanzamento. Sola lettura.',
-    viewerTitle: 'Visualizzatore Markdown',
+    browserTitle: 'Pannello di revisione',
+    browserBody: 'I file modificati, ciascuno con il suo diff affiancato.',
+    viewerTitle: 'Tenere o scartare',
     viewerBody:
-      'Anteprima o rendering dei file Markdown di un piano senza uscire da Neovim.',
+      'Mettere in stage o scartare una modifica alla volta. Lo scarto chiede prima conferma.',
     caption:
-      'L’editor sta accanto al ciclo: mostra a che punto è ogni piano e permette di leggerne i file. Non scrive mai in .dwp/.',
+      'L’editor sta accanto al ciclo: si legge ciò che un task ha modificato prima di accettarlo. Non ha viste dei piani.',
   },
   tr: {
-    aria: 'Deep Work Plan döngüsü (plan, görevler, kapılar, tamamlandı) ve düzenleyicinin yer aldığı iki nokta: .dwp/plans/ altındaki planları okuyan plan tarayıcısı ve bir planın dosyaları için Markdown görüntüleyici.',
+    aria: 'Deep Work Plan döngüsü (plan, görevler, kapılar, tamamlandı) ve düzenleyicinin yer aldığı iki nokta: bir görevin neyi değiştirdiğini gösteren inceleme paneli ve her değişikliği tutan ya da atan tuşlar.',
     steps: ['Plan', 'Görevler', 'Kapılar', 'Tamamlandı'],
     editor: 'Düzenleyicide',
-    browserTitle: 'Plan tarayıcısı',
-    browserBody:
-      '.dwp/plans/ altındaki tüm planlar, duruma göre gruplanmış ve ilerlemesiyle. Salt okunur.',
-    viewerTitle: 'Markdown görüntüleyici',
+    browserTitle: 'İnceleme paneli',
+    browserBody: 'Değişen dosyalar, her biri yan yana farkıyla.',
+    viewerTitle: 'Tut ya da at',
     viewerBody:
-      'Neovim’den ayrılmadan bir planın Markdown dosyalarını önizleyin veya işleyin.',
+      'Her seferinde tek bir değişikliği hazırlayın ya da atın. Atma işlemi önce sorar.',
     caption:
-      'Düzenleyici döngünün yanında durur: her planın nerede olduğunu gösterir ve dosyalarını okumanızı sağlar. .dwp/ altına asla yazmaz.',
+      'Düzenleyici döngünün yanında durur: bir görevin neyi değiştirdiğini kabul etmeden önce okursunuz. Plan görünümü yoktur.',
   },
   id: {
-    aria: 'Siklus Deep Work Plan (rencana, tugas, gerbang verifikasi, selesai) dengan dua tempat keterlibatan editor: penjelajah rencana yang membaca rencana di .dwp/plans/, dan penampil Markdown untuk berkas sebuah rencana.',
+    aria: 'Siklus Deep Work Plan (rencana, tugas, gerbang verifikasi, selesai) dengan dua tempat keterlibatan editor: panel tinjauan, yang menampilkan apa yang diubah sebuah tugas, dan tombol yang mempertahankan atau membuang setiap perubahan.',
     steps: ['Rencana', 'Tugas', 'Gerbang verifikasi', 'Selesai'],
     editor: 'Di editor',
-    browserTitle: 'Penjelajah rencana',
-    browserBody:
-      'Semua rencana di .dwp/plans/, dikelompokkan menurut status, beserta progresnya. Hanya baca.',
-    viewerTitle: 'Penampil Markdown',
+    browserTitle: 'Panel tinjauan',
+    browserBody: 'Berkas yang berubah, masing-masing dengan diff berdampingan.',
+    viewerTitle: 'Pertahankan atau buang',
     viewerBody:
-      'Pratinjau atau render berkas Markdown sebuah rencana tanpa keluar dari Neovim.',
+      'Stage atau buang satu perubahan setiap kali. Pembuangan bertanya lebih dulu.',
     caption:
-      'Editor berada di samping siklus: menunjukkan posisi setiap rencana dan memungkinkan Anda membaca berkasnya. Ia tidak pernah menulis ke .dwp/.',
+      'Editor berada di samping siklus: Anda membaca apa yang diubah sebuah tugas sebelum menerimanya. Ia tidak memiliki tampilan rencana.',
   },
   vi: {
-    aria: 'Vòng lặp Deep Work Plan (kế hoạch, tác vụ, cổng kiểm chứng, hoàn tất) cùng hai điểm trình soạn thảo tham gia: trình duyệt kế hoạch đọc các kế hoạch trong .dwp/plans/ và trình xem Markdown cho các tệp của một kế hoạch.',
+    aria: 'Vòng lặp Deep Work Plan (kế hoạch, tác vụ, cổng kiểm chứng, hoàn tất) cùng hai điểm trình soạn thảo tham gia: bảng xem lại, cho thấy một tác vụ đã thay đổi những gì, và các phím giữ lại hoặc loại bỏ từng thay đổi.',
     steps: ['Kế hoạch', 'Tác vụ', 'Cổng kiểm chứng', 'Hoàn tất'],
     editor: 'Trong trình soạn thảo',
-    browserTitle: 'Trình duyệt kế hoạch',
-    browserBody:
-      'Mọi kế hoạch trong .dwp/plans/, nhóm theo trạng thái và kèm tiến độ. Chỉ đọc.',
-    viewerTitle: 'Trình xem Markdown',
+    browserTitle: 'Bảng xem lại',
+    browserBody: 'Các tệp đã thay đổi, mỗi tệp kèm diff cạnh nhau.',
+    viewerTitle: 'Giữ lại hoặc loại bỏ',
     viewerBody:
-      'Xem trước hoặc kết xuất các tệp Markdown của một kế hoạch mà không rời Neovim.',
+      'Stage hoặc loại bỏ từng thay đổi một. Việc loại bỏ sẽ hỏi trước.',
     caption:
-      'Trình soạn thảo nằm cạnh vòng lặp: cho biết mỗi kế hoạch đang ở đâu và cho phép bạn đọc các tệp của nó. Nó không bao giờ ghi vào .dwp/.',
+      'Trình soạn thảo nằm cạnh vòng lặp: bạn đọc những gì một tác vụ đã thay đổi trước khi chấp nhận. Nó không có chế độ xem kế hoạch.',
   },
   hi: {
-    aria: 'Deep Work Plan का लूप (योजना, कार्य, सत्यापन द्वार, पूर्ण) और दो जगहें जहाँ एडिटर शामिल होता है: .dwp/plans/ की योजनाएँ पढ़ने वाला योजना ब्राउज़र, और किसी योजना की फ़ाइलों के लिए Markdown व्यूअर।',
+    aria: 'Deep Work Plan का लूप (योजना, कार्य, सत्यापन द्वार, पूर्ण) और दो जगहें जहाँ एडिटर शामिल होता है: समीक्षा पैनल, जो दिखाता है कि किसी कार्य ने क्या बदला, और वे कुंजियाँ जो हर बदलाव को रखती या हटाती हैं।',
     steps: ['योजना', 'कार्य', 'सत्यापन द्वार', 'पूर्ण'],
     editor: 'एडिटर में',
-    browserTitle: 'योजना ब्राउज़र',
-    browserBody:
-      '.dwp/plans/ की सभी योजनाएँ, स्थिति के अनुसार समूहित और प्रगति के साथ। केवल पढ़ने के लिए।',
-    viewerTitle: 'Markdown व्यूअर',
-    viewerBody:
-      'Neovim छोड़े बिना किसी योजना की Markdown फ़ाइलों का प्रीव्यू या रेंडर करें।',
+    browserTitle: 'समीक्षा पैनल',
+    browserBody: 'बदली हुई फ़ाइलें, हर एक अपने अगल-बगल diff के साथ।',
+    viewerTitle: 'रखें या हटाएँ',
+    viewerBody: 'एक बार में एक बदलाव stage करें या हटाएँ। हटाने से पहले पूछा जाता है।',
     caption:
-      'एडिटर लूप के बगल में रहता है: वह दिखाता है कि हर योजना कहाँ पहुँची है और उसकी फ़ाइलें पढ़ने देता है। वह .dwp/ में कभी कुछ नहीं लिखता।',
+      'एडिटर लूप के बगल में रहता है: किसी कार्य ने क्या बदला, यह आप उसे स्वीकार करने से पहले पढ़ते हैं। इसमें योजना के व्यू नहीं हैं।',
   },
   pl: {
-    aria: 'Pętla Deep Work Plan (plan, zadania, bramki, gotowe) z dwoma miejscami, w których uczestniczy edytor: przeglądarka planów, która czyta plany w .dwp/plans/, oraz podgląd Markdown dla plików planu.',
+    aria: 'Pętla Deep Work Plan (plan, zadania, bramki, gotowe) z dwoma miejscami, w których uczestniczy edytor: panel przeglądu, który pokazuje, co zmieniło zadanie, oraz klawisze, które zachowują lub odrzucają każdą zmianę.',
     steps: ['Plan', 'Zadania', 'Bramki', 'Gotowe'],
     editor: 'W edytorze',
-    browserTitle: 'Przeglądarka planów',
-    browserBody:
-      'Wszystkie plany w .dwp/plans/, pogrupowane według statusu i z postępem. Tylko do odczytu.',
-    viewerTitle: 'Podgląd Markdown',
+    browserTitle: 'Panel przeglądu',
+    browserBody: 'Zmienione pliki, każdy z diffem w dwóch kolumnach.',
+    viewerTitle: 'Zachowaj lub odrzuć',
     viewerBody:
-      'Podglądaj lub renderuj pliki Markdown planu bez opuszczania Neovima.',
+      'Dodawaj do indeksu Git lub odrzucaj po jednej zmianie. Odrzucenie najpierw wymaga potwierdzenia.',
     caption:
-      'Edytor stoi obok pętli: pokazuje, na jakim etapie jest każdy plan, i pozwala czytać jego pliki. Nigdy nie zapisuje niczego w .dwp/.',
+      'Edytor stoi obok pętli: czytasz, co zmieniło zadanie, zanim je przyjmiesz. Nie ma widoków planów.',
   },
   uk: {
-    aria: 'Цикл Deep Work Plan (план, завдання, validation gates, готово) і два місця, де бере участь редактор: оглядач планів, що читає плани в .dwp/plans/, і переглядач Markdown для файлів плану.',
+    aria: 'Цикл Deep Work Plan (план, завдання, validation gates, готово) і два місця, де бере участь редактор: панель перегляду, що показує, що змінило завдання, і клавіші, які залишають або відкидають кожну зміну.',
     steps: ['План', 'Завдання', 'Gates', 'Готово'],
     editor: 'У редакторі',
-    browserTitle: 'Оглядач планів',
-    browserBody:
-      'Усі плани в .dwp/plans/, згруповані за станом, із прогресом. Лише читання.',
-    viewerTitle: 'Переглядач Markdown',
+    browserTitle: 'Панель перегляду',
+    browserBody: 'Змінені файли, кожен зі своїм diff у двох колонках.',
+    viewerTitle: 'Залишити або відкинути',
     viewerBody:
-      'Переглядайте або відтворюйте Markdown-файли плану, не виходячи з Neovim.',
+      'Додавайте до індексу Git або відкидайте по одній зміні. Відкидання спершу потребує підтвердження.',
     caption:
-      'Редактор стоїть поруч із циклом: він показує, на якому етапі кожен план, і дає читати його файли. Він ніколи нічого не записує в .dwp/.',
+      'Редактор стоїть поруч із циклом: ви читаєте, що змінило завдання, перш ніж прийняти його. Подань планів у ньому немає.',
   },
   th: {
-    aria: 'วงจรของ Deep Work Plan (แผน งาน ประตูตรวจสอบ เสร็จสิ้น) กับสองจุดที่ตัวแก้ไขเข้ามามีส่วน: ตัวเรียกดูแผนที่อ่านแผนใน .dwp/plans/ และตัวดู Markdown สำหรับไฟล์ของแผน',
+    aria: 'วงจรของ Deep Work Plan (แผน งาน ประตูตรวจสอบ เสร็จสิ้น) กับสองจุดที่ตัวแก้ไขเข้ามามีส่วน: แผงตรวจทานที่แสดงว่างานเปลี่ยนแปลงอะไร และคีย์สำหรับเก็บหรือทิ้งแต่ละการเปลี่ยนแปลง',
     steps: ['แผน', 'งาน', 'ประตูตรวจสอบ', 'เสร็จสิ้น'],
     editor: 'ในตัวแก้ไข',
-    browserTitle: 'ตัวเรียกดูแผน',
-    browserBody: 'ทุกแผนใน .dwp/plans/ จัดกลุ่มตามสถานะพร้อมความคืบหน้า อ่านได้อย่างเดียว',
-    viewerTitle: 'ตัวดู Markdown',
-    viewerBody: 'ดูตัวอย่างหรือแสดงผลไฟล์ Markdown ของแผนโดยไม่ต้องออกจาก Neovim',
-    caption:
-      'ตัวแก้ไขอยู่เคียงข้างวงจร: แสดงว่าแต่ละแผนอยู่ที่ขั้นไหนและให้คุณอ่านไฟล์ของแผน โดยไม่เขียนอะไรลงใน .dwp/ เลย',
+    browserTitle: 'แผงตรวจทาน',
+    browserBody: 'ไฟล์ที่เปลี่ยนแปลง แต่ละไฟล์มี diff แบบเคียงข้างกัน',
+    viewerTitle: 'เก็บหรือทิ้ง',
+    viewerBody: 'stage หรือทิ้งทีละการเปลี่ยนแปลง การทิ้งจะถามก่อน',
+    caption: 'ตัวแก้ไขอยู่เคียงข้างวงจร: คุณอ่านสิ่งที่งานเปลี่ยนแปลงก่อนจะยอมรับ ไม่มีมุมมองแผน',
   },
 } as const;
 const t = i18n[lang as keyof typeof i18n] ?? i18n.en;
@@ -261,12 +244,12 @@ const t = i18n[lang as keyof typeof i18n] ?? i18n.en;
       <div class="vimloop-cards">
         <div class="vimloop-card">
           <span class="vimloop-card-title">{t.browserTitle}</span>
-          <kbd class="vimloop-chord">{browserChord}</kbd>
+          <kbd class="vimloop-chord">{reviewChord}</kbd>
           <span class="vimloop-card-body">{t.browserBody}</span>
         </div>
         <div class="vimloop-card">
           <span class="vimloop-card-title">{t.viewerTitle}</span>
-          <kbd class="vimloop-chord">{viewerChords}</kbd>
+          <kbd class="vimloop-chord">{decideChords}</kbd>
           <span class="vimloop-card-body">{t.viewerBody}</span>
         </div>
       </div>

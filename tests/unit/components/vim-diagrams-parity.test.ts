@@ -14,22 +14,22 @@ import { getSupportedLanguages } from '@/lib/i18n';
 
 const FIGURES = ['VimCommandIndex.astro', 'VimInDwpLoop.astro'] as const;
 
-// Chords verified in the product repository (deepworkplan-vim at d0af923; the
-// plan's claims ledger rows C-01 to C-07 and C-27). Adding a chord here is a
+// Chords verified in the product repository (docs/KEYBINDINGS.md of
+// deepworkplan-vim v2.0.1). Adding a chord here is a
 // claims decision, not a formatting choice.
 const VERIFIED_CHORDS = new Set([
   'SPC h h',
-  'SPC P',
-  'SPC m p',
-  'SPC m r',
-  '<C-a>',
-  'SPC y',
-  'SPC t f',
+  'SPC e',
+  'SPC f f',
+  'SPC f w',
+  'SPC g s',
+  'SPC g h s',
+  'SPC g h r',
+  'SPC g c',
+  'SPC g P',
   'SPC t t',
-  'SPC x',
-  'SPC n',
-  'SPC t h',
-  'SPC m p · SPC m r',
+  'SPC T t',
+  'SPC g h s · SPC g h r',
 ]);
 
 const languages = getSupportedLanguages();
@@ -139,7 +139,7 @@ describe('VimCommandIndex rows', () => {
   });
 
   it('keeps the headline chords, which carry the product tour', () => {
-    for (const chord of ['SPC h h', 'SPC P', 'SPC m p', 'SPC m r', '<C-a>']) {
+    for (const chord of ['SPC h h', 'SPC e', 'SPC f f', 'SPC g s', 'SPC g c']) {
       expect(source).toContain(`'${chord}'`);
     }
   });

@@ -1,13 +1,13 @@
 ---
 title: DeepWorkPlan Vim
-description: "Deep Work Plan을 위한 터미널 에디터. 계획 브라우저, Markdown 뷰어, 생성된 명령 색인을 갖춘 Neovim 0.12+ 설정을 한 번에 설치."
+description: "코딩 에이전트가 바꾼 내용을 검토하는 빠른 터미널 에디터. 파일 탐색기, 검색기, 나란히 보는 git diff를 Neovim 0.12에서 플러그인 없이."
 kind: addon
 lang: ko
 order: 6
 software:
   applicationCategory: DeveloperApplication
   operatingSystem: [macOS, Linux, WSL]
-  license: https://www.gnu.org/licenses/gpl-3.0.html
+  license: https://opensource.org/license/mit
   installUrl: https://deepworkplan.com/vim/install.sh
   sameAs:
     - https://github.com/DailybotHQ/deepworkplan-vim
@@ -18,229 +18,186 @@ import VimInDwpLoop from '@/components/diagrams/kit/VimInDwpLoop.astro';
 
 # DeepWorkPlan Vim
 
-**DeepWorkPlan Vim**은 Deep Work Plan의 터미널 에디터예요. 터미널에서 일하는 사람과 코딩 에이전트를 위한 Neovim 설정으로, 계획과 문서, 모든 명령의 색인이 키 하나 거리에 있어요.
+**DeepWorkPlan Vim**은 저장소를 둘러보고, 무엇이 바뀌었는지 확인하고, diff를 하나씩 읽고, 유지하거나 버릴 수 있는 빠른 터미널 에디터예요. Neovim 0.12 이상에서 실행되고, 네이티브 Lua로 작성되었으며, 플러그인이 하나도 없어요.
 
-이것은 독립된 제품으로, Deep Work Plan v8(pack `v8.1.8`)의 선택 `vim` 애드온으로 제공돼요. Deep Work Plan은 어떤 에디터와도, 에디터 없이도 동작하며, 이 에디터도 Deep Work Plan을 요구하지 않아요. 컴퓨터에 따로 추가하면 되고, 계획이 있든 없든 에디터로 동작해요. 이 페이지는 릴리스 **v1.1.4**을 설명해요. 이는 `v1.0.0`에서 시작된 안정 계열의 마이너 릴리스로, `v1.0.0`부터 설치 프로그램과 그 플래그(대응하는 `DWP_VIM_*` 변수 포함), 애드온 표면(`addon/surface.json`, 인터페이스 1), 에디터 명령 `:DwpPlans`, `:DwpLanes`, `:DwpCommands`, `:DwpConfig`, `dwpvim.json` 키, 그리고 매핑 계약이 고정한 키 바인딩은 새 메이저 버전에서만 호환되지 않게 바뀌어요.
+이것은 독립된 제품으로, Deep Work Plan v8(pack `v8.2.0`)의 선택 `vim` 애드온으로 제공돼요. 어느 쪽도 서로를 요구하지 않아요. Deep Work Plan은 어떤 에디터와도, 에디터 없이도 동작하고, 이 에디터는 스킬이 필요 없으며 계획을 읽지도 않아요. 이 페이지는 처음부터 새로 작성한 에디터인 릴리스 **v2.0.1**을 설명해요. 버전 1을 쓰고 있다면 업데이트하기 전에 [버전 1에서 넘어오기](#coming-from-version-1)를 읽어 보세요.
 
 Deep Work Plan의 네 가지 기둥은 스펙 우선, 리포지토리가 곧 하니스, Loop engineering, 측정된 효율입니다. 애드온과 통합 기능은 하니스와 루프를 확장할 수 있지만, 방법론은 단독으로도 작동합니다.
 
-## Deep Work Plan에 터미널 에디터가 필요한 이유
+## 에이전트 작업에 터미널 에디터가 필요한 이유
 
-Deep Work Plan은 `.dwp/plans/` 아래의 Markdown 폴더예요. 목표, 원자적 작업, 검증 게이트, 계속 쌓이는 로그로 이뤄져요. 사람은 검토하고 에이전트는 실행하며, 둘 다 터미널에서 하는 경우가 많아요. 이 일에 맞춰 만든 에디터는 세 가지를 가까이 둬요. 계획 자체, 그 주변의 문서, 그리고 둘 사이를 오가는 키예요.
+코딩 에이전트는 한 번에 많은 파일을 바꾸고, 그 결과는 누군가 읽어야 해요. DeepWorkPlan Vim은 파일 트리, 변경된 파일, 나란히 보는 diff를 키 한두 개 거리에 두고, 에이전트가 실행되는 바로 그 터미널에서 보여 줘요.
 
-DeepWorkPlan Vim이 바로 그런 에디터예요. 목표는 터미널 안의 작은 VS Code예요. 파일을 탐색하고, 어떤 파일이 바뀌었는지 확인하고, diff를 검토해 변경을 승인하거나 버릴 수 있으며, 친근하고 가볍고 에이전트 우선이고 계획 상태가 늘 눈에 보여요. 언어 서버, 자동 완성, 포매팅, 퍼지 검색, 파일 트리, 엄선한 색상 테마를 지연 로딩으로 갖춘 잘 다듬은 Neovim 설정에, Deep Work Plan 에디터답게 만드는 몇 가지 화면이 더해져요.
+Deep Work Plan에서는 작업이 끝난 시점과 그 작업을 받아들이는 시점 사이가 바로 그 순간이에요. 에이전트가 한 일을 읽고, 좋은 변경은 유지하고, 나머지는 버려요.
 
 <VimInDwpLoop lang="ko" class="not-prose my-10" />
 
-## 둘러보기: 낡을 수 없는 명령 색인
+## 얻을 수 있는 것
 
-`SPC h h`(Space가 리더 키예요)를 누르거나 `:DwpCommands`를 실행하면, 에디터가 가진 모든 매핑을 한 줄 설명과 함께 보여 줘요. 목록은 실제 키맵에서 생성되므로 어디에서 정의한 매핑이든 등록 없이 색인에 나타나고, 색인이 낡을 수도 없어요.
+`SPC`는 리더 키인 Space예요.
 
-둘러보기는 이게 전부예요. `nvim`을 실행하고 Space, `h`, `h`를 차례로 누르세요.
+| 할 일 | 키 | 보이는 것 |
+|---|---|---|
+| 폴더 둘러보기 | `SPC e` | 왼쪽에 고정된 파일 탐색기. 모든 파일의 git 상태도 보여 줘요 |
+| 파일 찾기 | `SPC f f` 또는 `Ctrl-p` | 미리보기가 있는 퍼지 검색기. `SPC f o`는 최근 파일을 나열해요 |
+| 텍스트 검색 | `SPC f w` | 입력하는 대로 나타나는 일치 항목 |
+| 변경 검토 | `SPC g s` | 변경된 파일. Enter를 누르면 나란히 보는 diff가 열려요 |
+| 커밋 | `SPC g c` | 커밋 버퍼. `SPC g f`는 풀(fast-forward만), `SPC g P`는 푸시해요 |
+| 터미널 열기 | `SPC t t`, `SPC t f` | 분할 창 또는 떠 있는 창의 터미널 |
+| 복사, 붙여넣기, 실행 취소 | `SPC c`, `SPC v`, `SPC z` | 시스템 클립보드를 써요. `SPC c`는 선택 영역을 복사해요 |
+| 저장, 종료 | `SPC s`, `SPC q q` | 저장하지 않은 변경이 있으면 `SPC q q`는 종료하지 않아요. `SPC q w`는 모두 저장하고 종료해요 |
+| 테마 바꾸기 | `SPC T t` | 밝은 테마 또는 어두운 테마 |
+
+- **빨라요.** 이 설정이 순정 Neovim에 더하는 시간은 몇 밀리초로, 프로젝트의 CI에서는 약 3 ms예요.
+- **시작할 때 내려받을 것이 없어요.** 모든 기능은 Neovim 내장 API 위에서 동작하는 저장소 안의 Lua 코드예요.
+- **작업을 조심스럽게 다뤄요.** 삭제, 덮어쓰기, 버리기는 먼저 물어보고, 스테이징이나 버리기는 한 번에 파일 하나 또는 헝크(hunk) 하나에만 적용돼요.
+
+## 에이전트가 바꾼 내용 검토하기
+
+1. `SPC g s`를 누르세요. 패널이 변경된 파일을 스테이징됨, 스테이징 안 됨, 추적 안 됨으로 묶어 보여 줘요.
+2. 파일에서 Enter를 누르면 나란히 놓인 두 창에서 diff를 읽을 수 있어요. `q`를 누르면 목록으로 돌아가요.
+3. 목록에서 `s`를 누르면 파일을 스테이징하고, `u`를 누르면 스테이징을 취소하고, `d`를 누르면 버려요. 버리기는 먼저 물어봐요.
+4. 변경마다 따로 결정하려면 `]c`와 `[c`로 헝크 사이를 이동한 다음, `SPC g h s`로 스테이징하거나 `SPC g h r`로 버리세요.
+5. `SPC g c`로 커밋하세요.
+
+파일을 건드리면 작업이 사라질 수 있을 때, 에디터는 그 파일을 그대로 두고 이유를 알려 줘요. 예를 들어 파일에 저장하지 않은 변경이나 해결되지 않은 충돌이 있을 때예요. 푸시는 절대 강제하지 않고, 풀은 절대 병합하지 않아요.
+
+## 모든 키를 검색할 수 있어요
+
+`SPC h h`를 누르면 모든 매핑이 나열돼요. 입력해서 걸러 내고, Enter를 눌러 고른 매핑을 실행하세요. 키는 [문서화된 계약](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/KEYBINDINGS.md)이고, 테스트가 이를 실제 에디터와 비교하므로 사람도 에이전트도 믿고 쓸 수 있어요.
 
 <VimCommandIndex lang="ko" class="not-prose my-10" />
 
-## 얻을 수 있는 것
+## 언어 서버
 
-다섯 가지 기능이 있고, 모두 키 하나 거리에 있어요.
+자동 완성, 정의, 참조, 이름 바꾸기, 코드 액션, 진단은 Neovim 자체 클라이언트가 제공하며, 아홉 가지 언어 서버를 지원해요. 에디터는 서버를 내려받지 않고 시스템에 있는 것을 써요. `:DwpLsp`는 어떤 서버가 있는지, 나머지는 어떻게 설치하는지 보여 주고, `install.sh --lsp`는 패키지 관리자에게 서버 설치를 요청해요.
 
-| 기능 | 키 | 하는 일 |
-|---|---|---|
-| 생성되는 명령 색인 | `SPC h h` | 설정의 모든 매핑을 실제 키맵에서 생성해 보여 줘요. |
-| VS Code 스타일 제스처 | `<C-a>`, `SPC y` | 키 하나로 파일 전체를 선택하고 시스템 클립보드로 복사해요. 클립보드가 시스템 전체에서 공유되므로 단독 `y`도 그곳에 복사돼요. 클립보드 도구가 없는 곳(컨테이너, SSH 세션)에서는 복사 내용이 OSC 52를 통해 전달돼요. |
-| Deep Work Plan 브라우저 | `SPC P` | 저장소의 계획을 상태별로 묶고 진행 막대와 함께 보여 주는 사이드바예요. 계획을 클릭하면 리더가 열려요. |
-| Markdown 뷰어 | `SPC m p`, `SPC m r` | 브라우저에서 Markdown을 미리 보거나 버퍼 안에서 렌더링해요. |
-| 검증된 설치 프로그램 | — | macOS, Linux, WSL용 자체 완결형 설치 프로그램이고, Windows에는 문서화된 수동 방법이 있어요. |
+## 설정
 
-## 에디터를 떠나지 않고 계획 보기
-
-`SPC P`, `:DwpPlans`, 또는 상태 표시줄 구간을 클릭하면 계획 사이드바가 열려요. 현재 디렉터리와 Neovim 설정 디렉터리 아래의 모든 `.dwp/plans/` 폴더를 다루고, 주의가 가장 필요한 계획부터 묶어 보여 줘요. 에디터에서 쓰는 라벨은 `Working`, `Needs attention`, `Ready`, `Not started`, `Done`이에요. 각 계획에는 진행 막대가 표시돼요.
-
-계획을 클릭하거나 계획에서 Enter를 누르면 리더가 열려요. 한 문장짜리 목표, 상태와 진행률, 현재 작업을 표시한 작업 체크리스트, 그리고 계획 자체 파일로 이동하는 쉬운 말 링크가 보여요. 상태 표시줄에는 지금 활성인 계획이 나오고, 시작 화면에는 상위 세 개가 나열돼요. 이 화면들은 계획을 설명할 뿐 `.dwp/`에는 절대 쓰지 않아요.
-
-사이드바는 마우스와 키보드에 모두 반응해요. 계획 옆의 작은 화살표는 그 계획의 작업과 파일을 보이거나 숨기고, 작업이나 파일을 클릭하면 열려요. `j`, `k`, 방향키, `Ctrl-n`, `Ctrl-p`는 빈 줄과 장식을 건너뛰며 계획에서 계획으로 이동해요. 각 구역에는 개수가 표시되고, 아이콘과 진행 막대는 상태 색으로 구분돼요. 진행 중인 계획은 제목이 진하게, 정리된 계획은 흐리게 보이며, 계획이 여섯 개를 넘는 Done 그룹은 접힌 채로 열려요. 이 창은 읽기 전용이고 조용해요. 편집 키를 눌러도 오류를 출력하지 않고 아무 일도 일어나지 않아요.
-
-계획과 파일 트리는 번갈아 열려요. 한쪽 사이드바를 열면 다른 쪽이 닫히므로 한 번에 하나만 보게 돼요. 리더는 계획 사이드바와 함께 닫혀요. 한쪽 사이드바를 열 때 다른 쪽을 닫을지는 `dwpvim.json`의 `sidebars.exclusive` 키로 설정해요.
-
-오케스트레이터 계획(다른 리포지토리의 레인을 조율하는 리드의 계획)에는 읽기 전용 레인 뷰도 생겨요. `:DwpLanes`를 실행하거나 계획 사이드바에서 `L`을 누르면 돼요. 계획의 레인 표를 읽고 `herdr-peers lanes`에서 각 레인의 실시간 상태를 보여 줘요. 연결할 수 있는 Herdr가 없으면 그렇다고 알리고 표만 보여 줘요. [여러 에이전트 운영하기](/methodology/06-orchestration)를 참고하세요.
-
-계획의 Markdown 파일을 그 자리에서 읽으려면, `SPC m p`로 현재 버퍼를 브라우저에서 미리 보고 `SPC m r`로 버퍼 안에서 렌더링하세요. 둘 다 Markdown 버퍼에서만 동작해요.
-
-## DeepWorkPlan Vim 1.1.0부터(인터페이스 1)
-
-릴리스 1.1.0은 pack 8.0.0이 기록하는 내용을 보여 주는 읽기 전용의 추가 뷰를 더해요. 각 뷰는 데이터가 있을 때만 렌더링돼요. v7 계획은 이전과 똑같이 렌더링되고, 에디터는 계획 상태에 절대 쓰지 않아요.
-
-- **계획 큐.** 계획 브라우저와 리더에 pack의 계획 큐(`.dwp/queue.json`, 스키마 `dwp-queue-v1`)가 표시돼요. 큐에서 각 계획의 위치와 그 상태예요.
-- **구조화된 블로커.** 막힌 계획에는 블로커 분류(C1–C7)와 해결 주체(`resolver: lead` 또는 `human`. 해결 주체가 없는 블로커는 사람의 몫이에요)를 나타내는 배지가 붙어요.
-- **자율성 자세.** 리더는 목표 옆에 `plan-contract/v8` 계약의 `autonomy` 블록(정체 예산, brain, 프롬프트를 받을 수 있는 창, 알림 대상, 큐 시작)을 보여 주고, 없는 키마다 스펙에 기록된 기본값을 적용해요.
-
-자체 하니스는 pack 8.0.0과 herdr-peers 2.1.0을 함께 담고 있으며, 각각 릴리스의 `SHA256SUMS`에 대해 파일 단위로 검증돼요.
-
-## 대시보드
-
-시작 화면은 DeepWorkPlan Vim 고유의 화면이에요. 점자 문자로 새긴 Deep Work Plan 로고의 P 아래에 작은 VIM이 들어가 있고, 그 밑에 "powered by Dailybot" 크레딧이 있으며, 오른쪽에는 새긴 장면이 펼쳐져요. Deep Work Plan 등대와 그 바다를 항해하는 배예요. 대시보드가 화면에 있는 동안 빛줄기가 천천히 깜박여요. 끄려면 `vim.g.dwp_greeter_pulse = false`를 설정하세요.
-
-장면은 여섯 가지 높이가 있고, 창에 남은 행 수에 따라 선택돼요. 창이 좁으면 워드마크가 장면 위에 쌓이거나 단독으로 표시돼요. 넓은 창에서는 단축키와 "Your plans"가 나란히 보이고, 좁은 창에서는 위아래로 쌓여요. 커서가 놓인 행을 실행하려면 Enter를 누르세요. `SPC P`는 계획 사이드바를 열어요.
-
-## 사이드바 설정
-
-`dwpvim.json` 파일로 두 사이드바의 위치와 너비를 정해요. 에디터 디렉터리(`~/.config/nvim`)의 파일은 모든 프로젝트에 적용되고, Neovim을 시작한 디렉터리의 `.dwpvim.json`은 해당 프로젝트에서 그 설정을 덮어써요. 설정은 시작할 때 읽으므로 파일을 고친 뒤에는 Neovim을 다시 시작하세요.
+설정은 에디터 디렉터리(`~/.config/nvim`)의 `dwpvim.json`에 있어요. 프로젝트의 `.dwpvim.json`은 해당 프로젝트에서 그 설정을 덮어써요.
 
 ```json
 {
-  "tree":  { "side": "left", "width": 40 },
-  "plans": { "side": "left", "width": 48 },
-  "sidebars": { "exclusive": true }
+  "explorer": { "auto_open": "no_args", "width": 40 },
+  "theme": { "variant": "light" }
 }
 ```
 
 | 키 | 값 | 기본값 | 하는 일 |
 |---|---|---|---|
-| `tree.side` | `"left"` 또는 `"right"` | `"left"` | 파일 트리(`SPC n`)의 위치 |
-| `tree.width` | 20에서 120 사이의 정수 | `40` | 트리의 최대 너비. 내용에 맞춰 더 줄어들 수 있어요 |
-| `plans.side` | `"left"` 또는 `"right"` | `"left"` | 계획 사이드바(`SPC P`)의 위치 |
-| `plans.width` | 20에서 120 사이의 정수 | `48` | 계획 사이드바의 최대 너비 |
-| `sidebars.exclusive` | `true` 또는 `false` | `true` | 한 번에 사이드바 하나만 열어요. `false`면 둘 다 열어 둘 수 있어요 |
+| `explorer.auto_open` | `"always"`, `"no_args"` 또는 `"never"` | `"always"` | 탐색기가 저절로 열리는 시점 |
+| `explorer.width` | 20에서 120 사이의 정수 | `32` | 탐색기의 너비(열 단위) |
+| `explorer.show_hidden` | `true` 또는 `false` | `false` | 시작할 때 점으로 시작하는 숨김 파일(dotfile)을 나열할지 여부 |
+| `theme.variant` | `"dark"` 또는 `"light"` | `"dark"` | 시작할 때의 테마 |
+| `picker.preview` | `true` 또는 `false` | `true` | 검색기의 미리보기 창 |
 
-파일이 없어도 괜찮아요. 올바른 JSON이 아닌 파일, 알 수 없는 키, 잘못된 값은 무시하고 알려 주며 치명적인 오류가 되지 않아요. `:DwpConfig`를 실행하면 적용 중인 모든 값, 값을 읽어 온 파일, 발견된 문제를 볼 수 있어요.
-
-## 더 가벼운 에디터
-
-버전 0.6.0은 아무도 쓰지 않던 것을 제거해서, 고정할 플러그인과 처음 시작할 때 설치하고 업데이트할 패키지를 줄였어요.
-
-- Mason 언어 서버 11개를 없앴어요. efm, diagnosticls, tailwindcss, grammarly, bashls, 그리고 astro, svelte, Vue 2, Angular, SQL, Vim script용 서버예요.
-- nvim-lint를 제거했어요. 린터를 설정한 적이 없기 때문이에요.
-- prettier 포매터 항목을 제거했어요. prettier를 설치하는 것이 없었기 때문이에요. `:Format`은 biome, black, shfmt, stylua를 유지해요.
-- marksman은 링크 따라가기, 링크와 제목 자동 완성, 개요를 위해 남기고 진단은 조용히 해 뒀어요. Markdown은 의도적으로 포매터 없이 둬요.
-
-이전 설정의 Mason에 다른 서버가 남아 있더라도, 설정에 나열된 서버만 활성화돼요. 모든 플러그인, 서버, 도구와 그것이 있는 이유는 [PLUGINS.md](https://github.com/DailybotHQ/deepworkplan-vim/blob/v1.1.4/docs/PLUGINS.md)에 있어요.
+잘못된 값은 경고와 함께 무시되고 에디터를 멈추게 하는 일은 절대 없어요. `:DwpConfig`는 적용 중인 모든 값과 그 출처를 보여 주고, `:DwpConfig reload`는 다시 시작하지 않고 수정한 내용을 적용해요. 프로젝트 파일은 실행할 프로그램을 지정할 수 없어요. 모든 키는 [설정 레퍼런스](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/CONFIGURATION.md)에 있어요.
 
 ## 설치
 
-설치는 세 가지 명령이에요. 스크립트를 내려받고, 이 사이트가 제공하는 파일의 SHA-256과 대조한 다음 실행해요. 설치 프로그램은 자신의 릴리스로 고정되어 있어서, [다른 버전을 선택](#choose-a-version)하지 않는 한 이 페이지가 설명하는 릴리스인 `v1.1.4`을 정확히 설치해요.
+설치는 세 가지 명령이에요. 스크립트를 내려받고, 이 사이트가 제공하는 파일의 SHA-256과 대조한 다음 실행해요. 설치 프로그램은 자신의 릴리스로 고정되어 있어서, [다른 버전을 선택](#choose-a-version)하지 않는 한 정확히 `v2.0.1`을 설치해요.
 
 <VimInstall lang="ko" />
 
 설치 프로그램은 다음 순서로 진행해요.
 
-1. 운영체제와 패키지 관리자를 확인하고, git, curl, Lua 인터프리터가 없으면 설치해요(`--skip-packages`를 쓰면 아무것도 설치하지 않아요).
-2. 버전을 결정해요. 자신의 릴리스 또는 `--version`으로 요청한 릴리스예요.
+1. 운영체제와 패키지 관리자를 확인하고, git과 curl이 없으면 설치해요(`--skip-packages`를 쓰면 아무것도 설치하지 않아요).
+2. 버전을 결정해요. 자신의 릴리스 또는 요청한 릴리스예요.
 3. `--nvim X.Y.Z`를 쓰면 해당 Neovim 릴리스를 `~/.local/opt`에 설치하고, Neovim이 게시한 SHA-256으로 검증해요.
-4. 기존 Neovim 설정을 건드리기 전에 먼저 물어봐요. 터미널이 없으면 아무것도 바꾸지 않고 멈춰요. 단, `--yes`를 주면 그 설정을 옆으로 옮겨 둬요.
-5. 저장소를 `~/.config/nvim`에 클론하고, 이미 있으면 업데이트해요.
-6. 저장소 자체의 `lua install.lua`를 실행해요.
-7. 플러그인을 헤드리스로 설치하고 확인하므로 종료했다가 다시 여는 단계가 없어요. `--strict`를 쓰면 플러그인 설치가 실패하거나 불완전할 때 오류로 처리해요.
+4. 다른 Neovim 설정을 건드리기 전에 먼저 물어봐요. 터미널이 없으면 멈추고 그 설정을 그대로 둬요. 단, `--yes`를 주면 그 설정을 옆으로 옮겨 둬요.
+5. 저장소를 `~/.config/nvim`에 클론하고, 이미 있으면 그 자리에서 업데이트하며 `dwpvim.json`은 유지해요.
+6. `--tools`를 쓰면 패키지 관리자에게 ripgrep과 `fd`를, `--lsp`를 쓰면 언어 서버를 요청해요. 이것들이 없어도 에디터는 동작해요.
+7. 설치된 에디터를 시작하고 상태 점검을 실행해요. `--strict`를 쓰면 여기서 발견된 문제를 오류로 처리해요.
 
-여기서 제공하는 스크립트는 `v1.1.4` 태그의 `install.sh`와 바이트 단위로 동일한 사본이에요. 체크섬은 그 옆의 `https://deepworkplan.com/vim/install.sh.sha256`에서 제공하므로, `shasum -a 256 -c install.sh.sha256`(Linux에서는 `sha256sum -c install.sh.sha256`)로 내려받은 파일을 검증할 수 있어요. 두 번째 출처로도 확인하려면 GitHub 릴리스에 있는 `SHA256SUMS`의 `install.sh` 줄과 비교하세요. 모든 옵션을 보려면 `bash install.sh --help`를 실행하세요.
+여기서 제공하는 스크립트는 `v2.0.1` 태그의 `install.sh`와 바이트 단위로 동일한 사본이에요. 체크섬은 그 옆의 `https://deepworkplan.com/vim/install.sh.sha256`에서 제공해요. 두 번째 출처로도 확인하려면 GitHub 릴리스에 있는 `SHA256SUMS`의 `install.sh` 줄과 비교하세요. 모든 옵션을 보려면 `bash install.sh --help`를 실행하세요.
+
+<a id="coming-from-version-1" class="scroll-mt-24"></a>
+
+## 버전 1에서 넘어오기
+
+설치 프로그램은 손대지 않은 버전 1을 **묻지 않고 그 자리에서 업데이트해요**. 그 파일을 편집했거나 거기에 커밋을 만들었다면 먼저 물어보거나, 아무것도 바꾸지 않고 멈춰요. 실행하기 전에 무엇이 바뀌는지 알아 두세요.
+
+- **키가 새로워졌어요.** 모든 매핑을 다시 정의했어요. `SPC h h`로 볼 수 있어요.
+- **Deep Work Plan 뷰가 없어졌어요.** 계획 브라우저, 계획 리더, 레인 뷰는 버전 2에 없고, Markdown 미리보기도 없어요.
+- **설정은 처음부터 다시 시작해요.** `dwpvim.json`은 유지되지만 버전 1 설정은 읽지 않아요. 에디터가 알 수 없는 키의 이름을 알려 줘요.
+- **플러그인이 없어요.** 버전 1이 내려받은 것은 쓰이지 않은 채 데이터 디렉터리에 남고, 설치 프로그램이 그 위치를 알려 줘요.
+
+버전 1을 계속 쓰려면 `v1.1.4` 릴리스를 유지하세요. 버전 2 설치 프로그램은 더 오래된 릴리스를 설치하지 않아요. [그 릴리스와 함께 게시된 설치 프로그램](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4)을 사용하세요.
 
 <a id="choose-a-version" class="scroll-mt-24"></a>
 
 ## 버전 선택
 
-기본적으로 설치 프로그램은 자신의 릴리스인 `v1.1.4`을 설치해요. 다른 버전을 선택하려면 `DWP_VIM_VERSION`을 설정하거나 `--version`을 전달하세요. 둘은 같은 일을 하므로 더 읽기 쉬운 쪽을 쓰면 되고, 플래그가 환경 변수보다 우선해요. 둘 다 다음 형식을 받아요.
+`--version`을 전달하거나 `DWP_VIM_VERSION`을 설정하세요. 플래그가 환경 변수보다 우선해요. 설치할 수 있는 가장 오래된 릴리스는 `2.0.0`이에요.
 
 | 형식 | 예시 | 설치되는 것 |
 |---|---|---|
-| 정확한 버전 | `1.0.0` 또는 `v1.0.0` | 해당 릴리스 |
-| 최소 버전 | `'>=0.4.2'` | 최소 버전 이상인 가장 새로운 안정 릴리스 |
+| 정확한 버전 | `2.0.1` 또는 `v2.0.1` | 해당 릴리스 |
+| 최소 버전 | `'>=2.0.0'` | 최소 버전 이상인 가장 새로운 안정 릴리스 |
 | 최신 | `latest` | 가장 새로운 안정 릴리스 |
 
-위의 다운로드와 체크섬 확인을 마친 다음 실행하세요.
-
 ```bash
-
-# exact version
-DWP_VIM_VERSION=1.0.0 bash install.sh
-bash install.sh --version 1.0.0
-
-# minimum floor: the newest stable release at or above 0.4.2
-DWP_VIM_VERSION='>=0.4.2' bash install.sh
-
-# latest stable release
+bash install.sh --version 2.0.1
+DWP_VIM_VERSION='>=2.0.0' bash install.sh
 bash install.sh --version latest
 ```
 
-셸이 `>`를 리디렉션으로 읽지 않도록 최소 버전은 따옴표로 감싸세요. 버전은 안정 릴리스 태그로만 해석돼요. 브랜치나 커밋을 쓰려면 대신 `DWP_VIM_REF`를 설정하세요(`DWP_VIM_REF=main`은 `main`을 따라가요). 버전과 ref가 서로 맞지 않으면 오류예요.
+셸이 `>`를 리디렉션으로 읽지 않도록 최소 버전은 따옴표로 감싸세요. 브랜치나 커밋을 쓰려면 대신 `DWP_VIM_REF`를 설정하세요(`DWP_VIM_REF=main`은 `main`을 따라가요).
 
 ### 컨테이너와 CI
 
-터미널이 없고 root 권한도 없는 경우가 많은 이미지나 CI 작업에서는, 스크립트를 내려받아 검증한 다음 결과를 재현 가능하게 만드는 플래그와 함께 한 단계로 실행하세요.
+이미지나 CI 작업에서는 스크립트를 내려받아 검증한 다음, 결과를 재현 가능하게 만드는 플래그와 함께 root가 아닌 사용자로 실행하세요.
 
 ```bash
 curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
 sha256sum -c install.sh.sha256 && \
-bash install.sh --version 1.0.0 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 ```
 
-- `--version 1.0.0`은 에디터 릴리스를 고정해요.
-- `--nvim 0.12.5`는 해당 Neovim 릴리스를 `~/.local/opt/nvim-v0.12.5`에 설치하고 `~/.local/bin/nvim`으로 링크하며, Neovim이 게시한 SHA-256으로 검증해요(Linux와 macOS).
-- `--skip-packages`는 시스템 패키지를 설치하지 않아요. 이미지에 git, curl, Lua가 이미 있어야 해요.
-- `--strict`는 헤드리스 플러그인 설치가 실패하거나 플러그인이 빠져 있으면 0이 아닌 코드로 종료해요. 또한 모든 플러그인과 pckr가 릴리스의 `pckr/lockfile.lua`에 고정된 커밋으로 체크아웃되어 있는지 확인해요.
-
-모든 플래그에는 대응하는 환경 변수가 있어요(`DWP_VIM_VERSION`, `DWP_VIM_NVIM`, `DWP_VIM_SKIP_PACKAGES=1`, `DWP_VIM_STRICT=1`). `--yes`는 옆으로 옮겨야 할 Neovim 설정이 이미지에 이미 들어 있을 수 있을 때만 추가하세요.
+`--skip-packages`는 시스템 패키지를 설치하지 않으므로 이미지에 git, curl, tar가 이미 있어야 해요. 모든 플래그에는 `DWP_VIM_NVIM`이나 `DWP_VIM_STRICT=1`처럼 대응하는 환경 변수가 있어요.
 
 ## 요구 사항과 플랫폼
 
 - Neovim 0.12 이상. 직접 설치하거나, `--nvim X.Y.Z`로 설치 프로그램이 검증된 릴리스를 추가하게 하세요(Linux와 macOS).
-- Lua: `lua`, `lua5.4`, `luajit` 중 하나. 없으면 설치 프로그램이 하나 추가해요.
-- macOS, Linux, WSL에서는 설치 프로그램을 실행해요. Windows에는 저장소 README에 수동 방법이 있어요. winget으로 Neovim을 설치하고, `v1.1.4` 태그를 `%LOCALAPPDATA%\nvim`에 클론한 다음, Git Bash에서 `lua install.lua`를 실행하세요.
-- GPL-3.0 라이선스: 자유롭게 사용하고 연구하고 수정할 수 있어요.
+- git과 curl. 없으면 설치 프로그램이 추가해요.
+- macOS, Linux, WSL에서는 설치 프로그램을 실행해요. Windows에서는 winget으로 Neovim을 설치하고 `v2.0.1` 태그를 `%LOCALAPPDATA%\nvim`에 클론하세요. 그 클론이 설치의 전부예요.
 
-## 업데이트, 버전 고정, 제거
+## 업데이트와 제거
 
-업데이트하려면 더 새로운 릴리스의 설치 프로그램을 실행하거나 `bash install.sh --version latest`를 실행하세요. 다시 실행하면 기존 DeepWorkPlan Vim 체크아웃을 선택한 릴리스로 옮기고, 브랜치는 그대로 두며, 로컬 변경은 절대 초기화하지 않아요. 로컬 변경이나 커밋이 사라질 상황이면 멈추고 아무것도 바꾸지 않아요.
+업데이트하려면 더 새로운 릴리스의 설치 프로그램을 실행하거나 `bash install.sh --version latest`를 실행하세요.
 
-릴리스를 고정하려면 `--version`을 사용하세요([버전 선택](#choose-a-version) 참고). 브랜치나 커밋은 `DWP_VIM_REF`를 설정하세요. 릴리스를 권장해요. `v0.4.0` 이전 릴리스에는 제스처, 계획 브라우저, Markdown 뷰어, 이 설치 프로그램이 들어 있지 않아요.
-
-```bash
-
-# pin a specific release, here the previous one
-curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
-curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
-shasum -a 256 -c install.sh.sha256 && \
-bash install.sh --version 0.5.1
-```
-
-제거하려면 설정 디렉터리에서 `lua delete.lua`를 실행하세요. 설정, 플러그인, Mason 데이터, 캐시와 상태, 설치 프로그램이 복사한 글꼴을 지우고, Neovim 실행 파일과 시스템 패키지는 그대로 둬요.
+제거하려면 에디터와 함께 제공되는 스크립트를 실행하세요. 지울 것을 나열하고, 먼저 물어보고, 설치 프로그램이 옆으로 옮겨 둔 설정을 되돌릴지도 제안해요. Neovim은 설치된 채로 남아요.
 
 ```bash
-cd ~/.config/nvim && lua delete.lua
+bash ~/.config/nvim/uninstall.sh
 ```
 
 ## 자주 묻는 질문
 
 ### 제 Neovim 설정을 덮어쓰나요?
 
-아니요, 승인 없이는 덮어쓰지 않아요. DeepWorkPlan Vim이 아닌 설정을 발견하면, 대화형 실행에서는 `~/.config/previous-deepworkplan-vim`으로 옮기기 전에 먼저 물어봐요. 터미널이 없으면 아무것도 바꾸지 않고 멈춰요. 단, `--yes`를 주면 사람 개입 없이 옆으로 옮겨 둬요. 그 백업 경로가 이미 있으면 항상 아무것도 바꾸지 않고 멈춰요.
+승인 없이는 덮어쓰지 않아요. 설치 프로그램은 DeepWorkPlan Vim이 아닌 설정을 발견하면 `~/.config/previous-deepworkplan-vim`으로 옮기기 전에 먼저 물어봐요. 터미널이 없으면 `--yes`를 전달하지 않는 한 멈추고 그 설정을 그대로 둬요. 기존 DeepWorkPlan Vim 버전 1은 달라요. [그 자리에서 업데이트](#coming-from-version-1)돼요.
 
-### Windows에서도 동작하나요?
+### 제 Deep Work Plan을 보여 줄 수 있나요?
 
-설치 프로그램은 Windows에서 실행되지 않아요. 저장소 README의 수동 방법을 쓰거나 WSL 안에서 설치 프로그램을 실행하세요.
+버전 2에는 계획 뷰가 없어요. 계획은 `.dwp/plans/` 아래의 Markdown이므로 탐색기에서 파일을 열 수 있어요. 탐색기에서 `H`를 누르면 숨김 파일이 보여요. 검색기는 `.gitignore`를 따르므로 `.dwp/`를 무시하는 저장소에서는 계획을 나열하지 않아요. 계획이 어디까지 왔는지 보려면 에이전트에게 [`/dwp-status`](/kit/dwp-status)를 요청하세요.
 
 ### 쓰려면 Deep Work Plan이 필요한가요?
 
-아니요. 무엇보다 에디터예요. Deep Work Plan 스킬을 설치하지도 요구하지도 않아요. `.dwp/plans/` 폴더가 생기기 전까지 계획 브라우저가 보여 줄 것이 없을 뿐이에요.
+아니요. 무엇보다 에디터이고, Deep Work Plan 스킬을 설치하지도 요구하지도 않아요.
 
 ### vim 애드온은 이것을 어떻게 쓰나요?
 
-Deep Work Plan v8은 온보딩 중에 이 에디터를 선택 `vim` 애드온으로 제안해요. 애드온은 에디터의 `addon/surface.json`을 통해 기존 설치를 읽기 전용으로 감지하고, 버전이 고정되고 체크섬이 검증된 설치는 동의할 때만 제안해요. 명시적인 승인 없이 기존 Neovim 설정을 덮어쓰지 않으며, 결코 필수가 아니에요.
-
-### 코딩 에이전트는 어떻게 쓰나요?
-
-터미널에서 일하는 사람과 코딩 에이전트를 위해 만들었어요. 키바인딩은 계약 테스트로 고정되어 있어서, 손에 익은 감각과 에이전트의 기대가 업데이트 후에도 유지돼요.
-
-### 어떤 버전을 받나요?
-
-설치 프로그램은 자신이 속한 릴리스(현재는 `v1.1.4`)를 설치해요. 다른 버전을 원하면 `--version`이나 `DWP_VIM_VERSION`으로 정확한 버전, `>=` 최소 버전 또는 `latest`를 선택하세요. `DWP_VIM_REF`는 브랜치나 커밋을 받아요. `DWP_VIM_REF=main`은 `main`을 따라가요. 이 페이지는 여기 나열된 모든 기능을 담은 릴리스 `v1.1.4`을 설명해요.
+Deep Work Plan v8은 온보딩 중에 이 에디터를 선택 `vim` 애드온으로 제안해요. 애드온은 에디터의 `addon/surface.json`을 통해 기존 설치를 읽기 전용으로 감지하고, 버전이 고정되고 체크섬이 검증된 설치는 동의할 때만 제안해요. 결코 필수가 아니에요.
 
 ### 라이선스는 무엇이고 어디서 왔나요?
 
-GPL-3.0이에요. Andrés M Prieto의 mu-vim에서 파생되었고, 크레딧은 저장소에 남아 있어요.
+MIT예요. 버전 2는 Andrés M Prieto의 [mu-vim](https://github.com/AndresMpa/mu-vim)에서 영감을 받았지만 코드는 전혀 공유하지 않아요. `v1.1.4`까지의 버전은 mu-vim에서 파생되었고, 각 태그에서 GPL-3.0으로 유지돼요.
 
 ## 소스와 라이선스
 
-소스는 [DeepWorkPlan Vim 저장소](https://github.com/DailybotHQ/deepworkplan-vim)에 있어요. 공개되어 있고 GPL-3.0 라이선스이며, [mu-vim](https://github.com/AndresMpa/mu-vim)에서 파생되었어요.
+소스는 공개된 [DeepWorkPlan Vim 저장소](https://github.com/DailybotHQ/deepworkplan-vim)이고, MIT 라이선스예요.
 
 ## 관련 키트 항목
 

@@ -95,7 +95,7 @@ describe('installer constants', () => {
 
   it('links the Windows manual path to the repository install section', () => {
     expect(VIM_REPO_INSTALL_URL).toBe(
-      'https://github.com/DailybotHQ/deepworkplan-vim#install-host'
+      'https://github.com/DailybotHQ/deepworkplan-vim#install-and-quickstart'
     );
   });
 });

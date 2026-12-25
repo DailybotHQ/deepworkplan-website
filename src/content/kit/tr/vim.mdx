@@ -1,13 +1,13 @@
 ---
 title: DeepWorkPlan Vim
-description: "Deep Work Plan için tasarlanmış terminal düzenleyicisi: plan tarayıcısı, Markdown görüntüleyici ve komut dizinli Neovim 0.12+ yapılandırması, tek kurulum."
+description: "Kodlama ajanlarının değiştirdiklerini incelemek için hızlı terminal düzenleyicisi: Neovim 0.12 üzerinde gezgin, bulucu ve yan yana git farkı, sıfır eklenti."
 kind: addon
 lang: tr
 order: 6
 software:
   applicationCategory: DeveloperApplication
   operatingSystem: [macOS, Linux, WSL]
-  license: https://www.gnu.org/licenses/gpl-3.0.html
+  license: https://opensource.org/license/mit
   installUrl: https://deepworkplan.com/vim/install.sh
   sameAs:
     - https://github.com/DailybotHQ/deepworkplan-vim
@@ -18,229 +18,186 @@ import VimInDwpLoop from '@/components/diagrams/kit/VimInDwpLoop.astro';
 
 # DeepWorkPlan Vim
 
-**DeepWorkPlan Vim**, Deep Work Plan için terminal düzenleyicisidir: terminalde çalışan insanlar ve kodlama ajanları için bir Neovim yapılandırması. Planlarınız, belgeleriniz ve tüm komutların dizini tek bir tuş uzağınızda.
+**DeepWorkPlan Vim**, bir depoda gezinmek, nelerin değiştiğini görmek, her farkı okumak ve onu tutmak ya da atmak için hızlı bir terminal düzenleyicisidir. Neovim 0.12 veya daha yenisinde çalışır, yerel Lua ile yazılmıştır ve hiç eklenti kullanmaz.
 
-Ayrı bir üründür ve Deep Work Plan v8'nin (pack `v8.1.8`) isteğe bağlı `vim` eklentisi olarak sunulur. Deep Work Plan herhangi bir düzenleyiciyle ya da hiçbiriyle çalışır; düzenleyici de Deep Work Plan gerektirmez: bir makineye tek başına eklersiniz ve plan olsun ya da olmasın düzenleyici olarak çalışır. Bu sayfa, `v1.0.0` ile başlayan kararlı serinin bir ara (minor) sürümü olan **v1.1.4** sürümünü anlatır: `v1.0.0` sürümünden itibaren kurulum programı ve bayrakları (karşılık gelen `DWP_VIM_*` değişkenleriyle), eklenti yüzeyi (`addon/surface.json`, arayüz 1), `:DwpPlans`, `:DwpLanes`, `:DwpCommands` ve `:DwpConfig` düzenleyici komutları, `dwpvim.json` anahtarları ve eşleme sözleşmesinin sabitlediği tuş atamaları yalnızca yeni bir ana sürümde uyumsuz biçimde değişir.
+Ayrı bir üründür ve Deep Work Plan v8'in (pack `v8.2.0`) isteğe bağlı `vim` eklentisi olarak sunulur. İkisi de diğerine ihtiyaç duymaz: Deep Work Plan herhangi bir düzenleyiciyle ya da hiçbiriyle çalışır; bu düzenleyici de hiçbir skill gerektirmez ve plan okumaz. Bu sayfa, sıfırdan yazılmış yeni bir düzenleyici olan **v2.0.1** sürümünü anlatır. 1. sürümü kullanıyorsanız güncellemeden önce [1. sürümden geçiş](#coming-from-version-1) bölümünü okuyun.
 
 Deep Work Plan’in dört temel direği vardır: önce spesifikasyon, depo harness’tir, loop engineering ve ölçülmüş verimlilik. Eklentiler ve entegrasyonlar harness’i ve döngüyü genişletebilir; metodoloji tek başına da çalışır.
 
-## Deep Work Plan için neden terminal düzenleyicisi
+## Ajan çalışması için neden bir terminal düzenleyicisi
 
-Deep Work Plan, `.dwp/plans/` altında bir Markdown klasörüdür: bir hedef, atomik görevler, doğrulama kapıları ve sürekli bir günlük. İnsanlar gözden geçirir, ajanlar yürütür ve ikisi de çoğu zaman bunu terminalde yapar. Bu iş için yapılmış bir düzenleyici üç şeyi yakın tutar: planın kendisini, çevresindeki belgeleri ve sizi ikisi arasında gezdiren tuşları.
+Kodlama ajanları aynı anda birçok dosyayı değiştirir ve sonucu birinin okuması gerekir. DeepWorkPlan Vim dosya ağacını, değişen dosyaları ve yan yana farkı, ajanların çalıştığı terminalin içinde bir iki tuş uzağınıza getirir.
 
-DeepWorkPlan Vim işte bu düzenleyicidir. Amaç, terminalde küçük bir VS Code'dur: dosyalarda gezinmek, hangi dosyaların değiştiğini görmek, farkı incelemek ve değişiklikleri onaylamak ya da atmak; dostça ve hafif, önce ajan odaklı ve plan durumu her zaman görünür. Dil sunucuları, tamamlama, biçimlendirme, bulanık arama, bir dosya ağacı ve seçilmiş renk temalarını tembel yükleme ile sunan özenle hazırlanmış bir Neovim yapılandırması; üstüne onu Deep Work Plan düzenleyicisi yapan birkaç yüzey eklenir.
+Bir Deep Work Plan'de bu, tamamlanmış bir görev ile kabul edilmiş bir görev arasındaki andır: ajanın ne yaptığını okur, iyi değişiklikleri tutar, gerisini atarsınız.
 
 <VimInDwpLoop lang="tr" class="not-prose my-10" />
 
-## Tur: eskimeyen bir komut dizini
+## Neler elde edersiniz
 
-`SPC h h` tuşlarına (Boşluk, leader tuşudur) basın ya da `:DwpCommands` komutunu çalıştırın; düzenleyici sahip olduğu her eşlemeyi tek satırlık bir açıklamayla listeler. Liste canlı tuş eşlemelerinden üretilir; bu yüzden herhangi bir yerde tanımlanan bir eşleme kayıt gerekmeden dizinde görünür ve dizin eskiyemez.
+`SPC` leader tuşudur, yani Boşluk.
 
-Turun tamamı bu: `nvim` başlatın, ardından Boşluk, `h`, `h` tuşlarına basın.
+| Yapmak istediğiniz | Tuşlar | Ne görürsünüz |
+|---|---|---|
+| Klasörlerde gezinmek | `SPC e` | Sola sabitlenmiş dosya gezgini, her dosyanın git durumuyla birlikte |
+| Dosya bulmak | `SPC f f` veya `Ctrl-p` | Önizlemeli bir bulanık arama; `SPC f o` son dosyaları listeler |
+| Metinde aramak | `SPC f w` | Siz yazdıkça eşleşmeler |
+| Değişiklikleri incelemek | `SPC g s` | Değişen dosyalar; Enter yan yana farkı açar |
+| Commit etmek | `SPC g c` | Bir commit arabelleği; `SPC g f` pull yapar (yalnızca fast-forward), `SPC g P` push yapar |
+| Terminal açmak | `SPC t t`, `SPC t f` | Bölünmüş pencerede ya da yüzen bir terminal |
+| Kopyalamak, yapıştırmak, geri almak | `SPC c`, `SPC v`, `SPC z` | Sistem panosu; `SPC c` seçimi kopyalar |
+| Kaydetmek, çıkmak | `SPC s`, `SPC q q` | `SPC q q`, kaydedilmemiş bir değişiklik varsa çıkmaz; `SPC q w` her şeyi kaydedip çıkar |
+| Temayı değiştirmek | `SPC T t` | Açık ya da koyu tema |
+
+- **Hızlı.** Yapılandırma, yalın Neovim'e birkaç milisaniye ekler; projenin CI ortamında yaklaşık 3 ms.
+- **Başlangıçta indirilecek bir şey yok.** Her özellik, Neovim'in yerleşik API'leri üzerinde çalışan, depodaki Lua kodudur.
+- **İşinize özen gösterir.** Silme, üzerine yazma ve atma işlemleri önce sorar; hazırlama (stage) ve atma işlemleri her seferinde tek bir dosyaya ya da tek bir değişiklik bloğuna uygulanır.
+
+## Bir ajanın neyi değiştirdiğini inceleyin
+
+1. `SPC g s` tuşlarına basın. Panel, değişen dosyaları hazırlanmış (staged), hazırlanmamış (unstaged) ve izlenmeyen (untracked) olarak gruplar.
+2. Farkını yan yana iki pencerede okumak için bir dosyanın üzerinde Enter'a basın. `q` listeye döner.
+3. Listede dosyayı hazırlamak için `s`, hazırlamayı geri almak için `u`, atmak için `d` tuşuna basın. Atma işlemi önce sorar.
+4. Değişiklik değişiklik karar vermek için `]c` ve `[c` ile bloklar arasında atlayın, ardından bir bloğu `SPC g h s` ile hazırlayın ya da `SPC g h r` ile atın.
+5. `SPC g c` ile commit edin.
+
+Üzerinde işlem yapmak iş kaybına yol açabilecekse düzenleyici dosyaya dokunmaz ve nedenini söyler: örneğin dosyada kaydedilmemiş değişiklikler ya da çözülmemiş bir çakışma varsa. Push asla zorlamaz, pull asla birleştirme yapmaz.
+
+## Her tuş, aranabilir
+
+Tüm eşlemeleri listelemek için `SPC h h` tuşlarına basın. Süzmek için yazın, seçtiğinizi çalıştırmak için Enter'a basın. Tuşlar [belgelenmiş bir sözleşmedir](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/KEYBINDINGS.md) ve bir test bu sözleşmeyi canlı düzenleyiciyle karşılaştırır; böylece insanlar da ajanlar da ona güvenebilir.
 
 <VimCommandIndex lang="tr" class="not-prose my-10" />
 
-## Neler elde edersiniz
+## Dil sunucuları
 
-Beş özellik, her biri tek bir tuş uzağınızda.
+Tamamlama, tanımlar, başvurular, yeniden adlandırma, kod eylemleri ve tanılamalar, dokuz dil sunucusu için Neovim'in kendi istemcisinden gelir. Düzenleyici dil sunucusu indirmez: sisteminizdekileri kullanır. `:DwpLsp` hangilerinin sizde olduğunu ve kalanların nasıl kurulacağını gösterir; `install.sh --lsp` ise bunları paket yöneticinizden ister.
 
-| Özellik | Tuşlar | Ne yapar |
-|---|---|---|
-| Oluşturulan komut dizini | `SPC h h` | Yapılandırmadaki her eşleme, canlı tuş eşlemelerinden üretilir. |
-| VS Code tarzı hareketler | `<C-a>`, `SPC y` | Tek tuşla tüm dosyayı seçin ve sistem panosuna kopyalayın. Düz `y` de oraya kopyalar, çünkü pano sistem geneline açıktır; pano aracının bulunmadığı yerlerde (bir konteyner, bir SSH oturumu) kopya OSC 52 üzerinden iletilir. |
-| Deep Work Plan tarayıcısı | `SPC P` | Deponuzdaki planların durumlarına göre gruplanıp ilerleme çubuklarıyla gösterildiği bir kenar çubuğu; okuyucusunu açmak için bir plana tıklayın. |
-| Markdown görüntüleyici | `SPC m p`, `SPC m r` | Markdown'ı tarayıcıda önizleyin ya da arabellekte işleyin. |
-| Doğrulanmış kurulum | — | macOS, Linux ve WSL için kendi kendine yeten bir kurulum programı; Windows için belgelenmiş elle kurulum yolu. |
+## Ayarlar
 
-## Düzenleyiciden çıkmadan planlar
-
-`SPC P`, `:DwpPlans` ya da durum satırı bölümüne bir tıklama plan kenar çubuğunu açar. Geçerli dizindeki ve Neovim yapılandırma dizinindeki her `.dwp/plans/` klasörünü kapsar ve planları en çok dikkat isteyenden başlayarak gruplar. Düzenleyicide etiketler `Working`, `Needs attention`, `Ready`, `Not started` ve `Done` biçimindedir. Her plan bir ilerleme çubuğu gösterir.
-
-Okuyucuyu açmak için bir plana tıklayın ya da üzerinde Enter'a basın: tek cümlelik hedef, durum ve ilerleme, geçerli görevin işaretlendiği görev listesi ve planın kendi dosyalarına sade bir dille atlamalar. Durum satırı canlı etkin planı gösterir, başlangıç ekranı ise ilk üçü listeler. Bu yüzeyler planları açıklar; `.dwp/` altına asla yazmaz.
-
-Kenar çubuğu hem fareye hem klavyeye yanıt verir. Bir planın yanındaki küçük ok görevlerini ve dosyalarını gösterir ya da gizler; bir göreve ya da dosyaya tıklamak onu açar. `j`, `k`, ok tuşları, `Ctrl-n` ve `Ctrl-p` boş satırları ve süslemeleri atlayarak plandan plana geçer. Her bölüm sayısını gösterir, durum renkleri simgeyi ve ilerleme çubuğunu işaretler, canlı planların başlıkları belirgin, tamamlanmış planlarınki soluktur ve altıdan fazla plan içeren Done grubu kapalı açılır. Pencere salt okunurdur ve sessizdir: düzenleme tuşları hata yazdırmak yerine hiçbir şey yapmaz.
-
-Planlar ve dosya ağacı sırayla açılır: bir kenar çubuğunu açmak diğerini kapatır, böylece aynı anda tek bir şeye bakarsınız. Okuyucu, plan kenar çubuğuyla birlikte kapanır. Bir kenar çubuğunu açmanın diğerini kapatıp kapatmayacağını `dwpvim.json` içindeki `sidebars.exclusive` anahtarı belirler.
-
-Bir orkestratör planı — diğer depolardaki şeritleri koordine eden bir lider — ayrıca salt okunur bir şeritler görünümü de alır: `:DwpLanes` ya da plan kenar çubuğunda `L`. Planın şerit tablolarını okur ve her şeridin canlı durumunu `herdr-peers lanes` üzerinden gösterir; erişilebilir bir Herdr yoksa bunu belirtir ve yalnızca tabloları gösterir. Bkz. [Birçok ajanı çalıştırmak](/methodology/06-orchestration).
-
-Bir planın Markdown dosyalarını yerinde okumak için `SPC m p` geçerli arabelleği tarayıcıda önizler, `SPC m r` ise arabellek içinde işler. İkisi de yalnızca Markdown arabelleklerinde çalışır.
-
-## DeepWorkPlan Vim 1.1.0'dan itibaren (arayüz 1)
-
-1.1.0 sürümü, 8.0.0 paketinin kaydettiklerine salt okunur, eklemeli görünümler ekler. Her biri yalnızca veri mevcut olduğunda görüntülenir: bir v7 planı tam olarak önceki gibi görüntülenir ve düzenleyici plan durumuna asla yazmaz.
-
-- **Plan kuyruğu.** Plan kenar çubuğu ve okuyucu, paketin plan kuyruğunu (`.dwp/queue.json`, şema `dwp-queue-v1`) gösterir: her planın kuyruktaki yeri ve durumu.
-- **Yapılandırılmış engeller.** Engellenmiş bir plan, engel sınıfını (C1–C7) ve engeli kimin çözeceğini (`resolver: lead` ya da `human`; çözücüsü belirtilmemiş bir engel insana aittir) gösteren bir rozet taşır.
-- **Özerklik duruşu.** Okuyucu, hedefin yanında bir `plan-contract/v8` sözleşmesinin `autonomy` bloğunu gösterir — durma bütçesi, beyin, istem gönderilebilen paneller, bildirim hedefleri ve kuyruk başlangıcı — ve eksik her anahtara spesifikasyonda kayıtlı varsayılanı uygular.
-
-Ürünün kendi harness’i 8.0.0 paketini ve herdr-peers 2.1.0 sürümünü vendor olarak içerir; her biri kendi sürümünün `SHA256SUMS` dosyasına karşı dosya dosya doğrulanmıştır.
-
-## Başlangıç panosu
-
-Başlangıç ekranı DeepWorkPlan Vim'e özgüdür. Braille karakterleriyle oyulmuş Deep Work Plan logosunu, P harfinin altına yerleştirilmiş küçük bir VIM yazısını, altında bir "powered by Dailybot" ibaresini ve sağda oyma bir sahneyi gösterir: Deep Work Plan deniz feneri ve denizinde yelken açan bir gemi. Pano ekrandayken ışık huzmesi yavaşça atar; bunu kapatmak için `vim.g.dwp_greeter_pulse = false` ayarlayın.
-
-Sahne, pencerenin boş bıraktığı satır sayısına göre seçilen altı yükseklikte gelir. Daha dar bir pencerede yazı işareti sahnenin üstüne yığılır ya da tek başına durur. Geniş pencereler kısayolları ve "Your plans" bölümünü yan yana, dar olanlar üst üste gösterir. İmlecin altındaki satırı etkinleştirmek için Enter'a basın; `SPC P` plan kenar çubuğunu açar.
-
-## Kenar çubuklarını yapılandırma
-
-Bir `dwpvim.json` dosyası iki kenar çubuğunun hangi tarafta duracağını ve ne kadar geniş olacağını belirler. Düzenleyicinin dizinindeki (`~/.config/nvim`) dosya her projeye uygulanır; Neovim'i başlattığınız dizindeki bir `.dwpvim.json` ise o proje için onu geçersiz kılar. Ayarlar başlangıçta okunur; bu yüzden bir dosyayı düzenledikten sonra Neovim'i yeniden başlatın.
+Ayarlar, düzenleyicinin dizinindeki (`~/.config/nvim`) `dwpvim.json` dosyasında durur. Bir projedeki `.dwpvim.json`, o proje için bunları geçersiz kılar.
 
 ```json
 {
-  "tree":  { "side": "left", "width": 40 },
-  "plans": { "side": "left", "width": 48 },
-  "sidebars": { "exclusive": true }
+  "explorer": { "auto_open": "no_args", "width": 40 },
+  "theme": { "variant": "light" }
 }
 ```
 
 | Anahtar | Değerler | Varsayılan | Ne yapar |
 |---|---|---|---|
-| `tree.side` | `"left"` veya `"right"` | `"left"` | Dosya ağacının tarafı (`SPC n`) |
-| `tree.width` | 20 ile 120 arasında tam sayı | `40` | Ağacın en büyük genişliği; yine de içeriğine göre daralır |
-| `plans.side` | `"left"` veya `"right"` | `"left"` | Plan kenar çubuğunun tarafı (`SPC P`) |
-| `plans.width` | 20 ile 120 arasında tam sayı | `48` | Plan kenar çubuğunun en büyük genişliği |
-| `sidebars.exclusive` | `true` veya `false` | `true` | Aynı anda tek kenar çubuğu; `false` ikisinin de açık kalmasına izin verir |
+| `explorer.auto_open` | `"always"`, `"no_args"` veya `"never"` | `"always"` | Gezginin ne zaman kendiliğinden açılacağı |
+| `explorer.width` | 20 ile 120 arasında tam sayı | `32` | Gezginin sütun cinsinden genişliği |
+| `explorer.show_hidden` | `true` veya `false` | `false` | Nokta ile başlayan dosyaların başlangıçta listelenip listelenmeyeceği |
+| `theme.variant` | `"dark"` veya `"light"` | `"dark"` | Başlangıçtaki tema |
+| `picker.preview` | `true` veya `false` | `true` | Dosya bulucunun önizleme penceresi |
 
-Dosyanın bulunmaması sorun değildir. Geçerli JSON olmayan bir dosya, bilinmeyen bir anahtar ya da geçersiz bir değer yok sayılır ve bildirilir, asla ölümcül olmaz. Yürürlükteki her değeri, geldiği dosyayı ve bulunan sorunları görmek için `:DwpConfig` çalıştırın.
-
-## Daha hafif bir düzenleyici
-
-0.6.0 sürümü kimsenin kullanmadığı şeyleri kaldırır; böylece sabitlenecek eklenti ve ilk açılışta kurulup güncellenecek paket sayısı azalır:
-
-- On bir Mason dil sunucusu emekliye ayrıldı: efm, diagnosticls, tailwindcss, grammarly, bashls ile astro, svelte, Vue 2, Angular, SQL ve Vim script sunucuları.
-- nvim-lint kaldırıldı, çünkü hiçbir linter yapılandırılmamıştı.
-- prettier biçimlendirici girdileri kaldırıldı, çünkü hiçbir şey prettier kurmuyordu. `:Format` biome, black, shfmt ve stylua araçlarını korur.
-- marksman, bağlantıları izleme, bağlantı ve başlık tamamlama ile anahat için kalır; tanılamaları susturulmuştur. Markdown bilerek biçimlendiricisiz kalır.
-
-Yapılandırmanın listelediği sunucular dışında hiçbiri etkinleştirilmez; Mason önceki bir kurulumdan başka sunucular tutuyor olsa bile. Her eklenti, sunucu ve araç, orada bulunma gerekçesiyle birlikte [PLUGINS.md](https://github.com/DailybotHQ/deepworkplan-vim/blob/v1.1.4/docs/PLUGINS.md) içinde listelenir.
+Yanlış bir değer bir uyarıyla yok sayılır ve düzenleyiciyi asla durdurmaz. `:DwpConfig` yürürlükteki her değeri ve nereden geldiğini gösterir; `:DwpConfig reload` bir düzenlemeyi yeniden başlatmadan uygular. Proje dosyası, çalıştırılacak bir program belirtemez. Tüm anahtarlar [yapılandırma başvurusunda](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/CONFIGURATION.md) yer alır.
 
 ## Kurulum
 
-Kurulum üç komuttan oluşur: betiği indirin, bu sitenin sunduğu dosyanın SHA-256 değeriyle karşılaştırın, ardından çalıştırın. Kurulum programı kendi sürümüne sabitlenmiştir; bu nedenle tam olarak bu sayfanın anlattığı sürüm olan `v1.1.4` sürümünü kurar. İsterseniz [başka bir sürüm seçin](#choose-a-version).
+Kurulum üç komuttan oluşur: betiği indirin, bu sitenin sunduğu dosyanın SHA-256 değeriyle karşılaştırın, ardından çalıştırın. Kurulum programı kendi sürümüne sabitlenmiştir; bu nedenle [başka bir sürüm seçmediğiniz](#choose-a-version) sürece tam olarak `v2.0.1` sürümünü kurar.
 
 <VimInstall lang="tr" />
 
 Kurulum programı sırayla şunları yapar:
 
-1. İşletim sisteminizi ve paket yöneticinizi denetler; git, curl ve bir Lua yorumlayıcısı eksikse kurar (`--skip-packages` ile hiçbirini kurmaz).
-2. Sürümü çözümler: kendi sürümünü ya da `--version` ile istenen sürümü.
+1. İşletim sisteminizi ve paket yöneticinizi denetler; eksikse git ve curl kurar (`--skip-packages` ile hiçbirini kurmaz).
+2. Sürümü çözümler: kendi sürümünü ya da sizin istediğinizi.
 3. `--nvim X.Y.Z` ile o Neovim sürümünü `~/.local/opt` içine kurar ve Neovim'in yayımladığı SHA-256 değeriyle doğrular.
-4. Mevcut bir Neovim yapılandırmasına dokunmadan önce sorar. Terminal yoksa durur ve hiçbir şeyi değiştirmez; ancak `--yes` o yapılandırmayı kenara taşımasını söylerse taşır.
-5. Depoyu `~/.config/nvim` içine klonlar ya da zaten oradaysa günceller.
-6. Deponun kendi `lua install.lua` komutunu çalıştırır.
-7. Eklentileri başsız modda kurar ve denetler; kapatıp yeniden açma adımı yoktur. `--strict` ile başarısız ya da eksik bir eklenti kurulumu hata sayılır.
+4. Başka bir Neovim yapılandırmasına dokunmadan önce sorar. Terminal yoksa durur ve o yapılandırmaya dokunmaz; ancak `--yes` onu kenara taşımasını söylerse taşır.
+5. Depoyu `~/.config/nvim` içine klonlar ya da orada günceller ve `dwpvim.json` dosyanızı korur.
+6. `--tools` ile paket yöneticisinden ripgrep ve `fd`, `--lsp` ile dil sunucularını ister. Düzenleyici bunlar olmadan da çalışır.
+7. Kurulan düzenleyiciyi başlatır ve sağlık denetimini çalıştırır. `--strict` ile buradaki bir sorun hata sayılır.
 
-Burada sunulan betik, `v1.1.4` etiketindeki `install.sh` dosyasının bayt bayt aynı bir kopyasıdır. Sağlama toplamı hemen yanında, `https://deepworkplan.com/vim/install.sh.sha256` adresinde sunulur; böylece indirmeyi `shasum -a 256 -c install.sh.sha256` ile (Linux'ta `sha256sum -c install.sh.sha256` ile) doğrulayabilirsiniz. İkinci bir kaynaktan denetim için onu GitHub sürümündeki `SHA256SUMS` dosyasının `install.sh` satırıyla karşılaştırın. Tüm seçenekleri listelemek için `bash install.sh --help` çalıştırın.
+Burada sunulan betik, `v2.0.1` etiketindeki `install.sh` dosyasının bayt bayt aynı bir kopyasıdır. Sağlama toplamı hemen yanında, `https://deepworkplan.com/vim/install.sh.sha256` adresinde sunulur. İkinci bir kaynaktan denetim için onu GitHub sürümündeki `SHA256SUMS` dosyasının `install.sh` satırıyla karşılaştırın. Tüm seçenekleri listelemek için `bash install.sh --help` çalıştırın.
+
+<a id="coming-from-version-1" class="scroll-mt-24"></a>
+
+## 1. sürümden geçiş
+
+Kurulum programı, üzerinde değişiklik yapılmamış bir 1. sürümü **yerinde, sormadan** günceller. Dosyalarını düzenlediyseniz ya da orada commit yaptıysanız önce sorar veya hiçbir şeyi değiştirmeden durur. Çalıştırmadan önce nelerin değiştiğini bilin:
+
+- **Tuşlar yeni.** Tüm eşlemeler baştan tanımlandı; `SPC h h` bunları listeler.
+- **Deep Work Plan görünümleri kaldırıldı.** Plan tarayıcısı, plan okuyucusu ve şeritler görünümü 2. sürümde yoktur; Markdown önizlemesi de yoktur.
+- **Ayarlar baştan başlar.** `dwpvim.json` dosyanız korunur, ancak 1. sürümün ayarları okunmaz; düzenleyici tanımadığı anahtarları adlarıyla bildirir.
+- **Eklenti yok.** 1. sürümün indirdikleri veri dizininde kullanılmadan kalır ve kurulum programı yerini söyler.
+
+Sürüm 1'de kalmak için `v1.1.4` sürümünü koruyun. 2. sürümün kurulum programı daha eski sürümleri kurmaz: [o sürümle birlikte yayımlanan](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4) kurulum programını kullanın.
 
 <a id="choose-a-version" class="scroll-mt-24"></a>
 
 ## Sürüm seçimi
 
-Kurulum programı varsayılan olarak kendi sürümünü, yani `v1.1.4` sürümünü kurar. Başka bir sürüm seçmek için `DWP_VIM_VERSION` değerini ayarlayın ya da `--version` geçirin: ikisi de aynı işi yapar, bu yüzden hangisi daha okunaklıysa onu kullanın; bayrak, ortam değişkenine üstün gelir. Her ikisi de şunları kabul eder:
+`--version` geçirin ya da `DWP_VIM_VERSION` değerini ayarlayın; bayrak, ortam değişkenine üstün gelir. Kurduğu en eski sürüm `2.0.0` sürümüdür.
 
 | Biçim | Örnek | Kurulan |
 |---|---|---|
-| Tam sürüm | `1.0.0` veya `v1.0.0` | O sürüm |
-| Alt sınır | `'>=0.4.2'` | Alt sınıra eşit ya da ondan yüksek en yeni kararlı sürüm |
+| Tam sürüm | `2.0.1` veya `v2.0.1` | O sürüm |
+| Alt sınır | `'>=2.0.0'` | Alt sınıra eşit ya da ondan yüksek en yeni kararlı sürüm |
 | En son | `latest` | En yeni kararlı sürüm |
 
-Yukarıdaki indirme ve sağlama toplamı denetiminden sonra:
-
 ```bash
-
-# exact version
-DWP_VIM_VERSION=1.0.0 bash install.sh
-bash install.sh --version 1.0.0
-
-# minimum floor: the newest stable release at or above 0.4.2
-DWP_VIM_VERSION='>=0.4.2' bash install.sh
-
-# latest stable release
+bash install.sh --version 2.0.1
+DWP_VIM_VERSION='>=2.0.0' bash install.sh
 bash install.sh --version latest
 ```
 
-Kabuğun `>` işaretini yönlendirme olarak okumaması için alt sınırı tırnak içine alın. Sürümler yalnızca kararlı sürüm etiketlerine çözümlenir. Bir dal ya da commit için bunun yerine `DWP_VIM_REF` değerini ayarlayın (`DWP_VIM_REF=main`, `main` dalını izler); birbiriyle çelişen bir sürüm ve bir ref hatadır.
+Kabuğun `>` işaretini yönlendirme olarak okumaması için alt sınırı tırnak içine alın. Bir dal ya da commit için bunun yerine `DWP_VIM_REF` değerini ayarlayın (`DWP_VIM_REF=main`, `main` dalını izler).
 
 ### Kapsayıcılar ve CI
 
-Terminalin olmadığı ve çoğu zaman root yetkisinin de bulunmadığı bir imajda ya da CI işinde betiği indirip doğrulayın, ardından sonucu yeniden üretilebilir kılan bayraklarla tek adımda çalıştırın:
+Bir imajda ya da CI işinde betiği indirip doğrulayın, ardından root olmayan bir kullanıcıyla, sonucu yeniden üretilebilir kılan bayraklarla çalıştırın:
 
 ```bash
 curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
 sha256sum -c install.sh.sha256 && \
-bash install.sh --version 1.0.0 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 ```
 
-- `--version 1.0.0` düzenleyici sürümünü sabitler.
-- `--nvim 0.12.5` o Neovim sürümünü `~/.local/opt/nvim-v0.12.5` içine kurar, `~/.local/bin/nvim` olarak bağlar ve Neovim'in yayımladığı SHA-256 değeriyle doğrular (Linux ve macOS).
-- `--skip-packages` hiçbir sistem paketi kurmaz: imaj git, curl ve Lua'yı zaten sağlamalıdır.
-- `--strict`, başsız eklenti kurulumu başarısız olduğunda ya da eksik eklenti bıraktığında sıfırdan farklı bir kodla çıkar. Ayrıca her eklentinin ve pckr’ın, sürümün `pckr/lockfile.lua` içinde sabitlediği commit’te olduğunu denetler.
-
-Her bayrağın bir ortam değişkeni karşılığı vardır (`DWP_VIM_VERSION`, `DWP_VIM_NVIM`, `DWP_VIM_SKIP_PACKAGES=1`, `DWP_VIM_STRICT=1`). `--yes` bayrağını yalnızca imaj, kenara taşınması gereken bir Neovim yapılandırması içerebiliyorsa ekleyin.
+`--skip-packages` hiçbir sistem paketi kurmaz; bu yüzden imaj git, curl ve tar'ı zaten sağlamalıdır. Her bayrağın `DWP_VIM_NVIM` veya `DWP_VIM_STRICT=1` gibi bir ortam değişkeni karşılığı vardır.
 
 ## Gereksinimler ve platformlar
 
 - Neovim 0.12 veya daha yenisi. Kendiniz kurun ya da kurulum programının `--nvim X.Y.Z` ile doğrulanmış bir sürüm eklemesine izin verin (Linux ve macOS).
-- Lua: `lua`, `lua5.4` veya `luajit`. Eksikse kurulum programı bir tane ekler.
-- macOS, Linux ve WSL kurulum programını çalıştırır. Windows için deponun README dosyasında belgelenmiş elle kurulum yolu vardır: Neovim'i winget ile kurun, `v1.1.4` etiketini `%LOCALAPPDATA%\nvim` içine klonlayın ve Git Bash'ten `lua install.lua` çalıştırın.
-- GPL-3.0 lisanslıdır: kullanması, incelemesi ve değiştirmesi serbesttir.
+- git ve curl. Eksikse kurulum programı ekler.
+- macOS, Linux ve WSL kurulum programını çalıştırır. Windows'ta Neovim'i winget ile kurun ve `v2.0.1` etiketini `%LOCALAPPDATA%\nvim` içine klonlayın; kurulumun tamamı bu klondur.
 
-## Güncelleme, sürüm sabitleme ve kaldırma
+## Güncelleme ve kaldırma
 
-Güncellemek için daha yeni bir sürümün kurulum programını ya da `bash install.sh --version latest` komutunu çalıştırın. Yeniden çalıştırmak, mevcut bir DeepWorkPlan Vim klonunu seçilen sürüme taşır, dallarınızı korur ve yerel değişiklikleri asla sıfırlamaz: yerel değişiklikler ya da commit'ler kaybolacaksa durur ve hiçbir şeyi değiştirmez.
+Güncellemek için daha yeni bir sürümün kurulum programını ya da `bash install.sh --version latest` komutunu çalıştırın.
 
-Bir sürümü sabitlemek için `--version` kullanın (bkz. [Sürüm seçimi](#choose-a-version)); bir dal ya da commit için `DWP_VIM_REF` değerini ayarlayın. Sürüm tercih edin: `v0.4.0` öncesindeki sürümler hareketleri, plan tarayıcısını, Markdown görüntüleyiciyi ya da bu kurulum programını içermez.
-
-```bash
-
-# pin a specific release, here the previous one
-curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
-curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
-shasum -a 256 -c install.sh.sha256 && \
-bash install.sh --version 0.5.1
-```
-
-Kaldırmak için yapılandırma dizininde `lua delete.lua` çalıştırın. Yapılandırmayı, eklentileri, Mason verilerini, önbelleği ve durumu ve kurulum programının yaptığı yazı tipi kopyasını kaldırır; Neovim ikili dosyasına ve sistem paketlerinize dokunmaz.
+Kaldırmak için düzenleyiciyle birlikte gelen betiği çalıştırın. Neyi kaldıracağını listeler, sorar ve kurulum programının kenara taşıdığı yapılandırmayı geri getirmeyi önerir. Neovim kurulu kalır.
 
 ```bash
-cd ~/.config/nvim && lua delete.lua
+bash ~/.config/nvim/uninstall.sh
 ```
 
 ## Sorular
 
 ### Neovim yapılandırmamın üzerine yazar mı?
 
-Hayır, onayınız olmadan yazmaz. DeepWorkPlan Vim olmayan bir yapılandırma bulduğunda, etkileşimli çalıştırma onu `~/.config/previous-deepworkplan-vim` konumuna taşımadan önce sorar. Terminal yoksa durur ve hiçbir şeyi değiştirmez; ancak onu gözetimsiz olarak kenara taşımak için `--yes` geçirirseniz taşır. Bu yedek yolu zaten varsa her zaman durur ve hiçbir şeyi değiştirmez.
+Onayınız olmadan yazmaz. Kurulum programı DeepWorkPlan Vim olmayan bir yapılandırma bulduğunda, onu `~/.config/previous-deepworkplan-vim` konumuna taşımadan önce sorar. Terminal yoksa durur ve o yapılandırmaya dokunmaz; ancak `--yes` geçirirseniz taşır. Mevcut bir DeepWorkPlan Vim 1. sürümü farklıdır: [yerinde güncellenir](#coming-from-version-1).
 
-### Windows'ta çalışır mı?
+### Deep Work Plan'lerimi gösterebilir mi?
 
-Kurulum programı Windows'ta çalışmaz. Deponun README dosyasındaki elle kurulum yolunu kullanın ya da kurulum programını WSL içinde çalıştırın.
+Sürüm 2'de plan görünümü yoktur. Bir plan, `.dwp/plans/` altındaki Markdown dosyalarıdır; bu yüzden dosyalarını gezginden açabilirsiniz: nokta ile başlayan dosyaları göstermek için orada `H` tuşuna basın. Dosya bulucu `.gitignore` dosyasına uyar; dolayısıyla `.dwp/` klasörünü yok sayan bir depoda planları listelemez. Bir planın ne durumda olduğunu görmek için ajanınızdan [`/dwp-status`](/kit/dwp-status) isteyin.
 
 ### Kullanmak için Deep Work Plan gerekir mi?
 
-Hayır. Önce bir düzenleyicidir. Deep Work Plan becerisini kurmaz ve gerektirmez; plan tarayıcısının, bir `.dwp/plans/` klasörü olana kadar listeleyecek bir şeyi olmaz.
+Hayır. Önce bir düzenleyicidir; Deep Work Plan skill'ini kurmaz ve gerektirmez.
 
 ### vim eklentisi bunu nasıl kullanır?
 
-Deep Work Plan v8, onboarding sırasında düzenleyiciyi isteğe bağlı `vim` eklentisi olarak sunar. Eklenti, mevcut bir kurulumu düzenleyicinin `addon/surface.json` dosyası üzerinden salt okunur biçimde algılar ve sabitlenmiş, sağlama toplamı doğrulanmış kurulumu yalnızca onayınızla önerir. Açık onay olmadan mevcut bir Neovim yapılandırmasının üzerine asla yazmaz ve hiçbir zaman zorunlu değildir.
-
-### Kodlama ajanları bunu nasıl kullanır?
-
-Terminalde yaşayan insanlar ve kodlama ajanları için yapılmıştır. Tuş atamaları sözleşme testleriyle sabitlenmiştir; böylece kas hafızası ve bir ajanın beklentileri güncellemelerden sağ çıkar.
-
-### Hangi sürümü alırım?
-
-Başka bir sürümü `--version` ya da `DWP_VIM_VERSION` ile seçmedikçe kurulum programı ait olduğu sürümü (bugün için `v1.1.4`) kurar: tam bir sürüm, bir `>=` alt sınırı ya da `latest`. `DWP_VIM_REF` bir dal ya da commit alır; `DWP_VIM_REF=main` ise `main` dalını izler. Bu sayfa, burada listelenen tüm özellikleri içeren `v1.1.4` sürümünü anlatır.
+Deep Work Plan v8, onboarding sırasında düzenleyiciyi isteğe bağlı `vim` eklentisi olarak sunar. Eklenti, mevcut bir kurulumu düzenleyicinin `addon/surface.json` dosyası üzerinden salt okunur biçimde algılar ve sabitlenmiş, sağlama toplamı doğrulanmış kurulumu yalnızca onayınızla önerir. Hiçbir zaman zorunlu değildir.
 
 ### Hangi lisansla sunuluyor ve nereden geliyor?
 
-GPL-3.0. Andrés M Prieto'nun mu-vim projesinden türetilmiştir ve atıf depoda kalır.
+MIT. 2. sürüm, Andrés M Prieto'nun [mu-vim](https://github.com/AndresMpa/mu-vim) projesinden esinlenmiştir ve onunla hiçbir ortak kodu yoktur. `v1.1.4` ve önceki sürümler mu-vim'den türetilmiştir ve kendi etiketlerinde GPL-3.0 altında kalır.
 
 ## Kaynak kod ve lisans
 
-Kaynak kod [DeepWorkPlan Vim deposunda](https://github.com/DailybotHQ/deepworkplan-vim) bulunur. Herkese açıktır ve GPL-3.0 lisanslıdır; [mu-vim](https://github.com/AndresMpa/mu-vim) projesinden türetilmiştir.
+Kaynak kod, MIT lisanslı ve herkese açık [DeepWorkPlan Vim deposudur](https://github.com/DailybotHQ/deepworkplan-vim).
 
 ## İlgili kit girdileri
 

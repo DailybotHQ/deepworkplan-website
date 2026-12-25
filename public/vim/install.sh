@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# DeepWorkPlan Vim — self-contained installer for release v1.1.4.
+# DeepWorkPlan Vim — self-contained installer for release v2.0.1.
 #
 # Published at  : https://deepworkplan.com/vim/install.sh
 #                 and as the install.sh asset (with SHA256SUMS) of each
 #                 release: https://github.com/DailybotHQ/deepworkplan-vim/releases
 # Repository    : https://github.com/DailybotHQ/deepworkplan-vim
-# License       : GPL-3.0 (the configuration it installs is GPL-3.0)
+# License       : MIT (the configuration it installs as well)
 #
 # Usage — download, verify, then run:
 #   curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh
@@ -18,13 +18,14 @@
 # line of SHA256SUMS on the GitHub release (release tags are immutable).
 #
 # Images and CI (non-root, no terminal) — one step after the download:
-#   bash install.sh --version 1.1.4 --nvim 0.12.5 --skip-packages --strict
+#   bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 #
 # What it does, in order:
-#   1. Preflight — detects OS and package manager; installs git, curl, and
-#      a Lua interpreter if any are missing (none with --skip-packages).
+#   1. Preflight — detects OS and package manager; installs git and curl if
+#      they are missing (nothing with --skip-packages).
 #   2. Version  — this script's release, or the one --version / --ref asks
-#      for (X.Y.Z, vX.Y.Z, latest, '>=X.Y.Z' — stable tags only).
+#      for (X.Y.Z, vX.Y.Z, latest, '>=X.Y.Z' — stable tags only). 2.0.0 is
+#      the oldest release it installs.
 #   3. Neovim   — with --nvim X.Y.Z, the official release tarball into
 #      ~/.local/opt/nvim-vX.Y.Z (linked as ~/.local/bin/nvim), verified
 #      against the sha256 Neovim publishes.
@@ -33,35 +34,34 @@
 #      ~/.config/previous-deepworkplan-vim; without a terminal the script
 #      stops with instructions unless --yes says to move it aside.
 #   5. Clones (or updates, on re-run) the repository into ~/.config/nvim.
-#   6. Runs the repository's own `lua install.lua` (system packages,
-#      pckr.nvim, font — it owns every step, this wrapper owns none).
-#   7. Bootstraps plugins headlessly and checks them — every plugin and
-#      pckr at the commit the release pins in pckr/lockfile.lua (0.5.1+);
-#      empty clones are moved aside and installed again (--strict: any
-#      failure, missing or empty plugin, or plugin away from its pin is an
-#      error).
+#      Your own dwpvim.json there is kept. That is the whole install: the
+#      configuration has no plugins and nothing to bootstrap.
+#   6. With --tools / --lsp, asks the package manager for ripgrep and fd /
+#      for the language servers it knows. Best effort: what cannot be
+#      installed is named, and the install goes on.
+#   7. Starts the installed editor headless and runs its own health report
+#      (--strict: a problem there is an error).
 #
 # Options (each with an environment twin; a flag beats every env value):
 #   --version <v>    DWP_VIM_VERSION   X.Y.Z, vX.Y.Z, latest or '>=X.Y.Z'
 #   --ref <ref>      DWP_VIM_REF       tag, branch or commit (main follows main)
 #   --dir <path>     DWP_VIM_DIR       destination (default ~/.config/nvim)
 #   --skip-packages  DWP_VIM_SKIP_PACKAGES=1  install no system package
+#   --tools          DWP_VIM_TOOLS=1   install ripgrep and fd
+#   --lsp            DWP_VIM_LSP=1     install language servers
 #   --nvim <X.Y.Z>   DWP_VIM_NVIM      install that Neovim release, verified
-#   --strict         DWP_VIM_STRICT=1  fail on a failed or incomplete bootstrap,
-#                                      or a plugin away from its locked commit
+#   --strict         DWP_VIM_STRICT=1  fail when the self-check fails
 #   --yes            DWP_VIM_YES=1     move a foreign config aside unattended
 #   -h, --help
 # Other environment:
-#   DWP_VIM_SOURCE             repository URL or a local path (offline, mirrors)
-#   DWP_VIM_BOOTSTRAP_TIMEOUT  seconds for the headless plugin install (900)
-#   GITHUB_TOKEN               optional: authenticates --nvim's release lookup
-#                              (then removed from the environment of the run)
+#   DWP_VIM_SOURCE   repository URL or a local path (offline, mirrors)
+#   GITHUB_TOKEN     optional: authenticates --nvim's release lookup (then
+#                    removed from the environment of the run)
 #
 # Windows: use winget plus Git Bash, or run the steps above inside WSL,
 # where they work as-is:
 #   winget install -e --id Neovim.Neovim --accept-package-agreements --accept-source-agreements
-#   git clone --branch v1.1.4 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
-#   cd "$LOCALAPPDATA/nvim" && lua install.lua
+#   git clone --branch v2.0.1 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
 #
 set -euo pipefail
 
@@ -74,7 +74,7 @@ main() {
 REPO_URL="https://github.com/DailybotHQ/deepworkplan-vim.git"
 # The release this script belongs to: with no version or ref requested it
 # installs exactly that tag.
-RELEASE_REF="v1.1.4"
+RELEASE_REF="v2.0.1"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
@@ -87,19 +87,24 @@ Usage: bash install.sh [options]
 
 Version (pick one; the default is this script's own release):
   --version <v>     X.Y.Z, vX.Y.Z, latest (newest stable release), or
-                    '>=X.Y.Z' (newest stable release at or above the floor)
+                    '>=X.Y.Z' (newest stable release at or above the floor);
+                    2.0.0 or newer
                     env: DWP_VIM_VERSION
   --ref <ref>       a tag, branch or commit (DWP_VIM_REF=main follows main)
                     env: DWP_VIM_REF
 Install:
-  --dir <path>      config directory (default ~/.config/nvim)   env: DWP_VIM_DIR
+  --dir <path>      config directory (default ~/.config/nvim, or nvim in
+                    $XDG_CONFIG_HOME)                            env: DWP_VIM_DIR
   --skip-packages   install no system package (images, CI)       env: DWP_VIM_SKIP_PACKAGES=1
   --nvim <X.Y.Z>    install that Neovim release into ~/.local/opt/nvim-vX.Y.Z,
                     linked as ~/.local/bin/nvim, sha256-verified
                                                                  env: DWP_VIM_NVIM
-  --strict          fail (non-zero) when the headless plugin install fails,
-                    leaves required plugins missing or empty, or any plugin
-                    HEAD differs from pckr/lockfile.lua          env: DWP_VIM_STRICT=1
+  --tools           install ripgrep and fd with the package manager (best
+                    effort; the editor works without them)       env: DWP_VIM_TOOLS=1
+  --lsp             install the language servers the package manager knows
+                    (best effort)                                env: DWP_VIM_LSP=1
+  --strict          fail (non-zero) when Neovim 0.12 or newer is missing or the
+                    self-check of the installed editor fails     env: DWP_VIM_STRICT=1
   --yes             move an existing foreign config aside without asking
                     (backup: ~/.config/previous-deepworkplan-vim) env: DWP_VIM_YES=1
   -h, --help        show this help
@@ -111,7 +116,7 @@ Switch values: 1/true/yes/on or 0/false/no/off (any case); anything else
 is an error.
 
 Images and CI (download, verify, then run):
-  bash install.sh --version 1.1.4 --nvim 0.12.5 --skip-packages --strict
+  bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 USAGE
 }
 
@@ -133,7 +138,7 @@ switch_env() { # switch_env <NAME> <value> -> prints 1 or 0 (bash 3.2: no ${v,,}
 }
 
 # The token for --nvim's release lookup is captured once and removed from
-# the environment: install.lua, Neovim and plugin build hooks never see it.
+# the environment: package managers and Neovim never see it.
 NVIM_API_TOKEN="${GITHUB_TOKEN:-}"
 unset GITHUB_TOKEN GH_TOKEN
 if [ -n "$NVIM_API_TOKEN" ] && ! [[ "$NVIM_API_TOKEN" =~ ^[A-Za-z0-9_.-]+$ ]]; then
@@ -145,8 +150,18 @@ ENV_VERSION="${DWP_VIM_VERSION:-}"
 ENV_REF="${DWP_VIM_REF:-}"
 FLAG_VERSION=""
 FLAG_REF=""
-DEST="${DWP_VIM_DIR:-$HOME/.config/nvim}"
+# Where Neovim reads its configuration. A relative XDG_CONFIG_HOME means
+# another place in every folder, so it is not followed.
+CONFIG_HOME="$HOME/.config"
+case "${XDG_CONFIG_HOME:-}" in
+  '') ;;
+  /*) CONFIG_HOME="$XDG_CONFIG_HOME" ;;
+  *) printf 'install.sh: XDG_CONFIG_HOME is relative and is ignored here; Neovim does follow it — make it absolute\n' >&2 ;;
+esac
+DEST="${DWP_VIM_DIR:-$CONFIG_HOME/nvim}"
 SKIP_PACKAGES="$(switch_env DWP_VIM_SKIP_PACKAGES "${DWP_VIM_SKIP_PACKAGES:-}")"
+TOOLS="$(switch_env DWP_VIM_TOOLS "${DWP_VIM_TOOLS:-}")"
+SERVERS="$(switch_env DWP_VIM_LSP "${DWP_VIM_LSP:-}")"
 STRICT="$(switch_env DWP_VIM_STRICT "${DWP_VIM_STRICT:-}")"
 NVIM_VERSION="${DWP_VIM_NVIM:-}"
 ASSUME_YES="$(switch_env DWP_VIM_YES "${DWP_VIM_YES:-}")"
@@ -183,6 +198,8 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     --skip-packages) SKIP_PACKAGES=1; shift ;;
+    --tools) TOOLS=1; shift ;;
+    --lsp) SERVERS=1; shift ;;
     --strict) STRICT=1; shift ;;
     --yes | -y) ASSUME_YES=1; shift ;;
     -h | --help) usage; exit 0 ;;
@@ -190,6 +207,10 @@ while [ "$#" -gt 0 ]; do
     *) usage_error "unknown option: $1" ;;
   esac
 done
+
+if [ "$SKIP_PACKAGES" = 1 ] && [ "$TOOLS$SERVERS" != 00 ]; then
+  usage_error "--skip-packages installs no system package, --tools and --lsp install some — choose one"
+fi
 
 # Precedence: a flag beats every environment value; DWP_VIM_VERSION beats
 # DWP_VIM_REF; with neither, this script's release. A version and a ref
@@ -233,7 +254,7 @@ if [ -n "$NVIM_VERSION" ]; then
 fi
 [ -n "$DEST" ] || usage_error "--dir needs a path"
 case "$DEST" in -*) usage_error "--dir/DWP_VIM_DIR must not start with '-' (got '$DEST')" ;; esac
-# Absolute, so the bootstrap's XDG_CONFIG_HOME (its parent) is absolute too.
+# Absolute, so the self-check's XDG_CONFIG_HOME (its parent) is absolute too.
 case "$DEST" in /*) ;; *) DEST="$PWD/$DEST" ;; esac
 if [ -n "$VERSION_MODE" ] && [ -n "$OPT_REF" ]; then
   if [ "$VERSION_MODE" != "exact" ] || { [ "$OPT_REF" != "v$VERSION_WANT" ] && [ "$OPT_REF" != "$VERSION_WANT" ]; }; then
@@ -241,13 +262,38 @@ if [ -n "$VERSION_MODE" ] && [ -n "$OPT_REF" ]; then
   fi
 fi
 
+# A URL as it may be shown: anything that can carry a credential is
+# dropped — the user-info of the authority (up to its last "@", which
+# survives an unescaped "@" in a password), the query and the fragment.
+# An "@" in the path is not user-info. scp-like user@host:path loses its
+# user too.
+redact_url() {
+  local url="$1" scheme rest auth path
+  case "$url" in
+    *://*)
+      scheme="${url%%://*}"
+      rest="${url#*://}"
+      auth="${rest%%[/?#]*}"
+      path="${rest#"$auth"}"
+      auth="${auth##*@}"
+      path="${path%%[?#]*}"
+      printf '%s://%s%s' "$scheme" "$auth" "$path"
+      ;;
+    *@*:*)
+      url="${url%%[?#]*}"
+      printf '%s' "${url#*@}"
+      ;;
+    *) printf '%s' "${url%%[?#]*}" ;;
+  esac
+}
+
 SOURCE="${DWP_VIM_SOURCE:-$REPO_URL}"
 case "$SOURCE" in -*) die "DWP_VIM_SOURCE must not start with '-' (got '$SOURCE')" ;; esac
 # Where --nvim downloads from (overridable for mirrors and tests).
 NVIM_DOWNLOAD_BASE="${DWP_VIM_NVIM_DOWNLOAD_BASE:-https://github.com/neovim/neovim/releases/download}"
 NVIM_API_BASE="${DWP_VIM_NVIM_API_BASE:-https://api.github.com/repos/neovim/neovim/releases/tags}"
 for base in "$NVIM_DOWNLOAD_BASE" "$NVIM_API_BASE"; do
-  case "$base" in https://* | file://*) ;; *) die "Neovim download bases must be https:// or file:// URLs (got '$base')" ;; esac
+  case "$base" in https://* | file://*) ;; *) die "Neovim download bases must be https:// or file:// URLs (got '$(redact_url "$base")')" ;; esac
 done
 
 # REF is final once the version is resolved (after the preflight, which
@@ -262,9 +308,6 @@ done
 # where it is.
 MOVED_TO=""
 BACKUP_DIR="$HOME/.config/previous-deepworkplan-vim"
-BOOTSTRAP_TIMEOUT="${DWP_VIM_BOOTSTRAP_TIMEOUT:-900}"
-[[ "$BOOTSTRAP_TIMEOUT" =~ ^[0-9]+$ ]] ||
-  usage_error "DWP_VIM_BOOTSTRAP_TIMEOUT must be a number of seconds (got '$BOOTSTRAP_TIMEOUT')"
 case "$DEST" in
   / | "$HOME" | "$HOME/") usage_error "refusing to install into $DEST — pick a dedicated directory with --dir" ;;
 esac
@@ -279,6 +322,19 @@ version_gt() {
   [ "$a1" -ne "$b1" ] && { [ "$a1" -gt "$b1" ]; return; }
   [ "$a2" -ne "$b2" ] && { [ "$a2" -gt "$b2" ]; return; }
   [ "$a3" -gt "$b3" ]
+}
+
+# The first release without plugins. An older one needs the installer that
+# was published with it, so this script refuses it by name, before anything is
+# touched. A branch or a commit is judged by what it holds (is_v2).
+OLDEST="2.0.0"
+refuse_old_release() { # refuse_old_release <ref>
+  if [[ "$1" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)(-.*)?$ ]] && version_gt "$OLDEST" "${BASH_REMATCH[1]}"; then
+    die "$1 is older than $OLDEST and needs its own installer: https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v${1#v} — nothing was touched"
+  fi
+}
+is_v2() { # is_v2 <checkout> <commit>
+  git -C "$1" cat-file -e "$2:lua/dwpvim/init.lua" 2>/dev/null
 }
 
 # Stable release tags (vX.Y.Z) at SOURCE, one per line, newest first.
@@ -363,7 +419,6 @@ case "$(uname -s)" in
     say "On Windows use winget plus Git Bash, or WSL:"
     say "  winget install -e --id Neovim.Neovim --accept-package-agreements --accept-source-agreements"
     say "  git clone --branch $REF $REPO_URL \"\$LOCALAPPDATA/nvim\""
-    say "  cd \"\$LOCALAPPDATA/nvim\" && lua install.lua"
     exit 1
     ;;
   *) die "unsupported OS: $(uname -s)" ;;
@@ -375,13 +430,6 @@ detect_manager() {
   elif command -v apt-get >/dev/null 2>&1; then echo "apt-get"
   elif command -v dnf >/dev/null 2>&1; then echo "dnf"
   else echo "none"; fi
-}
-
-find_lua() {
-  for l in lua5.4 lua luajit; do
-    if command -v "$l" >/dev/null 2>&1; then echo "$l"; return 0; fi
-  done
-  return 1
 }
 
 MANAGER="$(detect_manager)"
@@ -396,7 +444,11 @@ fi
 install_pkgs() {
   case "$MANAGER" in
     brew) "${SUDO[@]+"${SUDO[@]}"}" brew install "$@" ;;
-    pacman) "${SUDO[@]+"${SUDO[@]}"}" pacman -Sy --noconfirm "$@" ;;
+    pacman) "${SUDO[@]+"${SUDO[@]}"}" pacman -S --needed --noconfirm "$@" || {
+      # Never -Sy: one new package over old libraries can break a system.
+      say "NOTE: pacman could not install $* — its database may be missing or old: run 'pacman -Syu' yourself, then rerun."
+      return 1
+    } ;;
     apt-get) "${SUDO[@]+"${SUDO[@]}"}" apt-get update && "${SUDO[@]+"${SUDO[@]}"}" apt-get install -y "$@" ;;
     dnf) "${SUDO[@]+"${SUDO[@]}"}" dnf install -y "$@" ;;
     *) return 1 ;;
@@ -406,10 +458,6 @@ install_pkgs() {
 tools_missing=()
 command -v git >/dev/null 2>&1 || tools_missing+=(git)
 command -v curl >/dev/null 2>&1 || tools_missing+=(curl)
-LUA="$(find_lua || true)"
-if [ -z "$LUA" ]; then
-  tools_missing+=(lua)
-fi
 
 if [ "$SKIP_PACKAGES" = 1 ]; then
   if [ "${#tools_missing[@]}" -gt 0 ]; then
@@ -426,25 +474,7 @@ if [ "${#tools_missing[@]}" -gt 0 ]; then
     die "missing: ${tools_missing[*]} — and no supported package manager found (need brew, pacman, apt, or dnf). Install them, then rerun."
   fi
   say "==> Installing missing tools with $MANAGER: ${tools_missing[*]}"
-  # lua is resolved separately: Debian-family package names carry a version.
-  for tool in "${tools_missing[@]}"; do
-    if [ "$tool" = "lua" ]; then
-      if [ "$MANAGER" = "apt-get" ]; then
-        # Older Debian/Ubuntu releases ship Lua 5.3 only.
-        install_pkgs lua5.4 || install_pkgs lua5.3
-      else
-        install_pkgs lua
-      fi
-    else
-      install_pkgs "$tool"
-    fi
-  done
-  if [ -z "$LUA" ]; then
-    LUA="$(find_lua || true)"
-    if [ -z "$LUA" ]; then
-      die "no Lua interpreter after install — install lua (5.4, 5.3, or luajit) and rerun"
-    fi
-  fi
+  install_pkgs "${tools_missing[@]}"
 fi
 
 # --- 1b. Version and Neovim -------------------------------------------------
@@ -452,6 +482,7 @@ fi
 if [ -n "$VERSION_MODE" ]; then
   resolve_version
 fi
+refuse_old_release "$REF"
 
 # sha256 of a file, with whichever tool the system has.
 sha256_of() {
@@ -502,7 +533,7 @@ install_nvim() {
   command -v tar >/dev/null 2>&1 || die "--nvim needs tar"
   if [ "$NVIM_API_BASE" != "https://api.github.com/repos/neovim/neovim/releases/tags" ] ||
     [ "$NVIM_DOWNLOAD_BASE" != "https://github.com/neovim/neovim/releases/download" ]; then
-    say "NOTE: --nvim trusts the mirror $NVIM_DOWNLOAD_BASE (checksums from $NVIM_API_BASE) as it would trust Neovim's releases."
+    say "NOTE: --nvim trusts the mirror $(redact_url "$NVIM_DOWNLOAD_BASE") (checksums from $(redact_url "$NVIM_API_BASE")) as it would trust Neovim's releases."
   fi
   say "==> Installing Neovim v$v ($asset) into $opt_dir"
   # GitHub allows 60 unauthenticated API calls an hour per address; with
@@ -539,7 +570,7 @@ install_nvim() {
   fi
   if ! [[ "$expect" =~ ^[0-9a-f]{64}$ ]]; then
     if [ -z "$json" ]; then
-      die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary (the release API at $NVIM_API_BASE did not answer: offline or rate-limited? set GITHUB_TOKEN)"
+      die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary (the release API at $(redact_url "$NVIM_API_BASE") did not answer: offline or rate-limited? set GITHUB_TOKEN)"
     fi
     die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary"
   fi
@@ -603,6 +634,10 @@ fi
 
 # --- 2. Destination: consent, update, or clean clone -------------------------
 
+is_v1() {
+  [ -f "$1/install.lua" ] && [ -f "$1/lua/plugins.lua" ]
+}
+
 is_ours() {
   # $1 must BE the work-tree root, not merely sit inside one — a
   # destination nested in any other checkout must not be misdetected as
@@ -612,10 +647,11 @@ is_ours() {
   [ "$top" = "$(cd "$1" && pwd -P)" ] || return 1
   # Identity is what the checkout contains, not where it was cloned from:
   # a clone from a local mirror or a renamed fork is still ours, and the
-  # remote-URL substring alone misses those. install.lua + lua/plugins.lua
-  # is the pair delete.lua's looks_like_dwpvim knows (required AND here,
-  # not or); the URL check stays as the fallback for partial checkouts.
-  [ -f "$1/install.lua" ] && [ -f "$1/lua/plugins.lua" ] && return 0
+  # remote-URL substring alone misses those. v2 is its boot chain next to
+  # this script; v1 is the pair below. The URL check stays as the fallback
+  # for partial checkouts.
+  [ -f "$1/lua/dwpvim/init.lua" ] && [ -f "$1/install.sh" ] && return 0
+  is_v1 "$1" && return 0
   git -C "$1" remote get-url origin 2>/dev/null | grep -qi 'deepworkplan-vim'
 }
 
@@ -687,35 +723,16 @@ move_aside_with_consent() {
   if [ -e "$BACKUP_DIR" ] || [ -L "$BACKUP_DIR" ]; then
     die "$BACKUP_DIR appeared while waiting for your answer — move or remove it and rerun. Nothing was touched."
   fi
+  # The config does not move for a version that is not there. A commit cannot
+  # be asked for by name; the clone finds it.
+  if ! [[ "$REF" =~ ^[0-9a-f]{7,40}$ ]] &&
+    ! git ls-remote --exit-code -- "$SOURCE" "refs/tags/$REF" "refs/heads/$REF" >/dev/null 2>&1; then
+    die "there is no '$REF' at $(redact_url "$SOURCE"), or it is unreachable — nothing was touched"
+  fi
   say "==> Moving the existing config to $BACKUP_DIR"
   mkdir -p "$(dirname "$BACKUP_DIR")"
   mv -- "$DEST" "$BACKUP_DIR" || die "could not move $DEST to $BACKUP_DIR — nothing was deleted"
   MOVED_TO="$BACKUP_DIR"
-}
-
-# A URL as it may be shown: anything that can carry a credential is
-# dropped — the user-info of the authority (up to its last "@", which
-# survives an unescaped "@" in a password), the query and the fragment.
-# An "@" in the path is not user-info. scp-like user@host:path loses its
-# user too.
-redact_url() {
-  local url="$1" scheme rest auth path
-  case "$url" in
-    *://*)
-      scheme="${url%%://*}"
-      rest="${url#*://}"
-      auth="${rest%%[/?#]*}"
-      path="${rest#"$auth"}"
-      auth="${auth##*@}"
-      path="${path%%[?#]*}"
-      printf '%s://%s%s' "$scheme" "$auth" "$path"
-      ;;
-    *@*:*)
-      url="${url%%[?#]*}"
-      printf '%s' "${url#*@}"
-      ;;
-    *) printf '%s' "${url%%[?#]*}" ;;
-  esac
 }
 
 # Is this origin URL DeepWorkPlan Vim itself (or the explicit source)?
@@ -744,7 +761,9 @@ update_blockers() {
   fi
   # --no-optional-locks: asking must not write the user's index. A status
   # that cannot be read is a reason to stop too (never assume "clean").
-  if ! status="$(git --no-optional-locks -C "$1" status --porcelain --untracked-files=no 2>/dev/null)"; then
+  # dwpvim.json is the settings file of the user and no blocker: an update
+  # keeps it (keep_settings).
+  if ! status="$(git --no-optional-locks -C "$1" status --porcelain --untracked-files=no -- . ':(exclude)dwpvim.json' 2>/dev/null)"; then
     printf '%s\n' "its local changes could not be inspected (git status failed in it)"
   elif [ -n "$status" ]; then
     edits="$(printf '%s\n' "$status" | grep -c .)"
@@ -784,51 +803,119 @@ if is_ours "$DEST"; then
   fi
 fi
 
+# dwpvim.json is tracked, and it is also where the user keeps the settings. It
+# steps out of the way of the checkout and comes back as it was — also when
+# the update stops half-way, through the exit trap.
+SETTINGS=""
+KEPT=""
+refuse_kept_settings() {
+  KEPT="$(git -C "$DEST" rev-parse --absolute-git-dir)/dwp-vim-settings.json"
+  if [ -e "$KEPT" ] || [ -L "$KEPT" ]; then
+    die "$KEPT holds settings that an interrupted run put aside — move it to $DEST/dwpvim.json (or remove it) and rerun. Nothing was touched."
+  fi
+}
+keep_settings() {
+  if [ -e "$DEST/dwpvim.json" ] || [ -L "$DEST/dwpvim.json" ]; then
+    if git -C "$DEST" ls-files --error-unmatch dwpvim.json >/dev/null 2>&1 &&
+      git -C "$DEST" diff --quiet HEAD -- dwpvim.json; then
+      return 0
+    fi
+    trap put_back_settings EXIT
+    SETTINGS="$KEPT"
+    mv -- "$DEST/dwpvim.json" "$KEPT" || die "could not put $DEST/dwpvim.json aside"
+  fi
+  # Tracked, and edited or deleted: back to the file of the checkout.
+  git -C "$DEST" checkout -q HEAD -- dwpvim.json 2>/dev/null || true
+}
+put_back_settings() {
+  if [ -z "$SETTINGS" ]; then return 0; fi
+  mv -f -- "$SETTINGS" "$DEST/dwpvim.json" || {
+    printf 'install.sh: your settings are in %s — move them to %s\n' "$SETTINGS" "$DEST/dwpvim.json" >&2
+    return 0
+  }
+  SETTINGS=""
+}
+
+# Stop when leaving HEAD for commit $1 would strand commits of the user: no tag
+# and no remote branch has them, and they did not come from the source, which
+# refs/dwp-vim/ remembers. On a detached HEAD a branch of the user counts as
+# well, because it keeps them.
+refuse_stranded_commits() {
+  local kept_by=(--remotes --tags '--glob=refs/dwp-vim/*')
+  if [ "$2" = any-branch ] || ! git -C "$DEST" symbolic-ref -q HEAD >/dev/null; then kept_by+=(--branches); fi
+  if ! git -C "$DEST" merge-base --is-ancestor HEAD "$1" &&
+    [ -n "$(git -C "$DEST" rev-list -n 1 HEAD --not "${kept_by[@]}")" ]; then
+    die "update skipped: $DEST has local commits that are not in '$REF' — nothing was changed. Keep them on a branch and leave it (git -C '$DEST' switch -c my-changes, then git -C '$DEST' switch --detach), or ask your agent, then rerun."
+  fi
+}
+
+# Git starts its housekeeping in the background after a fetch. Two of them at once
+# can remove objects that are in use, so runs of this installer start none.
+QUIET_GIT=(-c maintenance.auto=false -c gc.auto=0)
+
+FROM_V1=0
+OWN="" # a commit of the user that --ref names
 if is_ours "$DEST"; then
+  if is_v1 "$DEST"; then FROM_V1=1; fi
   say "==> Existing DeepWorkPlan Vim install at $DEST — updating to '$REF'"
+  refuse_kept_settings
   # Updates come from the canonical source — DWP_VIM_SOURCE, or the
   # DeepWorkPlan Vim repository — never from whatever the clone's origin
   # happens to be (an older install may track the fork, which has no
   # release tags).
   FETCH_SOURCE="$SOURCE"
+  # What main has is not work of the user, whoever fetched it. Best effort.
+  git -C "$DEST" "${QUIET_GIT[@]}" fetch -q "$FETCH_SOURCE" "+refs/heads/main:refs/dwp-vim/main" 2>/dev/null || true
   # The tag is fetched into a private ref, never over refs/tags: a local
   # tag of the same name (the user's own) is left exactly as it is.
-  if git -C "$DEST" fetch -q "$FETCH_SOURCE" "+refs/tags/$REF:refs/dwp-vim/release" 2>/dev/null; then
+  if git -C "$DEST" "${QUIET_GIT[@]}" fetch -q "$FETCH_SOURCE" "+refs/tags/$REF:refs/dwp-vim/release" 2>/dev/null; then
     # A release tag (the default): pin the checkout to it, detached. Local
     # work is never left behind silently: a HEAD carrying commits that no
     # remote branch or tag holds stops the run, like the branch path below
     # (final-review finding R2). An older or newer upstream commit simply
     # moves to the tag.
     TARGET="$(git -C "$DEST" rev-parse "refs/dwp-vim/release^{commit}")"
+    is_v2 "$DEST" "$TARGET" || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
     if [ "$(git -C "$DEST" rev-parse HEAD)" != "$TARGET" ]; then
-      if ! git -C "$DEST" merge-base --is-ancestor HEAD "$TARGET" &&
-        [ -n "$(git -C "$DEST" rev-list -n 1 HEAD --not --remotes --tags)" ]; then
-        die "update skipped: $DEST has local commits that are not in '$REF' — nothing was changed. Keep them on a branch of your own (they stay there), or ask your agent, then rerun."
-      fi
+      refuse_stranded_commits "$TARGET" detached-only
       if git -C "$DEST" merge-base --is-ancestor "$TARGET" HEAD; then
         say "==> Moving from $(git -C "$DEST" rev-parse --short HEAD) back to release $REF (your branches are kept; DWP_VIM_REF=main follows main)"
       fi
+      keep_settings
       git -C "$DEST" -c advice.detachedHead=false checkout -q "$TARGET" ||
         die "git checkout '$REF' failed in $DEST (local changes block it — see the error above)"
     fi
   else
-    git -C "$DEST" fetch "$FETCH_SOURCE" "$REF" ||
+    # A commit that is here already is fetched from anywhere, also when the
+    # source never had it. One that nothing accounts for is the user's, and
+    # stays so: it is not recorded below.
+    OWN="$(git -C "$DEST" rev-parse -q --verify "$REF^{commit}" 2>/dev/null || true)"
+    if [ -n "$OWN" ] && [ -z "$(git -C "$DEST" rev-list -n 1 "$OWN" --not --remotes --tags '--glob=refs/dwp-vim/*')" ]; then OWN=""; fi
+    git -C "$DEST" "${QUIET_GIT[@]}" fetch "$FETCH_SOURCE" "$REF" ||
       die "could not fetch '$REF' from $(redact_url "$FETCH_SOURCE") in $DEST — not a tag, branch or commit there, or the source is unreachable (offline? set DWP_VIM_SOURCE to a local path)"
-    git -C "$DEST" checkout "$REF" >/dev/null ||
-      die "git checkout '$REF' failed in $DEST (ref missing, or local changes block it — see the error above)"
-    # A branch: fast-forward to the fetched tip when it is ahead. merge
-    # --ff-only refuses a dirty tree, so local edits are never reset. A HEAD
-    # that DIVERGED from the source is not silently skipped either: the run
-    # dies loudly so "installed" never masks "still on the old commit"
-    # (final-review finding R2).
-    if [ "$(git -C "$DEST" rev-parse HEAD)" != "$(git -C "$DEST" rev-parse 'FETCH_HEAD^{commit}')" ]; then
-      if git -C "$DEST" merge-base --is-ancestor HEAD FETCH_HEAD; then
-        git -C "$DEST" merge --ff-only FETCH_HEAD ||
-          die "could not fast-forward $DEST (local changes?). Resolve manually and rerun"
-      else
-        die "update skipped: $DEST has local commits that diverge from '$REF' — nothing was changed. Reconcile them (git -C '$DEST' pull --rebase) or ask your agent, then rerun."
-      fi
+    TARGET="$(git -C "$DEST" rev-parse 'FETCH_HEAD^{commit}')"
+    is_v2 "$DEST" "$TARGET" || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
+    # Everything that can refuse the update comes before the first change.
+    refuse_stranded_commits "$TARGET" any-branch
+    BRANCH=""
+    if git -C "$DEST" show-ref -q --verify "refs/heads/$REF"; then
+      BRANCH="$REF"
+      git -C "$DEST" merge-base --is-ancestor "refs/heads/$BRANCH" "$TARGET" ||
+        die "update skipped: the branch '$BRANCH' in $DEST has local commits that the source does not have — nothing was changed. Reconcile them (git -C '$DEST' pull --rebase) or ask your agent, then rerun."
     fi
+    keep_settings
+    # A branch that is here follows the source, forward only. Anything else, a
+    # commit or a branch that is new at the source, is checked out detached.
+    git -C "$DEST" -c advice.detachedHead=false checkout -q "${BRANCH:-$TARGET}" -- ||
+      die "git checkout '$REF' failed in $DEST (local changes block it — see the error above)"
+    if [ -n "$BRANCH" ]; then
+      git -C "$DEST" "${QUIET_GIT[@]}" merge -q --ff-only "$TARGET" ||
+        die "could not fast-forward $DEST (local changes?). Resolve manually and rerun"
+    fi
+  fi
+  if [ -n "$SETTINGS" ]; then
+    put_back_settings
+    say "==> Your dwpvim.json was kept"
   fi
 else
   say "==> Cloning DeepWorkPlan Vim ('$REF') into $DEST"
@@ -839,270 +926,152 @@ else
     die "git checkout '$REF' failed in the clone from $(redact_url "$SOURCE") (ref missing, or local changes block it — see the error above)${MOVED_TO:+ — your previous config is safe at $MOVED_TO}"
 fi
 
-[ -f "$DEST/install.lua" ] || die "$DEST has no install.lua — not a DeepWorkPlan Vim checkout"
+[ -f "$DEST/lua/dwpvim/init.lua" ] ||
+  die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — remove $DEST and rerun with another --version or --ref${MOVED_TO:+; your previous config is safe at $MOVED_TO}"
 
-# install.lua reads the same switch (it skips its system-package step).
-if [ "$SKIP_PACKAGES" = 1 ]; then
-  export DWP_VIM_SKIP_PACKAGES=1
-else
-  unset DWP_VIM_SKIP_PACKAGES
+# HEAD is what the source gave: the next update knows it is not the user's.
+if [ "$(git -C "$DEST" rev-parse HEAD)" != "$OWN" ]; then
+  git -C "$DEST" update-ref "refs/dwp-vim/installed/$(git -C "$DEST" rev-parse HEAD)" HEAD
 fi
 
-# --- 3. The repository's own installer ---------------------------------------
+# --- 3. Optional packages -----------------------------------------------------
 
-say "==> Running the system setup ($LUA install.lua)"
-# install.lua may ask questions: it reads the terminal when there is one,
-# never the pipe that may be carrying this script.
-LUA_STDIN=/dev/null
-if { : </dev/tty; } 2>/dev/null; then
-  LUA_STDIN=/dev/tty
-fi
-if (cd "$DEST" && "$LUA" install.lua) <"$LUA_STDIN"; then
-  say "==> System setup finished"
-else
-  # The handoff line comes first so it sits directly under the failure
-  # output; the original die line below stays verbatim (UX2-03).
-  say ""
-  say "Copy the line below and hand it to your agent — they can read the log and fix this:"
-  say "  Read $DEST/fails.log and fix the DeepWorkPlan Vim install failure it describes."
-  say ""
-  die "'$LUA install.lua' failed — see $DEST/fails.log and https://github.com/DailybotHQ/deepworkplan-vim/issues/new"
-fi
-
-# --- 4. Headless plugin bootstrap --------------------------------------------
-
-# Same path pckr resolves at boot (its config sets pack_dir to
-# stdpath('data')/site): plugins install under site/pack/pckr/opt/<name>.
-# nvim uses ~/.local/share on macOS too. The bootstrap must run Neovim
-# against THE DESTINATION, not whatever $XDG_CONFIG_HOME/nvim happens to
-# hold: XDG_CONFIG_HOME is the destination's parent and NVIM_APPNAME its
-# basename (Neovim composes the two into the config path). For the default
-# destination (~/.config/nvim) both resolve to Neovim's own defaults; for a
-# custom DWP_VIM_DIR the data dir follows the appname, so the marker and
-# the mason.nvim check below track the install they belong to.
-DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-BOOTSTRAP_APPNAME="$(basename "$DEST")"
-PCKR_OPT="$DATA_HOME/$BOOTSTRAP_APPNAME/site/pack/pckr/opt"
-MARKER="$DATA_HOME/$BOOTSTRAP_APPNAME/pckr/.dwp-vim-bootstrapped"
-
-# Plugins the config cannot work without; --strict also refuses any plugin
-# directory that is an empty clone (only .git, or nothing).
-REQUIRED_PLUGINS="alpha-nvim nvim-cmp mason.nvim"
-verify_plugins() {
-  local missing="" empty="" p d e found
-  for p in $REQUIRED_PLUGINS; do
-    [ -d "$PCKR_OPT/$p" ] || missing="$missing $p"
-  done
-  for d in "$PCKR_OPT"/*/; do
-    [ -d "$d" ] || continue
-    d="${d%/}"
-    found=0
-    for e in "$d"/* "$d"/.[!.]* "$d"/..?*; do
-      [ -e "$e" ] || continue
-      [ "${e##*/}" = ".git" ] && continue
-      found=1
-      break
-    done
-    [ "$found" = 1 ] || empty="$empty ${d##*/}"
-  done
-  if [ -n "$missing$empty" ]; then
-    VERIFY_PROBLEMS="${missing:+missing:$missing}${missing:+${empty:+; }}${empty:+empty clones:$empty}"
-    return 1
+# Both are best effort: the editor works without them, so a package that
+# cannot be installed is named and the install goes on.
+if [ "$TOOLS" = 1 ]; then
+  # Debian and Fedora call the package fd-find; Debian's binary is fdfind,
+  # which the editor knows.
+  fd_package=fd
+  case "$MANAGER" in apt-get | dnf) fd_package=fd-find ;; esac
+  wanted=()
+  command -v rg >/dev/null 2>&1 || wanted+=(ripgrep)
+  command -v fd >/dev/null 2>&1 || command -v fdfind >/dev/null 2>&1 || wanted+=("$fd_package")
+  if [ "${#wanted[@]}" -eq 0 ]; then
+    say "==> ripgrep and fd are already there"
+  else
+    say "==> Installing the search tools: ${wanted[*]}"
+    install_pkgs "${wanted[@]}" </dev/null ||
+      say "NOTE: could not install ${wanted[*]} — the editor searches with what it finds; install them yourself when you want to."
   fi
-  return 0
+fi
+
+# The servers of lua/dwpvim/lsp/servers.lua under the names each package
+# manager gives them, as `command package`. A server that is not listed for a
+# manager is not in its repositories; :DwpLsp says how to install it.
+server_packages() {
+  case "$MANAGER" in
+    brew)
+      cat <<'PACKAGES'
+lua-language-server lua-language-server
+typescript-language-server typescript-language-server
+vscode-json-language-server vscode-langservers-extracted
+yaml-language-server yaml-language-server
+taplo taplo
+marksman marksman
+docker-langserver dockerfile-language-server
+rust-analyzer rust-analyzer
+PACKAGES
+      ;;
+    pacman)
+      cat <<'PACKAGES'
+lua-language-server lua-language-server
+typescript-language-server typescript-language-server
+vscode-json-language-server vscode-json-languageserver
+yaml-language-server yaml-language-server
+taplo taplo-cli
+marksman marksman
+docker-langserver dockerfile-language-server
+rust-analyzer rust-analyzer
+jedi-language-server jedi-language-server
+PACKAGES
+      ;;
+    apt-get | dnf) echo "rust-analyzer rust-analyzer" ;;
+  esac
 }
-# Commit pins (0.5.1+): pckr/lockfile.lua in the destination pins every
-# plugin and pckr itself (pckr's own lockfile format, one entry per line);
-# lua/plugins.lua installs and updates each one at its pin. verify_lock
-# compares every checkout's HEAD with its pin: a plugin at another commit,
-# a pinned plugin that is missing and an installed plugin the lock does
-# not name are all problems (--strict fails on them). A release without
-# the file (before 0.5.1) has nothing to compare: LOCK_COUNT stays 0.
-LOCKFILE="$DEST/pckr/lockfile.lua"
-PCKR_DIR="$DATA_HOME/$BOOTSTRAP_APPNAME/pckr/pckr.nvim"
-PCKR_START="$DATA_HOME/$BOOTSTRAP_APPNAME/site/pack/pckr/start"
-verify_lock() {
-  local line re entries="" bad="" repo sha name dir head problems="" locked=" " d
-  LOCK_COUNT=0
-  LOCK_PROBLEMS=""
-  [ -f "$LOCKFILE" ] || return 0
-  # Every line is `return {`, `}` or one entry in pckr's format; anything
-  # else is refused rather than half-read. Plain bash: no sed/awk needed.
-  re='^  \["https://github\.com/([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)"\] = \{ commit = "([0-9a-f]{40})" \},$'
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line%$'\r'}" # a CRLF checkout (core.autocrlf) reads the same
-    case "$line" in
-      'return {' | '}') continue ;;
-    esac
-    if [[ "$line" =~ $re ]]; then
-      entries="$entries${BASH_REMATCH[1]} ${BASH_REMATCH[2]}
-"
+if [ "$SERVERS" = 1 ]; then
+  say "==> Installing the language servers that $MANAGER knows"
+  while read -r command package; do
+    [ -n "$command" ] || continue
+    if command -v "$command" >/dev/null 2>&1; then
+      say "    $command is already there"
     else
-      bad=1
+      # One by one: a package that is gone does not take the others along.
+      install_pkgs "$package" </dev/null || say "NOTE: could not install $package"
     fi
-  done <"$LOCKFILE"
-  if [ -n "$bad" ] || [ -z "$entries" ]; then
-    LOCK_PROBLEMS="unreadable lockfile $LOCKFILE"
-    return 1
-  fi
-  while read -r repo sha; do
-    name="${repo##*/}"
-    if [ "$repo" = "lewis6991/pckr.nvim" ]; then
-      dir="$PCKR_DIR"
-    elif [ -d "$PCKR_START/$name" ]; then
-      dir="$PCKR_START/$name"
-    else
-      dir="$PCKR_OPT/$name"
-    fi
-    locked="$locked$name "
-    LOCK_COUNT=$((LOCK_COUNT + 1))
-    if [ ! -e "$dir/.git" ]; then
-      problems="$problems; missing $name"
-      continue
-    fi
-    # The ceiling keeps git inside the plugin dir: an invalid .git must not
-    # make it answer for a repository further up.
-    head="$(GIT_CEILING_DIRECTORIES="$(dirname "$dir")" git -C "$dir" rev-parse -q --verify HEAD 2>/dev/null || true)"
-    if [ "$head" != "$sha" ]; then
-      problems="$problems; $name at $(printf '%.12s' "${head:-none}") (lock $(printf '%.12s' "$sha"))"
-    fi
-  done <<EOF
-${entries%
-}
-EOF
-  for d in "$PCKR_OPT"/*/ "$PCKR_START"/*/; do
-    [ -d "$d" ] || continue
-    d="${d%/}"
-    d="${d##*/}"
-    case "$locked" in
-      *" $d "*) ;;
-      *) problems="$problems; unlocked $d" ;;
-    esac
-  done
-  LOCK_PROBLEMS="${problems#; }"
-  [ -z "$problems" ]
-}
-# Empty clones (only .git) are moved aside — never deleted — so the sync
-# clones them again; pckr would otherwise take them for installed.
-repair_empty_clones() {
-  local d e found aside=""
-  for d in "$PCKR_OPT"/*/; do
-    [ -d "$d" ] || continue
-    d="${d%/}"
-    found=0
-    for e in "$d"/* "$d"/.[!.]* "$d"/..?*; do
-      [ -e "$e" ] || continue
-      [ "${e##*/}" = ".git" ] && continue
-      found=1
-      break
-    done
-    [ "$found" = 1 ] && continue
-    [ -n "$aside" ] || aside="$(mktemp -d "$DATA_HOME/$BOOTSTRAP_APPNAME/pckr-empty-clones.XXXXXX")"
-    mv -- "$d" "$aside/" || die "could not move the empty clone $d aside"
-  done
-  if [ -n "$aside" ]; then
-    say "==> Moved empty plugin clones aside to $aside; installing them again"
-  fi
-}
-strict_fail() {
-  if [ -n "${BOOTSTRAP_LOG:-}" ] && [ -f "$BOOTSTRAP_LOG" ]; then
-    say "---- headless plugin install log ($BOOTSTRAP_LOG) ----" >&2
-    [ -s "$BOOTSTRAP_LOG" ] || say "(empty)" >&2
-    cat "$BOOTSTRAP_LOG" >&2
-    say "---- end of log ----" >&2
-  fi
-  die "--strict: $1"
-}
+  done < <(server_packages)
+  say "==> :DwpLsp in the editor lists every server, and how to install what is missing"
+fi
 
-if ! command -v nvim >/dev/null 2>&1; then
-  if [ "$STRICT" = 1 ]; then
-    die "--strict: nvim is not on PATH, so the plugins cannot be installed — add --nvim <X.Y.Z> or install Neovim first"
-  fi
-  say "NOTE: nvim is not on PATH in this shell yet (a new shell should find it)."
-  say "      On first launch plugins install themselves; quit when that finishes, then reopen."
-elif VERIFY_PROBLEMS="" && verify_plugins && verify_lock; then
-  # Decided by the plugins themselves, not a marker or one directory: an
-  # empty clone (left by the pre-0.5.0 headless race) is not "installed",
-  # and neither is a plugin away from its pin (an install made by an older
-  # release): the sync below moves it to the pinned commit.
-  say "==> Plugins already installed"
+# --- 4. Self-check ------------------------------------------------------------
+
+# The installed editor starts headless and reads its own health report
+# (lua/dwpvim/health.lua). It must run against THE DESTINATION, not whatever
+# $XDG_CONFIG_HOME/nvim happens to hold: XDG_CONFIG_HOME is the parent of the
+# destination and NVIM_APPNAME its basename (Neovim composes the two). For
+# ~/.config/nvim both are Neovim's own defaults.
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$(basename "$DEST")"
+check_problem() {
+  if [ "$STRICT" = 1 ]; then die "--strict: $1"; fi
+  say "WARNING: $1"
+}
+NVIM_LINE="$(nvim_version_line "$(command -v nvim 2>/dev/null || true)")"
+NVIM_NOW=""
+if [[ "$NVIM_LINE" =~ ^NVIM\ v([0-9]+\.[0-9]+\.[0-9]+) ]]; then NVIM_NOW="${BASH_REMATCH[1]}"; fi
+if [ -z "$NVIM_NOW" ]; then
+  check_problem "Neovim is not on PATH — install 0.12 or newer, or rerun with --nvim 0.12.5"
+elif version_gt 0.12.0 "$NVIM_NOW"; then
+  check_problem "Neovim $NVIM_NOW is too old, 0.12 or newer is needed — upgrade it, or rerun with --nvim 0.12.5"
 else
-  repair_empty_clones
-  say "==> Installing plugins (headless; this can take a few minutes)"
-  BOOTSTRAP_LOG="$(mktemp "${TMPDIR:-/tmp}/dwp-vim-bootstrap.XXXXXX")"
-  # timeout(1) is not on macOS by default; the sync callback exits nvim
-  # on its own, the timeout is only a guard against a stuck clone.
-  bootstrap_rc=0
-  # Quoted operands (review round-2 finding 4): an unquoted word list
-  # would split a destination containing spaces into extra argv.
+  guard=()
+  # One minute at most. macOS has no timeout(1); there perl sets the alarm.
   if command -v timeout >/dev/null 2>&1; then
-    timeout "$BOOTSTRAP_TIMEOUT" env -u DWP_VIM_LOCK_UPDATE \
-      XDG_CONFIG_HOME="$(dirname "$DEST")" \
-      NVIM_APPNAME="$BOOTSTRAP_APPNAME" DWP_VIM_BOOTSTRAP=1 \
-      nvim --headless </dev/null >"$BOOTSTRAP_LOG" 2>&1 || bootstrap_rc=$?
-  else
-    env -u DWP_VIM_LOCK_UPDATE \
-      XDG_CONFIG_HOME="$(dirname "$DEST")" \
-      NVIM_APPNAME="$BOOTSTRAP_APPNAME" DWP_VIM_BOOTSTRAP=1 \
-      nvim --headless </dev/null >"$BOOTSTRAP_LOG" 2>&1 || bootstrap_rc=$?
+    guard=(timeout 60)
+  elif command -v perl >/dev/null 2>&1; then
+    guard=(perl -e 'alarm 60; exec @ARGV or exit 127')
   fi
-  if [ "$bootstrap_rc" -eq 0 ]; then
-    # mkdir -p first: touch cannot create the parent dir, and a silently
-    # missing marker made every rerun re-run the bootstrap (audit I-19).
-    if ! { mkdir -p "$(dirname "$MARKER")" && touch "$MARKER" 2>/dev/null; }; then
-      say "NOTE: could not write the bootstrap marker $MARKER — the next run will re-check plugins."
-    fi
-    say "==> Plugins installed"
+  CHECK_RC=0
+  CHECK_LOG="$(cd "$DEST" && XDG_CONFIG_HOME="$(dirname "$DEST")" NVIM_APPNAME="$(basename "$DEST")" \
+    ${guard[@]+"${guard[@]}"} nvim --headless \
+    -c 'lua if not pcall(function() require("dwpvim.health").self_check() end) then vim.cmd("cquit 1") end' \
+    </dev/null 2>&1)" || CHECK_RC=$?
+  if [ "$CHECK_RC" -eq 0 ]; then
+    say "==> Self-check passed (Neovim $NVIM_NOW, :checkhealth dwpvim)"
   else
-    if [ "$STRICT" = 1 ]; then
-      strict_fail "the headless plugin install failed or timed out (rc=$bootstrap_rc)"
-    fi
-    say "WARNING: the headless plugin install did not finish cleanly (rc=$bootstrap_rc)."
-    say "         Launch nvim once, wait for the install to finish, then quit and reopen."
-    say "         Log: $BOOTSTRAP_LOG"
+    printf '%s\n' "$CHECK_LOG" | while IFS= read -r line; do say "    $line"; done
+    check_problem "the self-check of the installed editor failed (exit status $CHECK_RC) — run :checkhealth dwpvim in it"
   fi
 fi
 
-# The plugins themselves, not only the exit code: the check the images ran.
-if command -v nvim >/dev/null 2>&1; then
-  VERIFY_PROBLEMS=""
-  if verify_plugins; then
-    say "==> Plugins verified ($REQUIRED_PLUGINS present, no empty clone)"
-  elif [ "$STRICT" = 1 ]; then
-    strict_fail "plugins incomplete under $PCKR_OPT — $VERIFY_PROBLEMS"
-  else
-    say "WARNING: plugins incomplete under $PCKR_OPT — $VERIFY_PROBLEMS"
-    say "         Launch nvim once to finish the install."
-  fi
-  # Each plugin at the commit the release pins: what makes two installs
-  # (or two image builds) of one release the same code.
-  if [ ! -f "$LOCKFILE" ] && [ "$STRICT" = 1 ] && [[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-    && ! version_gt 0.5.1 "${REF#v}"; then
-    strict_fail "$REF ships pckr/lockfile.lua (0.5.1+), but $LOCKFILE is missing — plugin commits cannot be verified"
-  elif [ ! -f "$LOCKFILE" ]; then
-    say "NOTE: $REF has no plugin lock (pckr/lockfile.lua, 0.5.1+): plugin commits are not verified"
-  elif verify_lock; then
-    say "==> Plugin commits verified ($LOCK_COUNT pinned in pckr/lockfile.lua)"
-  elif [ "$STRICT" = 1 ]; then
-    strict_fail "plugins differ from pckr/lockfile.lua — $LOCK_PROBLEMS"
-  else
-    say "WARNING: plugins differ from pckr/lockfile.lua — $LOCK_PROBLEMS"
-    say "         Rerun this installer to move them to their pinned commits."
-  fi
-fi
-
-# --- 5. Next steps -----------------------------------------------------------
+# --- 5. Next steps ------------------------------------------------------------
 
 say ""
 say "DeepWorkPlan Vim is installed at $DEST"
 say "  Launch        nvim"
 say "  Command index Space h h   (the whole editor, listed)"
-say "  Plan browser  Space P"
+say "  Settings      $DEST/dwpvim.json   (:DwpConfig shows what is in effect)"
 say "  Version       $REF"
 say "  Update        run a newer release's install.sh (each one pins its release; DWP_VIM_REF=main follows main)"
-say "  Remove        lua '$DEST/delete.lua'  (lists every path first, asks, keeps Neovim)"
+say "  Remove        bash '$DEST/uninstall.sh'  (lists what it removes, asks, keeps Neovim)"
 if [ "$NVIM_PATH_HINT" = 1 ]; then
   say "  PATH          add $HOME/.local/bin to your PATH to use the Neovim --nvim installed"
+fi
+
+# What v1 installed for itself. Version 2 loads none of it, and it is not this
+# script's to delete.
+left=()
+for path in "$DATA_DIR/site/pack/pckr" "$DATA_DIR/pckr" "$DATA_DIR/mason"; do
+  if [ -d "$path" ]; then left+=("$path"); fi
+done
+if [ "${#left[@]}" -gt 0 ]; then
+  say ""
+  say "Plugins and servers of version 1 are still on disk. This version does not"
+  say "use them, and nothing was removed; delete them when you want the space back:"
+  for path in "${left[@]}"; do say "  $path"; done
+fi
+if [ "$FROM_V1" = 1 ]; then
+  say ""
+  say "This was an upgrade from version 1: keys and settings changed. Space h h"
+  say "lists every key; :DwpConfig names a setting that no longer exists."
 fi
 }
 

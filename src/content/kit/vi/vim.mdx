@@ -1,13 +1,13 @@
 ---
 title: DeepWorkPlan Vim
-description: "Trình soạn thảo terminal làm riêng cho Deep Work Plan: Neovim 0.12+ có trình duyệt kế hoạch, trình xem Markdown và chỉ mục lệnh tự sinh, cài một lần."
+description: "Trình soạn thảo terminal nhanh để xem lại những gì agent lập trình đã đổi: trình duyệt tệp, tìm tệp và diff git cạnh nhau trên Neovim 0.12, không plugin."
 kind: addon
 lang: vi
 order: 6
 software:
   applicationCategory: DeveloperApplication
   operatingSystem: [macOS, Linux, WSL]
-  license: https://www.gnu.org/licenses/gpl-3.0.html
+  license: https://opensource.org/license/mit
   installUrl: https://deepworkplan.com/vim/install.sh
   sameAs:
     - https://github.com/DailybotHQ/deepworkplan-vim
@@ -18,229 +18,186 @@ import VimInDwpLoop from '@/components/diagrams/kit/VimInDwpLoop.astro';
 
 # DeepWorkPlan Vim
 
-**DeepWorkPlan Vim** là trình soạn thảo trên terminal cho Deep Work Plan: một cấu hình Neovim dành cho con người, và cho các agent lập trình, làm việc trong terminal. Kế hoạch, tài liệu và chỉ mục của mọi lệnh chỉ cách bạn một phím bấm.
+**DeepWorkPlan Vim** là một trình soạn thảo terminal nhanh để duyệt một kho mã, xem những gì đã thay đổi, đọc từng diff, rồi giữ lại hoặc loại bỏ nó. Nó chạy trên Neovim 0.12 trở lên, được viết bằng Lua thuần và không dùng plugin nào.
 
-Đây là một sản phẩm riêng, được cung cấp dưới dạng addon `vim` tùy chọn của Deep Work Plan v8 (pack `v8.1.8`). Deep Work Plan hoạt động với bất kỳ trình soạn thảo nào hoặc không cần trình soạn thảo, và trình soạn thảo này cũng không yêu cầu Deep Work Plan: bạn thêm nó vào máy một cách độc lập, và nó hoạt động như một trình soạn thảo dù có kế hoạch hay không. Trang này mô tả bản phát hành **v1.1.4**, bản phát hành phụ (minor) của dòng ổn định bắt đầu từ `v1.0.0`: từ `v1.0.0` trở đi, trình cài đặt và các cờ của nó (cùng các biến `DWP_VIM_*` tương ứng), bề mặt addon (`addon/surface.json`, giao diện 1), các lệnh trình soạn thảo `:DwpPlans`, `:DwpLanes`, `:DwpCommands` và `:DwpConfig`, các khóa `dwpvim.json` và các phím tắt được ghim bởi hợp đồng ánh xạ chỉ thay đổi không tương thích trong một phiên bản chính mới.
+Đây là một sản phẩm riêng, được cung cấp dưới dạng addon `vim` tùy chọn của Deep Work Plan v8 (pack `v8.2.0`). Không bên nào cần bên kia: Deep Work Plan hoạt động với bất kỳ trình soạn thảo nào hoặc không cần trình soạn thảo, còn trình soạn thảo này không cần skill nào và không đọc kế hoạch. Trang này mô tả bản phát hành **v2.0.1**, một trình soạn thảo mới được viết lại từ đầu. Nếu bạn dùng phiên bản 1, hãy đọc [Chuyển từ phiên bản 1](#coming-from-version-1) trước khi cập nhật.
 
 Deep Work Plan có bốn trụ cột: đặc tả trước, repository là harness, loop engineering và hiệu quả đo được. Addon và các tích hợp có thể mở rộng harness và vòng lặp; phương pháp vẫn hoạt động độc lập.
 
-## Vì sao cần trình soạn thảo trên terminal cho Deep Work Plan
+## Vì sao cần trình soạn thảo trên terminal khi làm việc với agent
 
-Một Deep Work Plan là một thư mục Markdown dưới `.dwp/plans/`: một mục tiêu, các tác vụ nguyên tử, các cổng kiểm chứng và một nhật ký liên tục. Con người xem xét nó, agent thực thi nó, và cả hai thường làm việc đó từ terminal. Một trình soạn thảo được xây dựng cho công việc này giữ ba thứ ở gần: chính kế hoạch, tài liệu xung quanh nó, và các phím giúp bạn di chuyển giữa hai thứ đó.
+Các agent lập trình thay đổi nhiều tệp cùng lúc, và phải có người đọc kết quả. DeepWorkPlan Vim đặt cây tệp, các tệp đã thay đổi và diff cạnh nhau chỉ cách một hai phím bấm, ngay trong terminal nơi các agent chạy.
 
-DeepWorkPlan Vim chính là trình soạn thảo đó. Mục tiêu là một VS Code thu nhỏ ngay trong terminal: di chuyển giữa các tệp, thấy tệp nào đã thay đổi, xem diff rồi chấp thuận hoặc loại bỏ thay đổi, thân thiện và nhẹ, ưu tiên agent, với trạng thái kế hoạch luôn trong tầm mắt. Nó là một cấu hình Neovim được chọn lọc — máy chủ ngôn ngữ, tự động hoàn thành, định dạng, tìm kiếm mờ, cây tệp và các giao diện màu được chọn lọc, tải theo nhu cầu — cùng vài giao diện giúp nó trở thành trình soạn thảo cho Deep Work Plan.
+Trong một Deep Work Plan, đó là khoảnh khắc giữa một tác vụ đã hoàn thành và một tác vụ được chấp nhận: bạn đọc những gì agent đã làm, giữ lại các thay đổi tốt và loại bỏ phần còn lại.
 
 <VimInDwpLoop lang="vi" class="not-prose my-10" />
 
-## Tham quan: một chỉ mục lệnh không thể lỗi thời
+## Bạn nhận được gì
 
-Nhấn `SPC h h` (Space là phím leader), hoặc chạy `:DwpCommands`, và trình soạn thảo liệt kê mọi phím tắt nó có kèm mô tả một dòng. Danh sách được tạo từ các phím tắt đang hoạt động, nên một phím tắt được định nghĩa ở bất cứ đâu đều xuất hiện trong chỉ mục mà không cần đăng ký, và chỉ mục không thể lỗi thời.
+`SPC` là phím leader, tức phím Space.
 
-Đó là toàn bộ chuyến tham quan: khởi chạy `nvim`, rồi nhấn Space, `h`, `h`.
+| Việc cần làm | Phím | Bạn thấy gì |
+|---|---|---|
+| Duyệt các thư mục | `SPC e` | Trình duyệt tệp, gắn ở bên trái, kèm trạng thái git của mọi tệp |
+| Tìm một tệp | `SPC f f` hoặc `Ctrl-p` | Bộ chọn tìm kiếm mờ có xem trước; `SPC f o` liệt kê các tệp gần đây |
+| Tìm trong văn bản | `SPC f w` | Các kết quả khớp ngay khi bạn gõ |
+| Xem lại thay đổi | `SPC g s` | Các tệp đã thay đổi; Enter mở diff cạnh nhau |
+| Commit | `SPC g c` | Một bộ đệm commit; `SPC g f` pull (chỉ fast-forward) và `SPC g P` push |
+| Mở terminal | `SPC t t`, `SPC t f` | Một terminal trong cửa sổ chia đôi, hoặc nổi |
+| Sao chép, dán, hoàn tác | `SPC c`, `SPC v`, `SPC z` | Bộ nhớ tạm của hệ thống; `SPC c` sao chép vùng chọn |
+| Lưu, thoát | `SPC s`, `SPC q q` | `SPC q q` không thoát khi còn thay đổi chưa lưu; `SPC q w` lưu tất cả rồi thoát |
+| Đổi giao diện màu | `SPC T t` | Giao diện sáng hoặc tối |
+
+- **Nhanh.** Cấu hình chỉ thêm vài mili giây so với Neovim thuần, khoảng 3 ms trong CI của dự án.
+- **Không phải tải gì khi khởi động.** Mọi tính năng đều là Lua trong kho mã, dựa trên các API có sẵn của Neovim.
+- **Cẩn thận với công việc của bạn.** Việc xóa, ghi đè và loại bỏ thay đổi đều hỏi trước, còn việc stage hay loại bỏ chỉ tác động lên một tệp hoặc một hunk mỗi lần.
+
+## Xem lại những gì agent đã thay đổi
+
+1. Nhấn `SPC g s`. Bảng này nhóm các tệp đã thay đổi thành staged, unstaged và untracked.
+2. Nhấn Enter trên một tệp để đọc diff của nó trong hai cửa sổ cạnh nhau. `q` quay lại danh sách.
+3. Trong danh sách, nhấn `s` để stage tệp, `u` để bỏ stage, hoặc `d` để loại bỏ thay đổi của tệp. Việc loại bỏ sẽ hỏi trước.
+4. Để quyết định từng thay đổi một, hãy nhảy giữa các hunk bằng `]c` và `[c`, rồi stage một hunk bằng `SPC g h s` hoặc loại bỏ nó bằng `SPC g h r`.
+5. Commit bằng `SPC g c`.
+
+Trình soạn thảo để yên một tệp, và nói rõ lý do, khi thao tác trên tệp đó có thể làm mất công việc: chẳng hạn khi tệp có thay đổi chưa lưu hoặc xung đột chưa được giải quyết. Push không bao giờ ép buộc, và pull không bao giờ merge.
+
+## Mọi phím, đều tìm kiếm được
+
+Nhấn `SPC h h` để liệt kê mọi phím tắt. Gõ để lọc, và nhấn Enter để chạy phím tắt bạn đã chọn. Các phím là một [hợp đồng được ghi tài liệu](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/KEYBINDINGS.md), và một bài kiểm thử so sánh hợp đồng đó với trình soạn thảo đang chạy, nên cả con người lẫn agent đều có thể tin cậy vào nó.
 
 <VimCommandIndex lang="vi" class="not-prose my-10" />
 
-## Bạn nhận được gì
+## Máy chủ ngôn ngữ
 
-Năm tính năng, mỗi tính năng chỉ cách một phím bấm.
+Tự động hoàn thành, định nghĩa, tham chiếu, đổi tên, hành động mã và chẩn đoán đến từ chính client của Neovim, cho chín máy chủ ngôn ngữ. Trình soạn thảo không tải máy chủ về: nó dùng những máy chủ mà hệ thống của bạn đã có. `:DwpLsp` cho biết bạn có những máy chủ nào và cách cài phần còn lại, còn `install.sh --lsp` yêu cầu trình quản lý gói của bạn cài chúng.
 
-| Tính năng | Phím | Chức năng |
-|---|---|---|
-| Chỉ mục lệnh được tạo tự động | `SPC h h` | Mọi phím tắt trong cấu hình, được tạo từ các phím tắt đang hoạt động. |
-| Thao tác kiểu VS Code | `<C-a>`, `SPC y` | Chọn toàn bộ tệp bằng một phím và sao chép vào bộ nhớ tạm của hệ thống. `y` thường cũng sao chép vào đó, vì bộ nhớ tạm dùng chung toàn hệ thống; khi không có công cụ bộ nhớ tạm nào (trong container hoặc phiên SSH), nội dung sao chép được truyền qua OSC 52. |
-| Trình duyệt kế hoạch Deep Work Plan | `SPC P` | Một thanh bên trên các kế hoạch trong kho mã của bạn, nhóm theo trạng thái và có thanh tiến độ; nhấp vào một kế hoạch để mở trình đọc của nó. |
-| Trình xem Markdown | `SPC m p`, `SPC m r` | Xem trước Markdown trong trình duyệt, hoặc kết xuất trong bộ đệm. |
-| Trình cài đặt có xác minh | — | Trình cài đặt độc lập cho macOS, Linux và WSL, với cách cài thủ công được ghi tài liệu cho Windows. |
+## Thiết lập
 
-## Kế hoạch mà không cần rời trình soạn thảo
-
-`SPC P`, `:DwpPlans`, hoặc một cú nhấp vào đoạn trên thanh trạng thái sẽ mở thanh bên kế hoạch. Nó bao quát mọi thư mục `.dwp/plans/` trong thư mục hiện tại và thư mục cấu hình Neovim của bạn, và nhóm các kế hoạch bắt đầu từ những kế hoạch cần chú ý nhất. Trong trình soạn thảo, các nhãn là `Working`, `Needs attention`, `Ready`, `Not started` và `Done`. Mỗi kế hoạch có một thanh tiến độ.
-
-Nhấp vào một kế hoạch, hoặc nhấn Enter trên nó, để mở trình đọc: mục tiêu trong một câu, trạng thái và tiến độ, danh sách tác vụ với tác vụ hiện tại được đánh dấu, và các liên kết nhảy bằng ngôn ngữ dễ hiểu tới các tệp của chính kế hoạch. Thanh trạng thái hiển thị kế hoạch đang hoạt động theo thời gian thực, còn màn hình khởi động liệt kê ba kế hoạch đầu. Các giao diện này chỉ giải thích kế hoạch; chúng không bao giờ ghi vào `.dwp/`.
-
-Thanh bên đáp ứng cả chuột lẫn bàn phím. Mũi tên nhỏ bên cạnh một kế hoạch hiện hoặc ẩn các tác vụ và tệp của nó, và một cú nhấp vào tác vụ hay tệp sẽ mở nó. `j`, `k`, các phím mũi tên, `Ctrl-n` và `Ctrl-p` nhảy từ kế hoạch này sang kế hoạch khác, bỏ qua các dòng trống và phần trang trí. Mỗi nhóm hiển thị số lượng của nó, màu trạng thái đánh dấu biểu tượng và thanh tiến độ, kế hoạch đang hoạt động có tiêu đề đậm còn kế hoạch đã ổn định có tiêu đề mờ, và nhóm Done có hơn sáu kế hoạch sẽ mở ở trạng thái thu gọn. Cửa sổ này chỉ đọc và yên lặng: các phím chỉnh sửa không làm gì thay vì in ra lỗi.
-
-Kế hoạch và cây tệp thay phiên nhau: mở thanh bên này sẽ đóng thanh bên kia, nên bạn chỉ nhìn một thứ tại một thời điểm. Trình đọc đóng cùng lúc với thanh bên kế hoạch. Việc mở thanh bên này có đóng thanh bên kia hay không được đặt bằng khóa `sidebars.exclusive` trong `dwpvim.json`.
-
-Một kế hoạch điều phối — một lead phối hợp các lane trong những repository khác — cũng có chế độ xem lane chỉ đọc: `:DwpLanes`, hoặc `L` trong thanh bên kế hoạch. Nó đọc các bảng lane của kế hoạch và hiển thị trạng thái trực tiếp của từng lane từ `herdr-peers lanes`; khi không kết nối được Herdr nào, nó nói rõ điều đó và chỉ hiển thị các bảng. Xem [Chạy nhiều agent](/methodology/06-orchestration).
-
-Để đọc ngay tại chỗ các tệp Markdown của một kế hoạch, `SPC m p` xem trước bộ đệm hiện tại trong trình duyệt và `SPC m r` kết xuất nó ngay trong bộ đệm. Cả hai chỉ hoạt động trong bộ đệm Markdown.
-
-## Từ DeepWorkPlan Vim 1.1.0 (giao diện 1)
-
-Bản phát hành 1.1.0 bổ sung các chế độ xem chỉ đọc, mang tính cộng thêm, cho những gì pack 8.0.0 ghi lại. Mỗi chế độ xem chỉ hiển thị khi có dữ liệu: một kế hoạch v7 hiển thị đúng như trước đây, và trình soạn thảo không bao giờ ghi trạng thái kế hoạch.
-
-- **Hàng đợi kế hoạch.** Thanh bên kế hoạch và trình đọc hiển thị hàng đợi kế hoạch của pack (`.dwp/queue.json`, lược đồ `dwp-queue-v1`): vị trí của từng kế hoạch trong hàng đợi và trạng thái của nó.
-- **Blocker có cấu trúc.** Một kế hoạch bị chặn mang một huy hiệu cho biết lớp blocker (C1–C7) và ai sẽ giải quyết nó (`resolver: lead` hoặc `human`; blocker không có resolver thuộc về con người).
-- **Tư thế tự chủ.** Bên cạnh mục tiêu, trình đọc hiển thị khối `autonomy` của một hợp đồng `plan-contract/v8` — ngân sách đình trệ, brain, các pane có thể nhận prompt, các đích thông báo và điểm bắt đầu hàng đợi — với giá trị mặc định được ghi trong đặc tả áp dụng cho mọi khóa vắng mặt.
-
-Harness riêng của trình soạn thảo vendor pack 8.0.0 và herdr-peers 2.1.0, mỗi thành phần đều được xác minh từng tệp một với `SHA256SUMS` của bản phát hành tương ứng.
-
-## Màn hình khởi động
-
-Màn hình khởi động là của riêng DeepWorkPlan Vim. Nó hiển thị logo Deep Work Plan khắc bằng các ký tự braille với một chữ VIM nhỏ nằm dưới chữ P, dòng ghi công "powered by Dailybot" bên dưới, và một cảnh khắc ở bên phải: ngọn hải đăng Deep Work Plan cùng một con tàu đang đi trên biển của nó. Chùm sáng đập chậm trong khi màn hình khởi động hiển thị; đặt `vim.g.dwp_greeter_pulse = false` để tắt điều đó.
-
-Cảnh có sáu mức chiều cao, được chọn theo số hàng mà cửa sổ còn trống. Trong cửa sổ hẹp hơn, chữ biểu tượng xếp chồng lên cảnh hoặc đứng một mình. Cửa sổ rộng hiển thị các phím tắt và "Your plans" cạnh nhau, còn cửa sổ hẹp xếp chồng chúng. Nhấn Enter để kích hoạt dòng dưới con trỏ; `SPC P` mở thanh bên kế hoạch.
-
-## Cấu hình các thanh bên
-
-Một tệp `dwpvim.json` đặt vị trí của hai thanh bên và độ rộng của chúng. Tệp nằm trong thư mục của trình soạn thảo (`~/.config/nvim`) áp dụng cho mọi dự án, và một tệp `.dwpvim.json` trong thư mục nơi bạn khởi chạy Neovim sẽ ghi đè nó cho dự án đó. Các thiết lập được đọc khi khởi động, nên hãy khởi động lại Neovim sau khi sửa tệp.
+Các thiết lập nằm trong `dwpvim.json` ở thư mục của trình soạn thảo (`~/.config/nvim`). Một tệp `.dwpvim.json` trong dự án sẽ ghi đè chúng cho dự án đó.
 
 ```json
 {
-  "tree":  { "side": "left", "width": 40 },
-  "plans": { "side": "left", "width": 48 },
-  "sidebars": { "exclusive": true }
+  "explorer": { "auto_open": "no_args", "width": 40 },
+  "theme": { "variant": "light" }
 }
 ```
 
 | Khóa | Giá trị | Mặc định | Chức năng |
 |---|---|---|---|
-| `tree.side` | `"left"` hoặc `"right"` | `"left"` | Phía của cây tệp (`SPC n`) |
-| `tree.width` | số nguyên, từ 20 đến 120 | `40` | Độ rộng tối đa của cây tệp; nó vẫn co lại theo nội dung |
-| `plans.side` | `"left"` hoặc `"right"` | `"left"` | Phía của thanh bên kế hoạch (`SPC P`) |
-| `plans.width` | số nguyên, từ 20 đến 120 | `48` | Độ rộng tối đa của thanh bên kế hoạch |
-| `sidebars.exclusive` | `true` hoặc `false` | `true` | Mỗi lần một thanh bên; `false` cho phép cả hai cùng mở |
+| `explorer.auto_open` | `"always"`, `"no_args"` hoặc `"never"` | `"always"` | Khi nào trình duyệt tệp tự mở |
+| `explorer.width` | số nguyên, từ 20 đến 120 | `32` | Độ rộng của trình duyệt tệp, tính theo cột |
+| `explorer.show_hidden` | `true` hoặc `false` | `false` | Có liệt kê các dotfile khi khởi động hay không |
+| `theme.variant` | `"dark"` hoặc `"light"` | `"dark"` | Giao diện màu khi khởi động |
+| `picker.preview` | `true` hoặc `false` | `true` | Cửa sổ xem trước của trình tìm tệp |
 
-Thiếu tệp cũng không sao. Một tệp không phải JSON hợp lệ, một khóa không xác định hoặc một giá trị không hợp lệ sẽ bị bỏ qua và được báo cáo, không bao giờ gây lỗi nghiêm trọng. Chạy `:DwpConfig` để xem mọi giá trị đang có hiệu lực, tệp mà chúng đến từ đó và mọi vấn đề được phát hiện.
-
-## Một trình soạn thảo nhẹ hơn
-
-Phiên bản 0.6.0 loại bỏ những gì không ai dùng, nên có ít plugin cần ghim hơn và ít gói cần cài đặt và cập nhật hơn ở lần khởi động đầu tiên:
-
-- Mười một máy chủ ngôn ngữ Mason bị loại bỏ: efm, diagnosticls, tailwindcss, grammarly, bashls, và các máy chủ cho astro, svelte, Vue 2, Angular, SQL và Vim script.
-- nvim-lint bị gỡ bỏ, vì chưa từng có linter nào được cấu hình.
-- Các mục định dạng prettier bị gỡ bỏ, vì không có gì cài prettier. `:Format` vẫn giữ biome, black, shfmt và stylua.
-- marksman vẫn được giữ cho việc đi theo liên kết, hoàn thành liên kết và tiêu đề, cùng dàn ý, với chẩn đoán được tắt tiếng. Markdown cố ý vẫn không có trình định dạng.
-
-Chỉ các máy chủ mà cấu hình liệt kê mới được bật, kể cả khi Mason vẫn còn giữ những máy chủ khác từ một thiết lập trước đó. Mọi plugin, máy chủ và công cụ, kèm lý do có mặt, được liệt kê trong [PLUGINS.md](https://github.com/DailybotHQ/deepworkplan-vim/blob/v1.1.4/docs/PLUGINS.md).
+Một giá trị sai sẽ bị bỏ qua kèm cảnh báo và không bao giờ làm dừng trình soạn thảo. `:DwpConfig` hiển thị mọi giá trị đang có hiệu lực và nguồn gốc của chúng, còn `:DwpConfig reload` áp dụng một chỉnh sửa mà không cần khởi động lại. Tệp của dự án không thể chỉ định chương trình để chạy. Tất cả các khóa đều có trong [tài liệu tham chiếu cấu hình](https://github.com/DailybotHQ/deepworkplan-vim/blob/v2.0.1/docs/CONFIGURATION.md).
 
 ## Cài đặt
 
-Việc cài đặt gồm ba lệnh: tải tập lệnh về, đối chiếu nó với SHA-256 của tệp mà trang này cung cấp, rồi chạy nó. Trình cài đặt ghim chính bản phát hành của nó, nên nó cài chính xác `v1.1.4`, bản phát hành mà trang này mô tả, trừ khi bạn [chọn một phiên bản khác](#choose-a-version).
+Việc cài đặt gồm ba lệnh: tải tập lệnh về, đối chiếu nó với SHA-256 của tệp mà trang này cung cấp, rồi chạy nó. Trình cài đặt ghim chính bản phát hành của nó, nên nó cài chính xác `v2.0.1` trừ khi bạn [chọn một phiên bản khác](#choose-a-version).
 
 <VimInstall lang="vi" />
 
 Theo thứ tự, trình cài đặt:
 
-1. Kiểm tra hệ điều hành và trình quản lý gói của bạn, và cài git, curl và một trình thông dịch Lua nếu thiếu (không cài gì khi dùng `--skip-packages`).
-2. Xác định phiên bản: bản phát hành của chính nó, hoặc bản mà `--version` yêu cầu.
+1. Kiểm tra hệ điều hành và trình quản lý gói của bạn, và cài git và curl nếu thiếu (không cài gì khi dùng `--skip-packages`).
+2. Xác định phiên bản: bản phát hành của chính nó, hoặc bản mà bạn yêu cầu.
 3. Với `--nvim X.Y.Z`, cài bản phát hành Neovim đó vào `~/.local/opt`, được xác minh theo SHA-256 mà Neovim công bố.
-4. Hỏi trước khi chạm vào cấu hình Neovim hiện có. Khi không có terminal, nó dừng lại và không thay đổi gì, trừ khi `--yes` yêu cầu nó chuyển cấu hình đó sang một bên.
-5. Sao chép (clone) kho mã vào `~/.config/nvim`, hoặc cập nhật nếu nó đã ở đó.
-6. Chạy `lua install.lua` của chính kho mã.
-7. Cài các plugin ở chế độ headless rồi kiểm tra chúng, nên không cần thoát rồi mở lại. Với `--strict`, việc cài plugin thất bại hoặc không đầy đủ được coi là lỗi.
+4. Hỏi trước khi chạm vào một cấu hình Neovim khác. Khi không có terminal, nó dừng lại và giữ nguyên cấu hình đó, trừ khi `--yes` yêu cầu nó chuyển cấu hình sang một bên.
+5. Clone kho mã vào `~/.config/nvim`, hoặc cập nhật tại đó và giữ lại `dwpvim.json` của bạn.
+6. Với `--tools`, yêu cầu trình quản lý gói cài ripgrep và `fd`; với `--lsp`, cài các máy chủ ngôn ngữ. Trình soạn thảo vẫn hoạt động khi không có chúng.
+7. Khởi động trình soạn thảo vừa cài và chạy phần kiểm tra tình trạng của nó. Với `--strict`, một vấn đề ở bước này được coi là lỗi.
 
-Tập lệnh được cung cấp ở đây là bản sao giống hệt từng byte của `install.sh` tại thẻ `v1.1.4`. Checksum của nó được cung cấp ngay bên cạnh, tại `https://deepworkplan.com/vim/install.sh.sha256`, nên bạn có thể xác minh tệp tải về bằng `shasum -a 256 -c install.sh.sha256` (trên Linux, `sha256sum -c install.sh.sha256`). Để kiểm tra từ một nguồn thứ hai, hãy so sánh nó với dòng `install.sh` trong `SHA256SUMS` trên bản phát hành GitHub. Chạy `bash install.sh --help` để liệt kê mọi tùy chọn.
+Tập lệnh được cung cấp ở đây là bản sao giống hệt từng byte của `install.sh` tại thẻ `v2.0.1`. Checksum của nó được cung cấp ngay bên cạnh, tại `https://deepworkplan.com/vim/install.sh.sha256`. Để kiểm tra từ một nguồn thứ hai, hãy so sánh nó với dòng `install.sh` trong `SHA256SUMS` trên bản phát hành GitHub. Chạy `bash install.sh --help` để liệt kê mọi tùy chọn.
+
+<a id="coming-from-version-1" class="scroll-mt-24"></a>
+
+## Chuyển từ phiên bản 1
+
+Trình cài đặt cập nhật một bản phiên bản 1 chưa bị chỉnh sửa **ngay tại chỗ, không hỏi trước**. Nếu bạn đã sửa các tệp của nó hoặc tạo commit ở đó, nó hỏi trước, hoặc dừng lại mà không thay đổi gì. Trước khi chạy, hãy biết những gì sẽ thay đổi:
+
+- **Các phím đều mới.** Mọi phím tắt đã được định nghĩa lại; `SPC h h` liệt kê chúng.
+- **Các chế độ xem Deep Work Plan không còn nữa.** Trình duyệt kế hoạch, trình đọc kế hoạch và chế độ xem lane không có trong phiên bản 2, và phần xem trước Markdown cũng vậy.
+- **Thiết lập bắt đầu lại từ đầu.** `dwpvim.json` của bạn được giữ lại, nhưng các thiết lập của phiên bản 1 không được đọc; trình soạn thảo nêu tên những khóa mà nó không biết.
+- **Không có plugin.** Những gì phiên bản 1 đã tải về vẫn nằm trong thư mục dữ liệu, không được dùng đến, và trình cài đặt cho biết chúng ở đâu.
+
+Để ở lại phiên bản 1, hãy giữ bản phát hành `v1.1.4`. Trình cài đặt của phiên bản 2 không cài các bản phát hành cũ hơn: hãy dùng trình cài đặt [được công bố cùng bản phát hành đó](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4).
 
 <a id="choose-a-version" class="scroll-mt-24"></a>
 
 ## Chọn phiên bản
 
-Theo mặc định, trình cài đặt cài bản phát hành của chính nó, `v1.1.4`. Để chọn phiên bản khác, hãy đặt `DWP_VIM_VERSION` hoặc truyền `--version`: cả hai đều làm cùng một việc, nên hãy dùng cách nào dễ đọc hơn, và cờ được ưu tiên hơn biến môi trường. Mỗi cách đều chấp nhận:
+Truyền `--version` hoặc đặt `DWP_VIM_VERSION`; cờ được ưu tiên hơn biến môi trường. Bản phát hành cũ nhất mà nó cài là `2.0.0`.
 
 | Dạng | Ví dụ | Cài đặt |
 |---|---|---|
-| Phiên bản chính xác | `1.0.0` hoặc `v1.0.0` | Đúng bản phát hành đó |
-| Mức tối thiểu | `'>=0.4.2'` | Bản phát hành ổn định mới nhất bằng hoặc cao hơn mức tối thiểu |
+| Phiên bản chính xác | `2.0.1` hoặc `v2.0.1` | Đúng bản phát hành đó |
+| Mức tối thiểu | `'>=2.0.0'` | Bản phát hành ổn định mới nhất bằng hoặc cao hơn mức tối thiểu |
 | Mới nhất | `latest` | Bản phát hành ổn định mới nhất |
 
-Sau khi tải về và kiểm tra checksum như trên:
-
 ```bash
-
-# exact version
-DWP_VIM_VERSION=1.0.0 bash install.sh
-bash install.sh --version 1.0.0
-
-# minimum floor: the newest stable release at or above 0.4.2
-DWP_VIM_VERSION='>=0.4.2' bash install.sh
-
-# latest stable release
+bash install.sh --version 2.0.1
+DWP_VIM_VERSION='>=2.0.0' bash install.sh
 bash install.sh --version latest
 ```
 
-Hãy đặt mức tối thiểu trong dấu nháy, để shell không hiểu `>` là chuyển hướng. Phiên bản chỉ được phân giải thành các thẻ bản phát hành ổn định. Với một nhánh hoặc một commit, hãy đặt `DWP_VIM_REF` thay thế (`DWP_VIM_REF=main` đi theo `main`); một phiên bản và một ref mâu thuẫn nhau sẽ gây lỗi.
+Hãy đặt mức tối thiểu trong dấu nháy, để shell không hiểu `>` là chuyển hướng. Với một nhánh hoặc một commit, hãy đặt `DWP_VIM_REF` thay thế (`DWP_VIM_REF=main` đi theo `main`).
 
 ### Container và CI
 
-Trong một image hoặc một job CI, nơi không có terminal và thường không có quyền root, hãy tải về và xác minh tập lệnh, rồi chạy nó trong một bước với các cờ giúp kết quả có thể tái lập:
+Trong một image hoặc một job CI, hãy tải về và xác minh tập lệnh, rồi chạy nó bằng người dùng không phải root với các cờ giúp kết quả có thể tái lập:
 
 ```bash
 curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
 sha256sum -c install.sh.sha256 && \
-bash install.sh --version 1.0.0 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 ```
 
-- `--version 1.0.0` ghim bản phát hành của trình soạn thảo.
-- `--nvim 0.12.5` cài bản phát hành Neovim đó vào `~/.local/opt/nvim-v0.12.5`, liên kết thành `~/.local/bin/nvim` và được xác minh theo SHA-256 mà Neovim công bố (Linux và macOS).
-- `--skip-packages` không cài gói hệ thống nào: image phải có sẵn git, curl và Lua.
-- `--strict` thoát với mã khác 0 khi việc cài plugin ở chế độ headless thất bại hoặc để thiếu plugin. Nó cũng kiểm tra rằng mọi plugin, và pckr, đều ở đúng commit mà bản phát hành ghim trong `pckr/lockfile.lua`.
-
-Mỗi cờ đều có một biến môi trường tương ứng (`DWP_VIM_VERSION`, `DWP_VIM_NVIM`, `DWP_VIM_SKIP_PACKAGES=1`, `DWP_VIM_STRICT=1`). Chỉ thêm `--yes` khi image có thể đã chứa một cấu hình Neovim cần được chuyển sang một bên.
+`--skip-packages` không cài gói hệ thống nào, nên image phải có sẵn git, curl và tar. Mỗi cờ đều có một biến môi trường tương ứng, chẳng hạn `DWP_VIM_NVIM` hoặc `DWP_VIM_STRICT=1`.
 
 ## Yêu cầu và nền tảng
 
 - Neovim 0.12 trở lên. Hãy tự cài, hoặc để trình cài đặt thêm một bản phát hành đã được xác minh bằng `--nvim X.Y.Z` (Linux và macOS).
-- Lua: `lua`, `lua5.4` hoặc `luajit`. Trình cài đặt sẽ thêm một cái nếu thiếu.
-- macOS, Linux và WSL chạy trình cài đặt. Windows có cách cài thủ công được ghi trong README của kho mã: cài Neovim bằng winget, clone thẻ `v1.1.4` vào `%LOCALAPPDATA%\nvim`, rồi chạy `lua install.lua` từ Git Bash.
-- Cấp phép GPL-3.0: tự do sử dụng, nghiên cứu và sửa đổi.
+- git và curl. Trình cài đặt sẽ thêm chúng nếu thiếu.
+- macOS, Linux và WSL chạy trình cài đặt. Trên Windows, hãy cài Neovim bằng winget và clone thẻ `v2.0.1` vào `%LOCALAPPDATA%\nvim`; bản clone đó là toàn bộ việc cài đặt.
 
-## Cập nhật, cố định phiên bản và gỡ cài đặt
+## Cập nhật và gỡ cài đặt
 
-Để cập nhật, hãy chạy trình cài đặt của một bản phát hành mới hơn, hoặc chạy `bash install.sh --version latest`. Chạy lại sẽ chuyển bản checkout DeepWorkPlan Vim hiện có sang bản phát hành được chọn, giữ nguyên các nhánh của bạn và không bao giờ đặt lại các chỉnh sửa cục bộ: khi các thay đổi hoặc commit cục bộ có thể bị mất, nó dừng lại và không thay đổi gì.
+Để cập nhật, hãy chạy trình cài đặt của một bản phát hành mới hơn, hoặc chạy `bash install.sh --version latest`.
 
-Để ghim một bản phát hành, hãy dùng `--version` (xem [Chọn phiên bản](#choose-a-version)); với một nhánh hoặc một commit, hãy đặt `DWP_VIM_REF`. Nên ưu tiên dùng bản phát hành: các bản phát hành trước `v0.4.0` không có các thao tác kiểu VS Code, trình duyệt kế hoạch, trình xem Markdown hay trình cài đặt này.
-
-```bash
-
-# pin a specific release, here the previous one
-curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh && \
-curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256 && \
-shasum -a 256 -c install.sh.sha256 && \
-bash install.sh --version 0.5.1
-```
-
-Để gỡ cài đặt, chạy `lua delete.lua` từ thư mục cấu hình. Nó xóa cấu hình, plugin, dữ liệu Mason, bộ nhớ đệm và trạng thái, cùng bản sao phông chữ mà trình cài đặt đã tạo, và giữ nguyên tệp thực thi Neovim cùng các gói hệ thống của bạn.
+Để gỡ cài đặt, hãy chạy tập lệnh đi kèm trình soạn thảo. Nó liệt kê những gì sẽ xóa, hỏi bạn, và đề nghị khôi phục cấu hình mà trình cài đặt đã chuyển sang một bên. Neovim vẫn được giữ lại.
 
 ```bash
-cd ~/.config/nvim && lua delete.lua
+bash ~/.config/nvim/uninstall.sh
 ```
 
 ## Câu hỏi
 
 ### Nó có ghi đè cấu hình Neovim của tôi không?
 
-Không, nếu bạn chưa chấp thuận. Khi gặp một cấu hình không phải DeepWorkPlan Vim, lần chạy tương tác sẽ hỏi trước khi chuyển nó tới `~/.config/previous-deepworkplan-vim`. Khi không có terminal, nó dừng lại và không thay đổi gì, trừ khi bạn truyền `--yes` để chuyển nó sang một bên mà không cần giám sát. Khi đường dẫn sao lưu đó đã tồn tại, nó luôn dừng lại và không thay đổi gì.
+Không, nếu bạn chưa chấp thuận. Khi gặp một cấu hình không phải DeepWorkPlan Vim, trình cài đặt sẽ hỏi trước khi chuyển nó tới `~/.config/previous-deepworkplan-vim`. Khi không có terminal, nó dừng lại và giữ nguyên cấu hình đó, trừ khi bạn truyền `--yes`. Một bản DeepWorkPlan Vim phiên bản 1 sẵn có thì khác: nó được [cập nhật ngay tại chỗ](#coming-from-version-1).
 
-### Nó có chạy trên Windows không?
+### Nó có hiển thị được các Deep Work Plan của tôi không?
 
-Trình cài đặt không chạy trên Windows. Hãy dùng cách thủ công trong README của kho mã, hoặc chạy trình cài đặt bên trong WSL.
+Phiên bản 2 không có chế độ xem kế hoạch. Một kế hoạch là Markdown dưới `.dwp/plans/`, nên bạn có thể mở các tệp của nó từ trình duyệt tệp: nhấn `H` ở đó để hiện các dotfile. Trình tìm tệp tuân theo `.gitignore`, nên nó không liệt kê kế hoạch trong một kho mã bỏ qua `.dwp/`. Để xem một kế hoạch đang ở đâu, hãy yêu cầu agent của bạn chạy [`/dwp-status`](/kit/dwp-status).
 
 ### Tôi có cần Deep Work Plan để dùng nó không?
 
-Không. Trước hết nó là một trình soạn thảo. Nó không cài đặt cũng không yêu cầu skill Deep Work Plan; trình duyệt kế hoạch chỉ đơn giản là chưa có gì để liệt kê cho tới khi có thư mục `.dwp/plans/`.
+Không. Trước hết nó là một trình soạn thảo, và nó không cài đặt cũng không yêu cầu skill Deep Work Plan.
 
 ### Addon vim dùng nó như thế nào?
 
-Deep Work Plan v8 đề xuất trình soạn thảo này dưới dạng addon `vim` tùy chọn trong quá trình onboarding. Addon phát hiện bản cài đặt hiện có ở chế độ chỉ đọc, thông qua tệp `addon/surface.json` của trình soạn thảo, và chỉ đề xuất bản cài đặt được ghim phiên bản, đã xác minh checksum khi có sự đồng ý của bạn. Nó không bao giờ ghi đè cấu hình Neovim hiện có khi chưa được phê duyệt rõ ràng, và không bao giờ là bắt buộc.
-
-### Các agent lập trình dùng nó như thế nào?
-
-Nó được xây dựng cho con người và cho các agent lập trình sống trong terminal. Các phím tắt của nó được cố định bằng kiểm thử hợp đồng, nên trí nhớ cơ bắp, và kỳ vọng của agent, vẫn còn qua các lần cập nhật.
-
-### Tôi nhận được phiên bản nào?
-
-Trình cài đặt cài bản phát hành mà nó thuộc về — hiện là `v1.1.4` — trừ khi bạn chọn phiên bản khác bằng `--version` hoặc `DWP_VIM_VERSION`: một phiên bản chính xác, một mức tối thiểu `>=` hoặc `latest`. `DWP_VIM_REF` nhận một nhánh hoặc một commit; `DWP_VIM_REF=main` đi theo `main`. Trang này mô tả bản phát hành `v1.1.4`, bản có đủ mọi tính năng được liệt kê ở đây.
+Deep Work Plan v8 đề xuất trình soạn thảo này dưới dạng addon `vim` tùy chọn trong quá trình onboarding. Addon phát hiện bản cài đặt hiện có ở chế độ chỉ đọc, thông qua tệp `addon/surface.json` của trình soạn thảo, và chỉ đề xuất bản cài đặt được ghim phiên bản, đã xác minh checksum khi có sự đồng ý của bạn. Nó không bao giờ là bắt buộc.
 
 ### Nó theo giấy phép nào và đến từ đâu?
 
-GPL-3.0. Nó được phát triển từ mu-vim của Andrés M Prieto, và phần ghi công được giữ trong kho mã.
+MIT. Phiên bản 2 được lấy cảm hứng từ [mu-vim](https://github.com/AndresMpa/mu-vim) của Andrés M Prieto và không dùng chung mã nào với nó. Các phiên bản đến hết `v1.1.4` được phát triển từ mu-vim và vẫn theo giấy phép GPL-3.0 tại các thẻ của chúng.
 
 ## Mã nguồn và giấy phép
 
-Mã nguồn nằm trong [kho mã DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim). Kho này công khai và theo giấy phép GPL-3.0, được phát triển từ [mu-vim](https://github.com/AndresMpa/mu-vim).
+Mã nguồn là [kho mã DeepWorkPlan Vim](https://github.com/DailybotHQ/deepworkplan-vim) công khai, theo giấy phép MIT.
 
 ## Các mục kit liên quan
 

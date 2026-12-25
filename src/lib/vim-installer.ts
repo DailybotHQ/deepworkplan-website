@@ -16,15 +16,15 @@ export const VIM_INSTALL_URL = 'https://deepworkplan.com/vim/install.sh';
  * public/vim/install.sh is never edited here: a new release is re-copied and
  * both constants move together (the unit test pins them to the served bytes).
  */
-export const VIM_INSTALLER_TAG = 'v1.1.4';
+export const VIM_INSTALLER_TAG = 'v2.0.1';
 export const VIM_INSTALLER_TAG_SHA256 =
-  '8cbcc85b9e70dfab10869eaf47da3357b4a0ca15517161cea78da0a432fe0441';
+  'b4343d151f04a94939a648f91eb46a54da5ce7783520c1451eb10720a89153e7';
 
 /** The product repository (source, license, releases). */
 export const VIM_REPO_URL = 'https://github.com/DailybotHQ/deepworkplan-vim';
 
 /** The repository README section that documents the Windows manual path. */
-export const VIM_REPO_INSTALL_URL = `${VIM_REPO_URL}#install-host`;
+export const VIM_REPO_INSTALL_URL = `${VIM_REPO_URL}#install-and-quickstart`;
 
 export interface InstallerFacts {
   /** Lowercase hex SHA-256 of the served installer bytes. */
