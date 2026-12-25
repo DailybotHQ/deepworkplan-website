@@ -112,7 +112,7 @@ Deep Work Plan v8은 spec-first 개발, 에이전트 harness로서의 저장소,
 릴리스 8.2.0은 네 가지 애드온 제품의 새 릴리스를 지원하며, 계약이나 스키마 변경은 없습니다. 디스크립터는 coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1, devcontainer-kit v1.6.0을 고정합니다.
 
 - **계획 안의 이미지와 오디오.** 만들 파일을 지정한 작업은 `ak image`나 `ak audio`로 Codex 계정이 파일을 생성하게 하거나, Herdr를 통해 피어 에이전트에게 요청할 수 있습니다. 계획의 `agent_delegation` 부여와 ChatGPT로 로그인한 Codex 계정이 필요하며, 오디오에는 Sound 플러그인도 필요합니다. 키트는 파일이 온전한지를 검사할 뿐, 보기에 또는 듣기에 알맞은지는 검사하지 않습니다.
-- **후속 턴.** 리드는 `ak run --resume`으로 작업을 마친 헤드리스 위임 대상에게 수정 사항을 보낼 수 있습니다.
+- **후속 턴.** 작업이 아직 열려 있는 동안 리드는 `ak run --resume`으로 같은 worktree에서 헤드리스 위임 대상에게 수정 사항을 보낼 수 있습니다.
 - **DeepWorkPlan Vim 2**는 에이전트가 바꾼 내용을 검토하는 새 에디터로, MIT 라이선스이며 플러그인이 없습니다. 계획 브라우저, 레인 뷰, Markdown 미리보기가 없으므로 에이전트는 명시적인 동의를 받은 뒤에만 설치된 버전 1을 업그레이드합니다.
 - **Windows.** herdr-peers 헬퍼와 autopilot이 Windows에서 네이티브로 실행됩니다.
 - **더 분명한 경고.** 설치된 `vim` 또는 `devcontainer` 제품의 인터페이스를 pack이 지원하지 않으면 이제 해당 경고를 표시합니다. 이전에는 아무런 알림이 없었습니다.

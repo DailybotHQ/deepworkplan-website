@@ -112,7 +112,7 @@ Release 8.1.6 closes verification gaps. `ledger.py gate` records observed eviden
 Release 8.2.0 supports the new releases of four addon products; no contract or schema changes. The descriptors pin coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 and devcontainer-kit v1.6.0.
 
 - **Images and audio in a plan.** A task that names the files to produce can have a Codex account generate them with `ak image` or `ak audio`, or ask a peer agent through Herdr. It needs the plan's `agent_delegation` grant and a Codex account signed in with ChatGPT; audio also needs the Sound plugin. The kit checks that a file is whole, not that it looks or sounds right.
-- **Follow-up turns.** A lead can send a correction to a finished headless delegate with `ak run --resume`.
+- **Follow-up turns.** While its task is still open, a lead can send a headless delegate a correction with `ak run --resume`, in the same worktree.
 - **DeepWorkPlan Vim 2** is a new editor to review what agents changed, under the MIT license and with no plugins. It has no plan browser, lanes view or Markdown preview, so an agent upgrades a version 1 install only after an explicit yes.
 - **Windows.** The herdr-peers helper and its autopilot run natively there.
 - **A clearer warning.** An installed `vim` or `devcontainer` product whose interface the pack does not support now gives its warning; before, it stayed silent.

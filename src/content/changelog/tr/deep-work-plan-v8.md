@@ -112,7 +112,7 @@ Paketin v7.11.0 sağlamlaştırması ve v7.12.x plan kaydı ve bildirim sürüml
 8.2.0 sürümü, dört addon ürününün yeni sürümlerini destekler; hiçbir sözleşme veya şema değişmez. Tanımlayıcılar coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 ve devcontainer-kit v1.6.0 sürümlerini sabitler.
 
 - **Bir planda görseller ve ses.** Üretilecek dosyaları adlandıran bir görev, bunları `ak image` veya `ak audio` ile bir Codex hesabına ürettirebilir ya da Herdr üzerinden bir eş agent'tan isteyebilir. Bunun için planın `agent_delegation` yetkisi ve ChatGPT ile oturum açılmış bir Codex hesabı gerekir; ses için ayrıca Sound eklentisi gerekir. Kit, bir dosyanın eksiksiz olduğunu denetler; doğru göründüğünü ya da duyulduğunu değil.
-- **Devam turları.** Bir lider, işini bitirmiş başsız bir delegeye `ak run --resume` ile düzeltme gönderebilir.
+- **Devam turları.** Görev hâlâ açıkken bir lider, başsız bir delegeye aynı worktree içinde `ak run --resume` ile düzeltme gönderebilir.
 - **DeepWorkPlan Vim 2**, agent'ların neyi değiştirdiğini incelemek için MIT lisanslı ve eklentisiz yeni bir düzenleyicidir. Plan tarayıcısı, şeritler görünümü ya da Markdown önizlemesi yoktur; bu yüzden bir agent, 1. sürüm kurulumunu ancak açık bir evet aldıktan sonra yükseltir.
 - **Windows.** herdr-peers yardımcı aracı ve autopilot'u orada yerel olarak çalışır.
 - **Daha açık bir uyarı.** Arayüzü pack tarafından desteklenmeyen kurulu bir `vim` veya `devcontainer` ürünü artık uyarısını verir; önceden sessiz kalıyordu.

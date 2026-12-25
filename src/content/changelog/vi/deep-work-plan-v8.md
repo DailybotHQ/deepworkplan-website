@@ -112,7 +112,7 @@ Bản phát hành 8.1.6 khép lại các lỗ hổng kiểm chứng. `ledger.py 
 Bản phát hành 8.2.0 hỗ trợ các bản phát hành mới của bốn sản phẩm addon; không có hợp đồng hay schema nào thay đổi. Các descriptor ghim coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 và devcontainer-kit v1.6.0.
 
 - **Hình ảnh và âm thanh trong một kế hoạch.** Một tác vụ nêu tên các tệp cần tạo có thể để một tài khoản Codex tạo chúng bằng `ak image` hoặc `ak audio`, hoặc yêu cầu một agent ngang hàng qua Herdr. Việc này cần quyền `agent_delegation` của kế hoạch và một tài khoản Codex đã đăng nhập bằng ChatGPT; âm thanh còn cần plugin Sound. Bộ kit kiểm tra rằng một tệp còn nguyên vẹn, chứ không phải rằng nó trông hay nghe đúng ý.
-- **Các lượt tiếp nối.** Một lead có thể gửi một chỉnh sửa cho một agent được ủy thác headless đã chạy xong bằng `ak run --resume`.
+- **Các lượt tiếp nối.** Khi tác vụ vẫn còn mở, một lead có thể gửi một chỉnh sửa cho một agent được ủy thác headless bằng `ak run --resume`, trong cùng worktree.
 - **DeepWorkPlan Vim 2** là một trình soạn thảo mới để xem lại những gì các agent đã thay đổi, theo giấy phép MIT và không có plugin. Nó không có trình duyệt kế hoạch, chế độ xem lane hay phần xem trước Markdown, nên một agent chỉ nâng cấp bản cài phiên bản 1 sau khi có lời đồng ý rõ ràng.
 - **Windows.** Công cụ hỗ trợ của herdr-peers và autopilot của nó chạy trực tiếp trên đó.
 - **Một cảnh báo rõ ràng hơn.** Một sản phẩm `vim` hoặc `devcontainer` đã cài mà pack không hỗ trợ giao diện của nó giờ đưa ra cảnh báo; trước đây nó im lặng.

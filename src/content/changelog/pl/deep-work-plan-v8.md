@@ -112,7 +112,7 @@ Wydanie 8.1.6 zamyka luki weryfikacji. `ledger.py gate` zapisuje zaobserwowane d
 Wydanie 8.2.0 obsługuje nowe wydania czterech produktów addonów; żaden kontrakt ani schemat się nie zmienia. Deskryptory przypinają coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1 i devcontainer-kit v1.6.0.
 
 - **Obrazy i dźwięk w planie.** Zadanie, które wymienia pliki do wytworzenia, może zlecić ich wygenerowanie kontu Codex przez `ak image` lub `ak audio` albo poprosić o nie równorzędnego agenta przez Herdr. Wymaga to uprawnienia `agent_delegation` w planie i konta Codex zalogowanego przez ChatGPT; dźwięk wymaga dodatkowo wtyczki Sound. Kit sprawdza, czy plik jest kompletny, a nie czy dobrze wygląda lub brzmi.
-- **Kolejne tury.** Prowadzący może wysłać poprawkę do delegata headless, który już skończył, przez `ak run --resume`.
+- **Kolejne tury.** Dopóki zadanie jest jeszcze otwarte, prowadzący może wysłać poprawkę do delegata headless przez `ak run --resume`, w tym samym worktree.
 - **DeepWorkPlan Vim 2** to nowy edytor do przeglądu tego, co zmienili agenci, na licencji MIT i bez wtyczek. Nie ma przeglądarki planów, widoku torów ani podglądu Markdown, więc agent aktualizuje instalację wersji 1 dopiero po wyraźnym „tak”.
 - **Windows.** Helper herdr-peers i jego autopilot działają tam natywnie.
 - **Czytelniejsze ostrzeżenie.** Zainstalowany produkt `vim` lub `devcontainer`, którego interfejsu pack nie obsługuje, wyświetla teraz swoje ostrzeżenie; wcześniej milczał.

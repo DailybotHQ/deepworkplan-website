@@ -112,7 +112,7 @@ Rilis 8.1.6 menutup celah verifikasi. `ledger.py gate` mencatat bukti teramati h
 Rilis 8.2.0 mendukung rilis baru dari empat produk addon; tidak ada kontrak atau skema yang berubah. Deskriptor mematok coding-agents-kit v1.8.0, herdr-peers v2.6.0, deepworkplan-vim v2.0.1, dan devcontainer-kit v1.6.0.
 
 - **Gambar dan audio dalam rencana.** Tugas yang menyebutkan file yang harus dihasilkan dapat meminta akun Codex membuatnya dengan `ak image` atau `ak audio`, atau memintanya kepada agen rekan melalui Herdr. Ini memerlukan izin `agent_delegation` dari rencana dan akun Codex yang login dengan ChatGPT; audio juga memerlukan plugin Sound. Kit memeriksa bahwa sebuah file utuh, bukan bahwa tampilan atau bunyinya sudah tepat.
-- **Giliran lanjutan.** Lead dapat mengirim koreksi kepada agen delegasi headless yang sudah selesai dengan `ak run --resume`.
+- **Giliran lanjutan.** Selama tugasnya masih terbuka, lead dapat mengirim koreksi kepada agen delegasi headless dengan `ak run --resume`, di worktree yang sama.
 - **DeepWorkPlan Vim 2** adalah editor baru untuk meninjau apa yang diubah agen, di bawah lisensi MIT dan tanpa plugin. Editor ini tidak memiliki penjelajah rencana, tampilan lane, atau pratinjau Markdown, sehingga agen meningkatkan instalasi versi 1 hanya setelah ada jawaban ya yang eksplisit.
 - **Windows.** Helper herdr-peers dan autopilot-nya berjalan secara native di sana.
 - **Peringatan yang lebih jelas.** Produk `vim` atau `devcontainer` terpasang yang antarmukanya tidak didukung pack kini menampilkan peringatannya; sebelumnya ia diam saja.

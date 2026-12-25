@@ -112,7 +112,7 @@ Deep Work Plan v8 汇集四个理念：spec-first 开发、仓库作为智能体
 8.2.0 版本支持四个附加组件产品的新版本；合约和模式均无变更。描述符固定 coding-agents-kit v1.8.0、herdr-peers v2.6.0、deepworkplan-vim v2.0.1 和 devcontainer-kit v1.6.0。
 
 - **计划中的图片与音频。** 指明了要产出哪些文件的任务，可以让 Codex 账户用 `ak image` 或 `ak audio` 生成它们，也可以通过 Herdr 请求对等代理。这需要计划的 `agent_delegation` 授权，以及一个以 ChatGPT 登录的 Codex 账户；音频还需要 Sound 插件。工具包检查的是文件是否完整，而不是它看起来或听起来是否合适。
-- **后续轮次。** 主导者可以用 `ak run --resume` 向已完成的无头被委派者发送更正。
+- **后续轮次。** 只要任务尚未关闭，主导者就可以用 `ak run --resume` 在同一个 worktree 中向无头被委派者发送更正。
 - **DeepWorkPlan Vim 2** 是一款用于审阅代理更改了什么的新编辑器，采用 MIT 许可证，不含任何插件。它没有计划浏览器、通道视图或 Markdown 预览，因此代理只有在得到明确同意后才会升级已安装的版本 1。
 - **Windows。** herdr-peers 的辅助程序及其 autopilot 可在 Windows 上原生运行。
 - **更清晰的警告。** 如果已安装的 `vim` 或 `devcontainer` 产品的接口不受 pack 支持，现在会给出相应的警告；此前则毫无提示。
